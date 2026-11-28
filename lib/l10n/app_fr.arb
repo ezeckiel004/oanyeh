@@ -259,5 +259,170 @@
   "profileConsentFaithTitle": "Données sensibles — Foi et valeurs (Art. 9 RGPD)",
   "profileConsentFaithDesc": "Autorise l'affichage des variantes spirituelles lorsque les deux participants partagent ce choix. Révocable sans aucune perte d'accès.",
   "profileConsentAiTitle": "Synthèse thématique par IA",
-  "profileConsentAiDesc": "Autorise la génération de résumés non moralisateurs à la fin de chaque palier (données anonymisées, sinon mode heuristique local)."
+  "profileConsentAiDesc": "Autorise la génération de résumés non moralisateurs à la fin de chaque palier (données anonymisées, sinon mode heuristique local).",
+  "safetyHubTitle": "Sécurité & RGPD",
+  "safetyHubSubtitle": "Protégez votre espace d'échange, gérez vos blocages et exercez vos droits sur vos données personnelles.",
+  "safetyHubReportTitle": "Signaler un comportement",
+  "safetyHubReportSubtitle": "Signalez un profil, un message ou une réponse révélée avec possibilité de bloquer immédiatement.",
+  "safetyHubReportAction": "Ouvrir le formulaire",
+  "safetyHubBlockedTitle": "Utilisateurs bloqués",
+  "safetyHubBlockedSubtitle": "Consultez la liste des personnes bloquées et levez un blocage si vous le souhaitez.",
+  "safetyHubBlockedAction": "Gérer les blocages",
+  "safetyHubConsentsTitle": "Mes consentements RGPD",
+  "safetyHubConsentsSubtitle": "Activez ou révoquez vos consentements optionnels à tout moment.",
+  "safetyHubConsentsAction": "Voir mes consentements",
+  "safetyHubDangerTitle": "Suppression définitive du compte",
+  "safetyHubDangerSubtitle": "Exercez votre droit à l'effacement : vos données personnelles sont anonymisées et vos accès révoqués immédiatement.",
+  "safetyHubDangerAction": "Supprimer mon compte",
+  "safetyExportTitle": "Export de mes données (RGPD)",
+  "safetyExportSubtitle": "Téléchargez ou copiez une archive JSON contenant uniquement vos propres données personnelles.",
+  "safetyExportR1Notice": "Confidentialité R1 : cet export inclut exclusivement votre compte, votre profil, vos consentements, vos réponses et vos messages envoyés. Aucune réponse d'un partenaire n'y figure.",
+  "safetyExportButton": "Exporter mes données (JSON)",
+  "safetyExportRefreshButton": "Actualiser l'export JSON",
+  "safetyExportCopyButton": "Copier le JSON",
+  "safetyExportCopiedBanner": "L'archive JSON a été copiée dans le presse-papiers.",
+  "safetyExportGeneratedBanner": "Votre archive RGPD a été générée localement.",
+  "safetyExportGeneratedAt": "Généré le {date}",
+  "@safetyExportGeneratedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "safetyExportSummaryAccount": "Compte : {email}",
+  "@safetyExportSummaryAccount": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "safetyExportSummaryProfile": "Profil : {displayName}",
+  "@safetyExportSummaryProfile": {
+    "placeholders": {
+      "displayName": {
+        "type": "String"
+      }
+    }
+  },
+  "safetyExportSummaryNoProfile": "Profil : non renseigné",
+  "safetyExportSummaryConsents": "{count} consentement(s)",
+  "@safetyExportSummaryConsents": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "safetyExportSummaryOwnAnswers": "{count} réponse(s) personnelle(s)",
+  "@safetyExportSummaryOwnAnswers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "safetyExportSummaryOwnMessages": "{count} message(s) envoyé(s)",
+  "@safetyExportSummaryOwnMessages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "safetyExportJsonPreviewLabel": "Aperçu JSON local",
+  "safetyBlockedTitle": "Utilisateurs bloqués",
+  "safetyBlockedSubtitle": "Un blocage ferme immédiatement tout match, parcours et conversation partagés.",
+  "safetyBlockedLoadErrorTitle": "Impossible de charger la liste des blocages",
+  "safetyBlockedEmptyTitle": "Aucun utilisateur bloqué",
+  "safetyBlockedEmptyBody": "Vous n'avez bloqué personne pour le moment. Si une interaction vous met mal à l'aise, vous pouvez bloquer ou signaler un profil à tout moment.",
+  "safetyBlockedSinceLabel": "Bloqué le {date}",
+  "@safetyBlockedSinceLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "safetyBlockedUnblockAction": "Débloquer",
+  "safetyBlockedUnblockDialogTitle": "Débloquer {name} ?",
+  "@safetyBlockedUnblockDialogTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "safetyBlockedUnblockDialogBody": "Lever ce blocage autorise de futures suggestions mutuelles, mais ne réactive pas automatiquement les anciens matchs, parcours ou discussions.",
+  "safetyBlockedUnblockedBanner": "Le blocage a été levé.",
+  "safetyReportTitle": "Signaler un utilisateur",
+  "safetyReportSubtitle": "Notre équipe de modération examine chaque signalement avec attention.",
+  "safetyReportTargetSection": "Personne et contexte concernés",
+  "safetyReportTargetPrefilledLabel": "Signalement ciblé : {name}",
+  "@safetyReportTargetPrefilledLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "safetyReportUserIdLabel": "Identifiant de la personne (UUID)",
+  "safetyReportUserIdHint": "11111111-1111-4111-8111-111111111111",
+  "safetyReportContextTypeLabel": "Contexte du signalement",
+  "safetyReportContextProfile": "Profil",
+  "safetyReportContextChatMessage": "Message",
+  "safetyReportContextJourneyAnswer": "Réponse révélée",
+  "safetyReportContextIdLabel": "Identifiant du message ou de la réponse (facultatif)",
+  "safetyReportContextIdHint": "UUID du contenu concerné",
+  "safetyReportReasonSection": "Motif du signalement",
+  "safetyReportReasonHarassment": "Harcèlement ou pression insistante",
+  "safetyReportReasonInappropriate": "Contenu inapproprié ou déplacé",
+  "safetyReportReasonUnderage": "Suspicion de personne mineure (-18 ans)",
+  "safetyReportReasonSpam": "Spam, démarchage ou arnaque",
+  "safetyReportReasonHateSpeech": "Propos haineux ou discriminatoires",
+  "safetyReportReasonOther": "Autre motif",
+  "safetyReportDetailsSection": "Précisions complémentaires",
+  "safetyReportDetailsLabel": "Détails (facultatif)",
+  "safetyReportDetailsHint": "Décrivez brièvement les faits observés (1 000 caractères max)…",
+  "safetyReportAlsoBlockTitle": "Bloquer également cette personne",
+  "safetyReportAlsoBlockSubtitle": "Ferme immédiatement tout match, parcours et conversation partagés.",
+  "safetyReportSubmitButton": "Envoyer le signalement",
+  "safetyReportSuccessTitle": "Signalement enregistré",
+  "safetyReportSuccessBody": "Référence : {reportId} • Statut : {status}",
+  "@safetyReportSuccessBody": {
+    "placeholders": {
+      "reportId": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "safetyReportSuccessBlockedNote": "Cette personne a également été bloquée.",
+  "safetyReportStatusOpen": "Ouvert",
+  "safetyReportStatusInReview": "En cours d'examen",
+  "safetyReportStatusResolved": "Traité",
+  "safetyReportStatusDismissed": "Classé sans suite",
+  "safetyValidationUserIdRequired": "Veuillez renseigner l'identifiant de l'utilisateur à signaler.",
+  "safetyValidationUserIdInvalid": "L'identifiant utilisateur doit être un UUID valide.",
+  "safetyValidationContextIdInvalid": "L'identifiant du contexte doit être un UUID valide.",
+  "safetyValidationDetailsTooLong": "Les précisions ne doivent pas dépasser 1 000 caractères.",
+  "safetyDeleteTitle": "Supprimer mon compte",
+  "safetyDeleteWarningTitle": "Action irréversible (RGPD Art. 17)",
+  "safetyDeleteWarningBody": "La suppression anonymise immédiatement votre compte et votre profil, supprime vos consentements et révoque toutes vos sessions actives. Vos matchs, parcours et conversations en cours seront clôturés.",
+  "safetyDeleteConfirmSection": "Double confirmation requise",
+  "safetyDeletePasswordLabel": "Mot de passe actuel",
+  "safetyDeletePasswordHint": "Saisissez votre mot de passe",
+  "safetyDeleteShowPassword": "Afficher le mot de passe",
+  "safetyDeleteHidePassword": "Masquer le mot de passe",
+  "safetyDeleteKeywordLabel": "Tapez SUPPRIMER pour confirmer",
+  "safetyDeleteKeywordHint": "SUPPRIMER",
+  "safetyDeleteKeywordHelper": "Saisissez exactement le mot SUPPRIMER en majuscules.",
+  "safetyDeleteSubmitButton": "Supprimer définitivement mon compte",
+  "safetyDeleteValidationPasswordRequired": "Veuillez saisir votre mot de passe actuel.",
+  "safetyDeleteValidationKeywordMismatch": "Veuillez saisir exactement « SUPPRIMER » pour confirmer.",
+  "safetyDeleteWrongPasswordError": "Mot de passe incorrect. Vérifiez votre saisie et réessayez.",
+  "safetyDeleteSuccessBanner": "Votre compte a été supprimé et votre session locale a été purgée."
 }

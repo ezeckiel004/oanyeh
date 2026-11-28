@@ -704,4 +704,332 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get profileConsentAiDesc =>
       'Autorise la génération de résumés non moralisateurs à la fin de chaque palier (données anonymisées, sinon mode heuristique local).';
+
+  @override
+  String get safetyHubTitle => 'Sécurité & RGPD';
+
+  @override
+  String get safetyHubSubtitle =>
+      'Protégez votre espace d\'échange, gérez vos blocages et exercez vos droits sur vos données personnelles.';
+
+  @override
+  String get safetyHubReportTitle => 'Signaler un comportement';
+
+  @override
+  String get safetyHubReportSubtitle =>
+      'Signalez un profil, un message ou une réponse révélée avec possibilité de bloquer immédiatement.';
+
+  @override
+  String get safetyHubReportAction => 'Ouvrir le formulaire';
+
+  @override
+  String get safetyHubBlockedTitle => 'Utilisateurs bloqués';
+
+  @override
+  String get safetyHubBlockedSubtitle =>
+      'Consultez la liste des personnes bloquées et levez un blocage si vous le souhaitez.';
+
+  @override
+  String get safetyHubBlockedAction => 'Gérer les blocages';
+
+  @override
+  String get safetyHubConsentsTitle => 'Mes consentements RGPD';
+
+  @override
+  String get safetyHubConsentsSubtitle =>
+      'Activez ou révoquez vos consentements optionnels à tout moment.';
+
+  @override
+  String get safetyHubConsentsAction => 'Voir mes consentements';
+
+  @override
+  String get safetyHubDangerTitle => 'Suppression définitive du compte';
+
+  @override
+  String get safetyHubDangerSubtitle =>
+      'Exercez votre droit à l\'effacement : vos données personnelles sont anonymisées et vos accès révoqués immédiatement.';
+
+  @override
+  String get safetyHubDangerAction => 'Supprimer mon compte';
+
+  @override
+  String get safetyExportTitle => 'Export de mes données (RGPD)';
+
+  @override
+  String get safetyExportSubtitle =>
+      'Téléchargez ou copiez une archive JSON contenant uniquement vos propres données personnelles.';
+
+  @override
+  String get safetyExportR1Notice =>
+      'Confidentialité R1 : cet export inclut exclusivement votre compte, votre profil, vos consentements, vos réponses et vos messages envoyés. Aucune réponse d\'un partenaire n\'y figure.';
+
+  @override
+  String get safetyExportButton => 'Exporter mes données (JSON)';
+
+  @override
+  String get safetyExportRefreshButton => 'Actualiser l\'export JSON';
+
+  @override
+  String get safetyExportCopyButton => 'Copier le JSON';
+
+  @override
+  String get safetyExportCopiedBanner =>
+      'L\'archive JSON a été copiée dans le presse-papiers.';
+
+  @override
+  String get safetyExportGeneratedBanner =>
+      'Votre archive RGPD a été générée localement.';
+
+  @override
+  String safetyExportGeneratedAt(String date) {
+    return 'Généré le $date';
+  }
+
+  @override
+  String safetyExportSummaryAccount(String email) {
+    return 'Compte : $email';
+  }
+
+  @override
+  String safetyExportSummaryProfile(String displayName) {
+    return 'Profil : $displayName';
+  }
+
+  @override
+  String get safetyExportSummaryNoProfile => 'Profil : non renseigné';
+
+  @override
+  String safetyExportSummaryConsents(int count) {
+    return '$count consentement(s)';
+  }
+
+  @override
+  String safetyExportSummaryOwnAnswers(int count) {
+    return '$count réponse(s) personnelle(s)';
+  }
+
+  @override
+  String safetyExportSummaryOwnMessages(int count) {
+    return '$count message(s) envoyé(s)';
+  }
+
+  @override
+  String get safetyExportJsonPreviewLabel => 'Aperçu JSON local';
+
+  @override
+  String get safetyBlockedTitle => 'Utilisateurs bloqués';
+
+  @override
+  String get safetyBlockedSubtitle =>
+      'Un blocage ferme immédiatement tout match, parcours et conversation partagés.';
+
+  @override
+  String get safetyBlockedLoadErrorTitle =>
+      'Impossible de charger la liste des blocages';
+
+  @override
+  String get safetyBlockedEmptyTitle => 'Aucun utilisateur bloqué';
+
+  @override
+  String get safetyBlockedEmptyBody =>
+      'Vous n\'avez bloqué personne pour le moment. Si une interaction vous met mal à l\'aise, vous pouvez bloquer ou signaler un profil à tout moment.';
+
+  @override
+  String safetyBlockedSinceLabel(String date) {
+    return 'Bloqué le $date';
+  }
+
+  @override
+  String get safetyBlockedUnblockAction => 'Débloquer';
+
+  @override
+  String safetyBlockedUnblockDialogTitle(String name) {
+    return 'Débloquer $name ?';
+  }
+
+  @override
+  String get safetyBlockedUnblockDialogBody =>
+      'Lever ce blocage autorise de futures suggestions mutuelles, mais ne réactive pas automatiquement les anciens matchs, parcours ou discussions.';
+
+  @override
+  String get safetyBlockedUnblockedBanner => 'Le blocage a été levé.';
+
+  @override
+  String get safetyReportTitle => 'Signaler un utilisateur';
+
+  @override
+  String get safetyReportSubtitle =>
+      'Notre équipe de modération examine chaque signalement avec attention.';
+
+  @override
+  String get safetyReportTargetSection => 'Personne et contexte concernés';
+
+  @override
+  String safetyReportTargetPrefilledLabel(String name) {
+    return 'Signalement ciblé : $name';
+  }
+
+  @override
+  String get safetyReportUserIdLabel => 'Identifiant de la personne (UUID)';
+
+  @override
+  String get safetyReportUserIdHint => '11111111-1111-4111-8111-111111111111';
+
+  @override
+  String get safetyReportContextTypeLabel => 'Contexte du signalement';
+
+  @override
+  String get safetyReportContextProfile => 'Profil';
+
+  @override
+  String get safetyReportContextChatMessage => 'Message';
+
+  @override
+  String get safetyReportContextJourneyAnswer => 'Réponse révélée';
+
+  @override
+  String get safetyReportContextIdLabel =>
+      'Identifiant du message ou de la réponse (facultatif)';
+
+  @override
+  String get safetyReportContextIdHint => 'UUID du contenu concerné';
+
+  @override
+  String get safetyReportReasonSection => 'Motif du signalement';
+
+  @override
+  String get safetyReportReasonHarassment =>
+      'Harcèlement ou pression insistante';
+
+  @override
+  String get safetyReportReasonInappropriate =>
+      'Contenu inapproprié ou déplacé';
+
+  @override
+  String get safetyReportReasonUnderage =>
+      'Suspicion de personne mineure (-18 ans)';
+
+  @override
+  String get safetyReportReasonSpam => 'Spam, démarchage ou arnaque';
+
+  @override
+  String get safetyReportReasonHateSpeech =>
+      'Propos haineux ou discriminatoires';
+
+  @override
+  String get safetyReportReasonOther => 'Autre motif';
+
+  @override
+  String get safetyReportDetailsSection => 'Précisions complémentaires';
+
+  @override
+  String get safetyReportDetailsLabel => 'Détails (facultatif)';
+
+  @override
+  String get safetyReportDetailsHint =>
+      'Décrivez brièvement les faits observés (1 000 caractères max)…';
+
+  @override
+  String get safetyReportAlsoBlockTitle => 'Bloquer également cette personne';
+
+  @override
+  String get safetyReportAlsoBlockSubtitle =>
+      'Ferme immédiatement tout match, parcours et conversation partagés.';
+
+  @override
+  String get safetyReportSubmitButton => 'Envoyer le signalement';
+
+  @override
+  String get safetyReportSuccessTitle => 'Signalement enregistré';
+
+  @override
+  String safetyReportSuccessBody(String reportId, String status) {
+    return 'Référence : $reportId • Statut : $status';
+  }
+
+  @override
+  String get safetyReportSuccessBlockedNote =>
+      'Cette personne a également été bloquée.';
+
+  @override
+  String get safetyReportStatusOpen => 'Ouvert';
+
+  @override
+  String get safetyReportStatusInReview => 'En cours d\'examen';
+
+  @override
+  String get safetyReportStatusResolved => 'Traité';
+
+  @override
+  String get safetyReportStatusDismissed => 'Classé sans suite';
+
+  @override
+  String get safetyValidationUserIdRequired =>
+      'Veuillez renseigner l\'identifiant de l\'utilisateur à signaler.';
+
+  @override
+  String get safetyValidationUserIdInvalid =>
+      'L\'identifiant utilisateur doit être un UUID valide.';
+
+  @override
+  String get safetyValidationContextIdInvalid =>
+      'L\'identifiant du contexte doit être un UUID valide.';
+
+  @override
+  String get safetyValidationDetailsTooLong =>
+      'Les précisions ne doivent pas dépasser 1 000 caractères.';
+
+  @override
+  String get safetyDeleteTitle => 'Supprimer mon compte';
+
+  @override
+  String get safetyDeleteWarningTitle => 'Action irréversible (RGPD Art. 17)';
+
+  @override
+  String get safetyDeleteWarningBody =>
+      'La suppression anonymise immédiatement votre compte et votre profil, supprime vos consentements et révoque toutes vos sessions actives. Vos matchs, parcours et conversations en cours seront clôturés.';
+
+  @override
+  String get safetyDeleteConfirmSection => 'Double confirmation requise';
+
+  @override
+  String get safetyDeletePasswordLabel => 'Mot de passe actuel';
+
+  @override
+  String get safetyDeletePasswordHint => 'Saisissez votre mot de passe';
+
+  @override
+  String get safetyDeleteShowPassword => 'Afficher le mot de passe';
+
+  @override
+  String get safetyDeleteHidePassword => 'Masquer le mot de passe';
+
+  @override
+  String get safetyDeleteKeywordLabel => 'Tapez SUPPRIMER pour confirmer';
+
+  @override
+  String get safetyDeleteKeywordHint => 'SUPPRIMER';
+
+  @override
+  String get safetyDeleteKeywordHelper =>
+      'Saisissez exactement le mot SUPPRIMER en majuscules.';
+
+  @override
+  String get safetyDeleteSubmitButton => 'Supprimer définitivement mon compte';
+
+  @override
+  String get safetyDeleteValidationPasswordRequired =>
+      'Veuillez saisir votre mot de passe actuel.';
+
+  @override
+  String get safetyDeleteValidationKeywordMismatch =>
+      'Veuillez saisir exactement « SUPPRIMER » pour confirmer.';
+
+  @override
+  String get safetyDeleteWrongPasswordError =>
+      'Mot de passe incorrect. Vérifiez votre saisie et réessayez.';
+
+  @override
+  String get safetyDeleteSuccessBanner =>
+      'Votre compte a été supprimé et votre session locale a été purgée.';
 }

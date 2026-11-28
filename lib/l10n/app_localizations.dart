@@ -1281,6 +1281,558 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Autorise la génération de résumés non moralisateurs à la fin de chaque palier (données anonymisées, sinon mode heuristique local).'**
   String get profileConsentAiDesc;
+
+  /// No description provided for @safetyHubTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sécurité & RGPD'**
+  String get safetyHubTitle;
+
+  /// No description provided for @safetyHubSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Protégez votre espace d\'échange, gérez vos blocages et exercez vos droits sur vos données personnelles.'**
+  String get safetyHubSubtitle;
+
+  /// No description provided for @safetyHubReportTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signaler un comportement'**
+  String get safetyHubReportTitle;
+
+  /// No description provided for @safetyHubReportSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signalez un profil, un message ou une réponse révélée avec possibilité de bloquer immédiatement.'**
+  String get safetyHubReportSubtitle;
+
+  /// No description provided for @safetyHubReportAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir le formulaire'**
+  String get safetyHubReportAction;
+
+  /// No description provided for @safetyHubBlockedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Utilisateurs bloqués'**
+  String get safetyHubBlockedTitle;
+
+  /// No description provided for @safetyHubBlockedSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Consultez la liste des personnes bloquées et levez un blocage si vous le souhaitez.'**
+  String get safetyHubBlockedSubtitle;
+
+  /// No description provided for @safetyHubBlockedAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gérer les blocages'**
+  String get safetyHubBlockedAction;
+
+  /// No description provided for @safetyHubConsentsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes consentements RGPD'**
+  String get safetyHubConsentsTitle;
+
+  /// No description provided for @safetyHubConsentsSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Activez ou révoquez vos consentements optionnels à tout moment.'**
+  String get safetyHubConsentsSubtitle;
+
+  /// No description provided for @safetyHubConsentsAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir mes consentements'**
+  String get safetyHubConsentsAction;
+
+  /// No description provided for @safetyHubDangerTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suppression définitive du compte'**
+  String get safetyHubDangerTitle;
+
+  /// No description provided for @safetyHubDangerSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Exercez votre droit à l\'effacement : vos données personnelles sont anonymisées et vos accès révoqués immédiatement.'**
+  String get safetyHubDangerSubtitle;
+
+  /// No description provided for @safetyHubDangerAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer mon compte'**
+  String get safetyHubDangerAction;
+
+  /// No description provided for @safetyExportTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Export de mes données (RGPD)'**
+  String get safetyExportTitle;
+
+  /// No description provided for @safetyExportSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléchargez ou copiez une archive JSON contenant uniquement vos propres données personnelles.'**
+  String get safetyExportSubtitle;
+
+  /// No description provided for @safetyExportR1Notice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confidentialité R1 : cet export inclut exclusivement votre compte, votre profil, vos consentements, vos réponses et vos messages envoyés. Aucune réponse d\'un partenaire n\'y figure.'**
+  String get safetyExportR1Notice;
+
+  /// No description provided for @safetyExportButton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Exporter mes données (JSON)'**
+  String get safetyExportButton;
+
+  /// No description provided for @safetyExportRefreshButton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Actualiser l\'export JSON'**
+  String get safetyExportRefreshButton;
+
+  /// No description provided for @safetyExportCopyButton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Copier le JSON'**
+  String get safetyExportCopyButton;
+
+  /// No description provided for @safetyExportCopiedBanner.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'archive JSON a été copiée dans le presse-papiers.'**
+  String get safetyExportCopiedBanner;
+
+  /// No description provided for @safetyExportGeneratedBanner.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre archive RGPD a été générée localement.'**
+  String get safetyExportGeneratedBanner;
+
+  /// No description provided for @safetyExportGeneratedAt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Généré le {date}'**
+  String safetyExportGeneratedAt(String date);
+
+  /// No description provided for @safetyExportSummaryAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte : {email}'**
+  String safetyExportSummaryAccount(String email);
+
+  /// No description provided for @safetyExportSummaryProfile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Profil : {displayName}'**
+  String safetyExportSummaryProfile(String displayName);
+
+  /// No description provided for @safetyExportSummaryNoProfile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Profil : non renseigné'**
+  String get safetyExportSummaryNoProfile;
+
+  /// No description provided for @safetyExportSummaryConsents.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} consentement(s)'**
+  String safetyExportSummaryConsents(int count);
+
+  /// No description provided for @safetyExportSummaryOwnAnswers.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} réponse(s) personnelle(s)'**
+  String safetyExportSummaryOwnAnswers(int count);
+
+  /// No description provided for @safetyExportSummaryOwnMessages.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} message(s) envoyé(s)'**
+  String safetyExportSummaryOwnMessages(int count);
+
+  /// No description provided for @safetyExportJsonPreviewLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aperçu JSON local'**
+  String get safetyExportJsonPreviewLabel;
+
+  /// No description provided for @safetyBlockedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Utilisateurs bloqués'**
+  String get safetyBlockedTitle;
+
+  /// No description provided for @safetyBlockedSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un blocage ferme immédiatement tout match, parcours et conversation partagés.'**
+  String get safetyBlockedSubtitle;
+
+  /// No description provided for @safetyBlockedLoadErrorTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de charger la liste des blocages'**
+  String get safetyBlockedLoadErrorTitle;
+
+  /// No description provided for @safetyBlockedEmptyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun utilisateur bloqué'**
+  String get safetyBlockedEmptyTitle;
+
+  /// No description provided for @safetyBlockedEmptyBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous n\'avez bloqué personne pour le moment. Si une interaction vous met mal à l\'aise, vous pouvez bloquer ou signaler un profil à tout moment.'**
+  String get safetyBlockedEmptyBody;
+
+  /// No description provided for @safetyBlockedSinceLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bloqué le {date}'**
+  String safetyBlockedSinceLabel(String date);
+
+  /// No description provided for @safetyBlockedUnblockAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Débloquer'**
+  String get safetyBlockedUnblockAction;
+
+  /// No description provided for @safetyBlockedUnblockDialogTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Débloquer {name} ?'**
+  String safetyBlockedUnblockDialogTitle(String name);
+
+  /// No description provided for @safetyBlockedUnblockDialogBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lever ce blocage autorise de futures suggestions mutuelles, mais ne réactive pas automatiquement les anciens matchs, parcours ou discussions.'**
+  String get safetyBlockedUnblockDialogBody;
+
+  /// No description provided for @safetyBlockedUnblockedBanner.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le blocage a été levé.'**
+  String get safetyBlockedUnblockedBanner;
+
+  /// No description provided for @safetyReportTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signaler un utilisateur'**
+  String get safetyReportTitle;
+
+  /// No description provided for @safetyReportSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notre équipe de modération examine chaque signalement avec attention.'**
+  String get safetyReportSubtitle;
+
+  /// No description provided for @safetyReportTargetSection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Personne et contexte concernés'**
+  String get safetyReportTargetSection;
+
+  /// No description provided for @safetyReportTargetPrefilledLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signalement ciblé : {name}'**
+  String safetyReportTargetPrefilledLabel(String name);
+
+  /// No description provided for @safetyReportUserIdLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Identifiant de la personne (UUID)'**
+  String get safetyReportUserIdLabel;
+
+  /// No description provided for @safetyReportUserIdHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'11111111-1111-4111-8111-111111111111'**
+  String get safetyReportUserIdHint;
+
+  /// No description provided for @safetyReportContextTypeLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contexte du signalement'**
+  String get safetyReportContextTypeLabel;
+
+  /// No description provided for @safetyReportContextProfile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Profil'**
+  String get safetyReportContextProfile;
+
+  /// No description provided for @safetyReportContextChatMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Message'**
+  String get safetyReportContextChatMessage;
+
+  /// No description provided for @safetyReportContextJourneyAnswer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réponse révélée'**
+  String get safetyReportContextJourneyAnswer;
+
+  /// No description provided for @safetyReportContextIdLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Identifiant du message ou de la réponse (facultatif)'**
+  String get safetyReportContextIdLabel;
+
+  /// No description provided for @safetyReportContextIdHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'UUID du contenu concerné'**
+  String get safetyReportContextIdHint;
+
+  /// No description provided for @safetyReportReasonSection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Motif du signalement'**
+  String get safetyReportReasonSection;
+
+  /// No description provided for @safetyReportReasonHarassment.
+  ///
+  /// In fr, this message translates to:
+  /// **'Harcèlement ou pression insistante'**
+  String get safetyReportReasonHarassment;
+
+  /// No description provided for @safetyReportReasonInappropriate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contenu inapproprié ou déplacé'**
+  String get safetyReportReasonInappropriate;
+
+  /// No description provided for @safetyReportReasonUnderage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suspicion de personne mineure (-18 ans)'**
+  String get safetyReportReasonUnderage;
+
+  /// No description provided for @safetyReportReasonSpam.
+  ///
+  /// In fr, this message translates to:
+  /// **'Spam, démarchage ou arnaque'**
+  String get safetyReportReasonSpam;
+
+  /// No description provided for @safetyReportReasonHateSpeech.
+  ///
+  /// In fr, this message translates to:
+  /// **'Propos haineux ou discriminatoires'**
+  String get safetyReportReasonHateSpeech;
+
+  /// No description provided for @safetyReportReasonOther.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre motif'**
+  String get safetyReportReasonOther;
+
+  /// No description provided for @safetyReportDetailsSection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Précisions complémentaires'**
+  String get safetyReportDetailsSection;
+
+  /// No description provided for @safetyReportDetailsLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Détails (facultatif)'**
+  String get safetyReportDetailsLabel;
+
+  /// No description provided for @safetyReportDetailsHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Décrivez brièvement les faits observés (1 000 caractères max)…'**
+  String get safetyReportDetailsHint;
+
+  /// No description provided for @safetyReportAlsoBlockTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bloquer également cette personne'**
+  String get safetyReportAlsoBlockTitle;
+
+  /// No description provided for @safetyReportAlsoBlockSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ferme immédiatement tout match, parcours et conversation partagés.'**
+  String get safetyReportAlsoBlockSubtitle;
+
+  /// No description provided for @safetyReportSubmitButton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer le signalement'**
+  String get safetyReportSubmitButton;
+
+  /// No description provided for @safetyReportSuccessTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signalement enregistré'**
+  String get safetyReportSuccessTitle;
+
+  /// No description provided for @safetyReportSuccessBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Référence : {reportId} • Statut : {status}'**
+  String safetyReportSuccessBody(String reportId, String status);
+
+  /// No description provided for @safetyReportSuccessBlockedNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette personne a également été bloquée.'**
+  String get safetyReportSuccessBlockedNote;
+
+  /// No description provided for @safetyReportStatusOpen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvert'**
+  String get safetyReportStatusOpen;
+
+  /// No description provided for @safetyReportStatusInReview.
+  ///
+  /// In fr, this message translates to:
+  /// **'En cours d\'examen'**
+  String get safetyReportStatusInReview;
+
+  /// No description provided for @safetyReportStatusResolved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Traité'**
+  String get safetyReportStatusResolved;
+
+  /// No description provided for @safetyReportStatusDismissed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Classé sans suite'**
+  String get safetyReportStatusDismissed;
+
+  /// No description provided for @safetyValidationUserIdRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Veuillez renseigner l\'identifiant de l\'utilisateur à signaler.'**
+  String get safetyValidationUserIdRequired;
+
+  /// No description provided for @safetyValidationUserIdInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'identifiant utilisateur doit être un UUID valide.'**
+  String get safetyValidationUserIdInvalid;
+
+  /// No description provided for @safetyValidationContextIdInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'identifiant du contexte doit être un UUID valide.'**
+  String get safetyValidationContextIdInvalid;
+
+  /// No description provided for @safetyValidationDetailsTooLong.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les précisions ne doivent pas dépasser 1 000 caractères.'**
+  String get safetyValidationDetailsTooLong;
+
+  /// No description provided for @safetyDeleteTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer mon compte'**
+  String get safetyDeleteTitle;
+
+  /// No description provided for @safetyDeleteWarningTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Action irréversible (RGPD Art. 17)'**
+  String get safetyDeleteWarningTitle;
+
+  /// No description provided for @safetyDeleteWarningBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'La suppression anonymise immédiatement votre compte et votre profil, supprime vos consentements et révoque toutes vos sessions actives. Vos matchs, parcours et conversations en cours seront clôturés.'**
+  String get safetyDeleteWarningBody;
+
+  /// No description provided for @safetyDeleteConfirmSection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Double confirmation requise'**
+  String get safetyDeleteConfirmSection;
+
+  /// No description provided for @safetyDeletePasswordLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe actuel'**
+  String get safetyDeletePasswordLabel;
+
+  /// No description provided for @safetyDeletePasswordHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez votre mot de passe'**
+  String get safetyDeletePasswordHint;
+
+  /// No description provided for @safetyDeleteShowPassword.
+  ///
+  /// In fr, this message translates to:
+  /// **'Afficher le mot de passe'**
+  String get safetyDeleteShowPassword;
+
+  /// No description provided for @safetyDeleteHidePassword.
+  ///
+  /// In fr, this message translates to:
+  /// **'Masquer le mot de passe'**
+  String get safetyDeleteHidePassword;
+
+  /// No description provided for @safetyDeleteKeywordLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tapez SUPPRIMER pour confirmer'**
+  String get safetyDeleteKeywordLabel;
+
+  /// No description provided for @safetyDeleteKeywordHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'SUPPRIMER'**
+  String get safetyDeleteKeywordHint;
+
+  /// No description provided for @safetyDeleteKeywordHelper.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez exactement le mot SUPPRIMER en majuscules.'**
+  String get safetyDeleteKeywordHelper;
+
+  /// No description provided for @safetyDeleteSubmitButton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer définitivement mon compte'**
+  String get safetyDeleteSubmitButton;
+
+  /// No description provided for @safetyDeleteValidationPasswordRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Veuillez saisir votre mot de passe actuel.'**
+  String get safetyDeleteValidationPasswordRequired;
+
+  /// No description provided for @safetyDeleteValidationKeywordMismatch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Veuillez saisir exactement « SUPPRIMER » pour confirmer.'**
+  String get safetyDeleteValidationKeywordMismatch;
+
+  /// No description provided for @safetyDeleteWrongPasswordError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe incorrect. Vérifiez votre saisie et réessayez.'**
+  String get safetyDeleteWrongPasswordError;
+
+  /// No description provided for @safetyDeleteSuccessBanner.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre compte a été supprimé et votre session locale a été purgée.'**
+  String get safetyDeleteSuccessBanner;
 }
 
 class _AppLocalizationsDelegate
