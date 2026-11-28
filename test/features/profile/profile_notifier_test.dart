@@ -341,6 +341,14 @@ void main() {
 
       await notifier.refreshConsents();
       expect(container.read(profileNotifierProvider).consents.length, 3);
+      expect(
+        container.read(profileNotifierProvider).status,
+        ProfileLoadStatus.initial,
+      );
+      expect(
+        container.read(profileNotifierProvider).profileLoadedVersion,
+        0,
+      );
 
       fakeRepo.nextError = const AppFailure.timeout();
       await notifier.refreshConsents();
@@ -350,6 +358,20 @@ void main() {
       );
 
       fakeRepo.nextError = null;
+      await notifier.loadInitial();
+      expect(
+        container.read(profileNotifierProvider).status,
+        ProfileLoadStatus.ready,
+      );
+      expect(
+        container.read(profileNotifierProvider).profileLoadedVersion,
+        1,
+      );
+      await notifier.refreshConsents();
+      expect(
+        container.read(profileNotifierProvider).status,
+        ProfileLoadStatus.ready,
+      );
       fakeRepo.nextConsentError = const AppFailure.api(
         code: ApiErrorCode.validationError,
         rawCode: 'VALIDATION_ERROR',

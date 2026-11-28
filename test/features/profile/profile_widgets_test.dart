@@ -473,4 +473,199 @@ void main() {
       },
     );
   });
+
+  group('Phase 3 regression checks', () {
+    testWidgets(
+      'hydrates ProfilePage after ConsentsPage refreshConsents and on subsequent profile reload',
+      (WidgetTester tester) async {
+        final fakeRepo = FakeProfileRepository()
+          ..myProfileResult = UserProfile(
+            userId: 'user-david',
+            displayName: 'David',
+            city: 'Marseille',
+            countryCode: 'FR',
+            hasCoordinates: false,
+            age: 31,
+            gender: ProfileGender.man,
+            seekingGenders: const <ProfileGender>[ProfileGender.woman],
+            relationshipMode: ProfileRelationshipMode.dating,
+            faithPreference: ProfileFaithPreference.withoutFaith,
+            intentions: const <String>['serious_relationship'],
+            values: const <String>['honesty'],
+            ageRangeMin: 24,
+            ageRangeMax: 36,
+            isDiscoverable: true,
+            updatedAt: DateTime.utc(2026, 11, 28, 10),
+          );
+        final container = ProviderContainer(
+          overrides: <Override>[
+            profileRepositoryProvider.overrideWithValue(fakeRepo),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        // Open ConsentsPage first -> calls refreshConsents() while referenceData == null.
+        await tester.pumpWidget(
+          _buildTestRouterApp(
+            container: container,
+            initialLocation: AppRoutes.consents,
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          container.read(profileNotifierProvider).status,
+          ProfileLoadStatus.initial,
+        );
+
+        // Mount ProfilePage -> must wait for loadInitial() and hydrate 'David' / 'Marseille'.
+        await tester.pumpWidget(
+          _buildTestRouterApp(
+            container: container,
+            initialLocation: AppRoutes.profile,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.widgetWithText(TextFormField, 'David'), findsOneWidget);
+        expect(find.widgetWithText(TextFormField, 'Marseille'), findsOneWidget);
+
+        // Switch account in the same container and remount ProfilePage.
+        fakeRepo.myProfileResult = UserProfile(
+          userId: 'user-claire',
+          displayName: 'Claire',
+          city: 'Nantes',
+          countryCode: 'FR',
+          hasCoordinates: false,
+          age: 28,
+          gender: ProfileGender.woman,
+          seekingGenders: const <ProfileGender>[ProfileGender.man],
+          relationshipMode: ProfileRelationshipMode.friendship,
+          faithPreference: ProfileFaithPreference.withoutFaith,
+          intentions: const <String>['lasting_friendship'],
+          values: const <String>['kindness'],
+          ageRangeMin: 22,
+          ageRangeMax: 34,
+          isDiscoverable: true,
+          updatedAt: DateTime.utc(2026, 11, 28, 11),
+        );
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pumpWidget(
+          _buildTestRouterApp(
+            container: container,
+            initialLocation: AppRoutes.profile,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.widgetWithText(TextFormField, 'Claire'), findsOneWidget);
+        expect(find.widgetWithText(TextFormField, 'Nantes'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'syncs _faithPreference to WITHOUT_FAITH when faith consent is revoked from ConsentsPage and rejects NaN/Infinity coordinates',
+      (WidgetTester tester) async {
+        final fakeRepo = FakeProfileRepository()
+          ..myProfileResult = UserProfile(
+            userId: 'user-sarah',
+            displayName: 'Sarah',
+            countryCode: 'FR',
+            hasCoordinates: false,
+            age: 29,
+            gender: ProfileGender.woman,
+            seekingGenders: const <ProfileGender>[ProfileGender.man],
+            relationshipMode: ProfileRelationshipMode.dating,
+            faithPreference: ProfileFaithPreference.withoutFaith,
+            intentions: const <String>['serious_relationship'],
+            values: const <String>['honesty'],
+            ageRangeMin: 24,
+            ageRangeMax: 34,
+            isDiscoverable: true,
+            updatedAt: DateTime.utc(2026, 11, 28, 10),
+          );
+        final container = ProviderContainer(
+          overrides: <Override>[
+            profileRepositoryProvider.overrideWithValue(fakeRepo),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        await tester.pumpWidget(
+          _buildTestRouterApp(
+            container: container,
+            initialLocation: AppRoutes.profile,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Activate WITH_FAITH locally via modal (profile on server is still WITHOUT_FAITH).
+        await tester.ensureVisible(find.byKey(ProfilePage.faithWithKey));
+        await tester.tap(find.byKey(ProfilePage.faithWithKey));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(faithConsentAcceptButtonKey));
+        await tester.pumpAndSettle();
+        expect(
+          container.read(profileNotifierProvider).hasFaithConsent,
+          isTrue,
+        );
+
+        // Navigate to ConsentsPage and revoke faith consent.
+        await tester.ensureVisible(
+          find.byKey(ProfilePage.manageConsentsButtonKey),
+        );
+        await tester.tap(find.byKey(ProfilePage.manageConsentsButtonKey));
+        await tester.pumpAndSettle();
+
+        final faithBtn = find.byKey(
+          ConsentsPage.toggleButtonKey(
+            ProfileConsentType.sensitiveDataFaithAndValues,
+          ),
+        );
+        await tester.tap(faithBtn);
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(faithConsentRevokeConfirmButtonKey));
+        await tester.pumpAndSettle();
+
+        // Return to ProfilePage and verify saving sends WITHOUT_FAITH.
+        await tester.tap(find.byTooltip('Retour'));
+        await tester.pumpAndSettle();
+
+        await tester.ensureVisible(find.byKey(ProfilePage.saveButtonKey));
+        await tester.tap(find.byKey(ProfilePage.saveButtonKey));
+        await tester.pumpAndSettle();
+        expect(fakeRepo.upsertMyProfileCalls, 1);
+        expect(
+          fakeRepo.lastUpsertInput?.faithPreference,
+          ProfileFaithPreference.withoutFaith,
+        );
+
+        // Verify NaN / Infinity coordinates are rejected by form validators.
+        await tester.ensureVisible(find.byKey(ProfilePage.radiusToggleKey));
+        await tester.tap(find.byKey(ProfilePage.radiusToggleKey));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.byKey(ProfilePage.latitudeFieldKey));
+        await tester.enterText(
+          find.byKey(ProfilePage.latitudeFieldKey),
+          'NaN',
+        );
+        await tester.enterText(
+          find.byKey(ProfilePage.longitudeFieldKey),
+          'Infinity',
+        );
+        await tester.ensureVisible(find.byKey(ProfilePage.saveButtonKey));
+        await tester.tap(find.byKey(ProfilePage.saveButtonKey));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text('La latitude doit être comprise entre -90 et 90.'),
+          findsOneWidget,
+        );
+        expect(
+          find.text('La longitude doit être comprise entre -180 et 180.'),
+          findsOneWidget,
+        );
+        expect(fakeRepo.upsertMyProfileCalls, 1);
+      },
+    );
+  });
 }

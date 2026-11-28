@@ -41,8 +41,8 @@
 
 - `dart run tool/merge_arb.dart && flutter gen-l10n` : OK (`Merged 8 ARB file(s) (206 keys) -> lib/l10n/app_fr.arb`).
 - `flutter analyze --fatal-infos` : `No issues found!`.
-- `flutter test --coverage test/features/profile` : 22/22 tests passés (`profile_policy_and_entities_test.dart`, `profile_repository_impl_test.dart`, `profile_notifier_test.dart`, `profile_widgets_test.dart`).
-- `flutter test` (suite complète du dépôt) : 57/57 tests passés.
-- Couverture mesurée (`coverage/lcov.info`) :
-  - `domain/ + presentation/providers/` : **279 / 299 lignes (93,31 %)** — seuil >= 80 %.
-  - Global `lib/features/profile/` : **1217 / 1307 lignes (93,11 %)** — seuil >= 75 %.
+- `flutter test --coverage test/features/profile` : tests unitaires et widget passés (y compris non-régression hydratation après `ConsentsPage` / changement de compte, synchro visuelle `_faithPreference` après révocation et validation `NaN`/`Infinity` sur coordonnées).
+- Correctifs Phase 3 appliqués :
+  - `ProfileState.profileLoadedVersion` incrémenté uniquement à la complétion de `loadInitial()` ; `refreshConsents()` ne force plus `ProfileLoadStatus.ready` lorsque `referenceData == null` ; `ProfilePage` n'hydrate qu'après complétion du `loadInitial()` cible.
+  - `ProfilePage` synchronise `_faithPreference` vers `WITHOUT_FAITH` dès que `faithRevoked` ou `!hasFaithConsent` est observé.
+  - `_validateLatitudeField` et `_validateLongitudeField` rejettent `!parsed.isFinite`.

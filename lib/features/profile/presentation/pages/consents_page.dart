@@ -98,7 +98,8 @@ class _ConsentsPageState extends ConsumerState<ConsentsPage> {
         title: Text(l10n.profileConsentsTitle),
       ),
       body: SafeArea(
-        child: state.isLoading && state.consents.isEmpty
+        child: (state.isLoading || state.isUpdatingConsent) &&
+                state.consents.isEmpty
             ? Center(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,

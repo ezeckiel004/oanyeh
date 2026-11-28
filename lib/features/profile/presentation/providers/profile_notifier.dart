@@ -21,6 +21,7 @@ class ProfileState {
     this.profile,
     this.referenceData,
     this.consents = const <UserConsent>[],
+    this.profileLoadedVersion = 0,
     this.isSavingProfile = false,
     this.isUpdatingConsent = false,
     this.profileSavedSuccess = false,
@@ -32,6 +33,7 @@ class ProfileState {
   final UserProfile? profile;
   final ProfileReferenceData? referenceData;
   final List<UserConsent> consents;
+  final int profileLoadedVersion;
   final bool isSavingProfile;
   final bool isUpdatingConsent;
   final bool profileSavedSuccess;
@@ -66,6 +68,7 @@ class ProfileState {
     bool clearProfile = false,
     ProfileReferenceData? referenceData,
     List<UserConsent>? consents,
+    int? profileLoadedVersion,
     bool? isSavingProfile,
     bool? isUpdatingConsent,
     bool? profileSavedSuccess,
@@ -79,6 +82,7 @@ class ProfileState {
       profile: clearProfile ? null : (profile ?? this.profile),
       referenceData: referenceData ?? this.referenceData,
       consents: consents ?? this.consents,
+      profileLoadedVersion: profileLoadedVersion ?? this.profileLoadedVersion,
       isSavingProfile: isSavingProfile ?? this.isSavingProfile,
       isUpdatingConsent: isUpdatingConsent ?? this.isUpdatingConsent,
       profileSavedSuccess: profileSavedSuccess ?? this.profileSavedSuccess,
@@ -124,6 +128,7 @@ class ProfileNotifier extends Notifier<ProfileState> {
         profile: profile,
         clearProfile: profile == null,
         consents: consents,
+        profileLoadedVersion: state.profileLoadedVersion + 1,
         clearFailure: true,
       );
     } on AppFailure catch (failure) {
@@ -143,7 +148,7 @@ class ProfileNotifier extends Notifier<ProfileState> {
     try {
       final consents = await _repository.listConsents();
       state = state.copyWith(
-        status: state.status == ProfileLoadStatus.initial
+        status: state.referenceData != null
             ? ProfileLoadStatus.ready
             : state.status,
         consents: consents,

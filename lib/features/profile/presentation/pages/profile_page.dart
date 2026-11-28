@@ -61,7 +61,8 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
   final _latitudeController = TextEditingController();
   final _longitudeController = TextEditingController();
 
-  bool _hydrated = false;
+  late final int _targetLoadVersion;
+  int _hydratedLoadedVersion = 0;
   bool _submittedOnce = false;
 
   ProfileGender _gender = ProfileGender.woman;
@@ -79,6 +80,8 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
   @override
   void initState() {
     super.initState();
+    _targetLoadVersion =
+        ref.read(profileNotifierProvider).profileLoadedVersion + 1;
     Future<void>.microtask(() {
       if (mounted) {
         return ref.read(profileNotifierProvider.notifier).loadInitial();
@@ -98,11 +101,18 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     super.dispose();
   }
 
-  void _hydrateFromProfile(UserProfile? profile) {
-    if (_hydrated) {
+  bool _shouldHydrate(ProfileState state) {
+    return state.status == ProfileLoadStatus.ready &&
+        state.referenceData != null &&
+        state.profileLoadedVersion >= _targetLoadVersion &&
+        _hydratedLoadedVersion < state.profileLoadedVersion;
+  }
+
+  void _hydrateFromProfile(UserProfile? profile, int loadedVersion) {
+    if (_hydratedLoadedVersion >= loadedVersion) {
       return;
     }
-    _hydrated = true;
+    _hydratedLoadedVersion = loadedVersion;
     if (profile == null) {
       return;
     }
@@ -295,22 +305,23 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
       ProfileState? previous,
       ProfileState next,
     ) {
-      if (next.status == ProfileLoadStatus.ready && !_hydrated) {
-        _hydrateFromProfile(next.profile);
+      if (_shouldHydrate(next)) {
+        _hydrateFromProfile(next.profile, next.profileLoadedVersion);
       }
-      final prevFaith = previous?.profile?.faithPreference;
-      final nextFaith = next.profile?.faithPreference;
-      if (_hydrated &&
-          nextFaith != null &&
-          prevFaith != nextFaith &&
-          nextFaith != _faithPreference &&
-          next.consentFeedback == ProfileConsentFeedback.faithRevoked) {
-        setState(() => _faithPreference = nextFaith);
+      final shouldRevertFaith =
+          next.consentFeedback == ProfileConsentFeedback.faithRevoked ||
+              !next.hasFaithConsent;
+      if (shouldRevertFaith &&
+          _faithPreference == ProfileFaithPreference.withFaith) {
+        setState(() => _faithPreference = ProfileFaithPreference.withoutFaith);
       }
     });
 
-    if (profileState.status == ProfileLoadStatus.ready && !_hydrated) {
-      _hydrateFromProfile(profileState.profile);
+    if (_shouldHydrate(profileState)) {
+      _hydrateFromProfile(
+        profileState.profile,
+        profileState.profileLoadedVersion,
+      );
     }
 
     final pageTitle = widget.isSetupMode
@@ -723,7 +734,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
       return l10nForValidation.profileValidationCoordinatesPair;
     }
     final parsed = _parseOptionalCoordinate(trimmed);
-    if (parsed == null || parsed < -90 || parsed > 90) {
+    if (parsed == null || !parsed.isFinite || parsed < -90 || parsed > 90) {
       return l10nForValidation.profileValidationLatitudeInvalid;
     }
     return null;
@@ -739,7 +750,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
       return l10nForValidation.profileValidationCoordinatesPair;
     }
     final parsed = _parseOptionalCoordinate(trimmed);
-    if (parsed == null || parsed < -180 || parsed > 180) {
+    if (parsed == null || !parsed.isFinite || parsed < -180 || parsed > 180) {
       return l10nForValidation.profileValidationLongitudeInvalid;
     }
     return null;
