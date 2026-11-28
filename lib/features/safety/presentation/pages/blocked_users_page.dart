@@ -115,9 +115,10 @@ class _BlockedUsersPageState extends ConsumerState<BlockedUsersPage> {
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 14),
-                    if (safetyState.failure != null)
+                    if (safetyState.blockedUsersFailure != null)
                       SafetyFeedbackBanner(
-                        message: safetyState.failure!.toLocalizedMessage(l10n),
+                        message: safetyState.blockedUsersFailure!
+                            .toLocalizedMessage(l10n),
                         tone: SafetyBannerTone.error,
                       ),
                     const SizedBox(height: 20),
@@ -144,10 +145,11 @@ class _BlockedUsersPageState extends ConsumerState<BlockedUsersPage> {
                       color: OanyehColors.bordeaux,
                     ),
                   ),
-                  if (safetyState.failure != null) ...<Widget>[
+                  if (safetyState.blockedUsersFailure != null) ...<Widget>[
                     const SizedBox(height: 16),
                     SafetyFeedbackBanner(
-                      message: safetyState.failure!.toLocalizedMessage(l10n),
+                      message: safetyState.blockedUsersFailure!
+                          .toLocalizedMessage(l10n),
                       tone: SafetyBannerTone.error,
                     ),
                   ],

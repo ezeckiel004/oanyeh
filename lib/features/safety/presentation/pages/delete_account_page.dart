@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -33,6 +35,18 @@ class _DeleteAccountPageState extends ConsumerState<DeleteAccountPage> {
   final _passwordController = TextEditingController();
   final _keywordController = TextEditingController();
   bool _obscurePassword = true;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(
+      Future<void>.microtask(() {
+        if (mounted) {
+          ref.read(safetyNotifierProvider.notifier).clearFeedback();
+        }
+      }),
+    );
+  }
 
   @override
   void dispose() {
@@ -100,10 +114,11 @@ class _DeleteAccountPageState extends ConsumerState<DeleteAccountPage> {
                     ),
                   ),
                 ),
-                if (safetyState.failure != null) ...<Widget>[
+                if (safetyState.deleteFailure != null) ...<Widget>[
                   const SizedBox(height: 16),
                   SafetyFeedbackBanner(
-                    message: _resolveErrorMessage(safetyState.failure!, l10n),
+                    message:
+                        _resolveErrorMessage(safetyState.deleteFailure!, l10n),
                     tone: SafetyBannerTone.error,
                   ),
                 ],

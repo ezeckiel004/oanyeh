@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -65,14 +67,23 @@ class _ReportPageState extends ConsumerState<ReportPage> {
     _userIdController = TextEditingController(
       text: widget.initialTarget?.reportedUserId ?? '',
     );
-    _contextIdController = TextEditingController(
-      text: widget.initialTarget?.contextId ?? '',
-    );
     _contextType =
         widget.initialTarget?.contextType ?? ReportContextTypeOption.profile;
     if (_contextType == ReportContextTypeOption.unknown) {
       _contextType = ReportContextTypeOption.profile;
     }
+    _contextIdController = TextEditingController(
+      text: _contextType == ReportContextTypeOption.profile
+          ? ''
+          : (widget.initialTarget?.contextId ?? ''),
+    );
+    unawaited(
+      Future<void>.microtask(() {
+        if (mounted) {
+          ref.read(safetyNotifierProvider.notifier).clearFeedback();
+        }
+      }),
+    );
   }
 
   @override
@@ -91,12 +102,17 @@ class _ReportPageState extends ConsumerState<ReportPage> {
 
     final trimmedDetails = _detailsController.text.trim();
     final trimmedContextId = _contextIdController.text.trim();
+    final effectiveContextId =
+        _contextType == ReportContextTypeOption.profile ||
+                trimmedContextId.isEmpty
+            ? null
+            : trimmedContextId;
 
     await ref.read(safetyNotifierProvider.notifier).submitReport(
           CreateReportInput(
             reportedUserId: _userIdController.text.trim(),
             contextType: _contextType,
-            contextId: trimmedContextId.isEmpty ? null : trimmedContextId,
+            contextId: effectiveContextId,
             reason: _reason,
             details: trimmedDetails.isEmpty ? null : trimmedDetails,
             alsoBlock: _alsoBlock,
@@ -129,10 +145,11 @@ class _ReportPageState extends ConsumerState<ReportPage> {
                     color: OanyehColors.bordeaux,
                   ),
                 ),
-                if (safetyState.failure != null) ...<Widget>[
+                if (safetyState.reportFailure != null) ...<Widget>[
                   const SizedBox(height: 16),
                   SafetyFeedbackBanner(
-                    message: safetyState.failure!.toLocalizedMessage(l10n),
+                    message:
+                        safetyState.reportFailure!.toLocalizedMessage(l10n),
                     tone: SafetyBannerTone.error,
                   ),
                 ],
@@ -210,7 +227,12 @@ class _ReportPageState extends ConsumerState<ReportPage> {
                                   selected ? FontWeight.w600 : FontWeight.w500,
                             ),
                             onSelected: (_) {
-                              setState(() => _contextType = type);
+                              setState(() {
+                                _contextType = type;
+                                if (type == ReportContextTypeOption.profile) {
+                                  _contextIdController.clear();
+                                }
+                              });
                             },
                           );
                         }).toList(),

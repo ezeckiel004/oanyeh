@@ -26,28 +26,38 @@ class SafetyState {
     this.blockedUsers = const <BlockedUser>[],
     this.unblockingUserIds = const <String>{},
     this.isBlockingUser = false,
+    this.blockedUsersFailure,
     this.isSubmittingReport = false,
     this.lastCreatedReport,
+    this.reportFailure,
     this.isExportingData = false,
     this.exportedData,
+    this.exportFailure,
     this.isDeletingAccount = false,
     this.accountDeleted = false,
+    this.deleteFailure,
     this.feedback,
-    this.failure,
   });
 
   final SafetyLoadStatus blockedUsersStatus;
   final List<BlockedUser> blockedUsers;
   final Set<String> unblockingUserIds;
   final bool isBlockingUser;
+  final AppFailure? blockedUsersFailure;
+
   final bool isSubmittingReport;
   final ReportCreated? lastCreatedReport;
+  final AppFailure? reportFailure;
+
   final bool isExportingData;
   final UserDataExport? exportedData;
+  final AppFailure? exportFailure;
+
   final bool isDeletingAccount;
   final bool accountDeleted;
+  final AppFailure? deleteFailure;
+
   final SafetyFeedback? feedback;
-  final AppFailure? failure;
 
   bool get isLoadingBlockedUsers =>
       blockedUsersStatus == SafetyLoadStatus.loading;
@@ -57,35 +67,49 @@ class SafetyState {
     List<BlockedUser>? blockedUsers,
     Set<String>? unblockingUserIds,
     bool? isBlockingUser,
+    AppFailure? blockedUsersFailure,
+    bool clearBlockedUsersFailure = false,
     bool? isSubmittingReport,
     ReportCreated? lastCreatedReport,
     bool clearLastCreatedReport = false,
+    AppFailure? reportFailure,
+    bool clearReportFailure = false,
     bool? isExportingData,
     UserDataExport? exportedData,
     bool clearExportedData = false,
+    AppFailure? exportFailure,
+    bool clearExportFailure = false,
     bool? isDeletingAccount,
     bool? accountDeleted,
+    AppFailure? deleteFailure,
+    bool clearDeleteFailure = false,
     SafetyFeedback? feedback,
     bool clearFeedback = false,
-    AppFailure? failure,
-    bool clearFailure = false,
   }) {
     return SafetyState(
       blockedUsersStatus: blockedUsersStatus ?? this.blockedUsersStatus,
       blockedUsers: blockedUsers ?? this.blockedUsers,
       unblockingUserIds: unblockingUserIds ?? this.unblockingUserIds,
       isBlockingUser: isBlockingUser ?? this.isBlockingUser,
+      blockedUsersFailure: clearBlockedUsersFailure
+          ? null
+          : (blockedUsersFailure ?? this.blockedUsersFailure),
       isSubmittingReport: isSubmittingReport ?? this.isSubmittingReport,
       lastCreatedReport: clearLastCreatedReport
           ? null
           : (lastCreatedReport ?? this.lastCreatedReport),
+      reportFailure:
+          clearReportFailure ? null : (reportFailure ?? this.reportFailure),
       isExportingData: isExportingData ?? this.isExportingData,
       exportedData:
           clearExportedData ? null : (exportedData ?? this.exportedData),
+      exportFailure:
+          clearExportFailure ? null : (exportFailure ?? this.exportFailure),
       isDeletingAccount: isDeletingAccount ?? this.isDeletingAccount,
       accountDeleted: accountDeleted ?? this.accountDeleted,
+      deleteFailure:
+          clearDeleteFailure ? null : (deleteFailure ?? this.deleteFailure),
       feedback: clearFeedback ? null : (feedback ?? this.feedback),
-      failure: clearFailure ? null : (failure ?? this.failure),
     );
   }
 }
@@ -97,17 +121,23 @@ class SafetyNotifier extends Notifier<SafetyState> {
   @override
   SafetyState build() => const SafetyState();
 
+  /// Resets all transient error banners, feedback flags, and post-delete state.
   void clearFeedback() {
     state = state.copyWith(
-      clearFailure: true,
+      clearBlockedUsersFailure: true,
+      clearReportFailure: true,
+      clearExportFailure: true,
+      clearDeleteFailure: true,
+      clearLastCreatedReport: true,
       clearFeedback: true,
+      accountDeleted: false,
     );
   }
 
   Future<void> loadBlockedUsers() async {
     state = state.copyWith(
       blockedUsersStatus: SafetyLoadStatus.loading,
-      clearFailure: true,
+      clearBlockedUsersFailure: true,
       clearFeedback: true,
     );
 
@@ -116,12 +146,12 @@ class SafetyNotifier extends Notifier<SafetyState> {
       state = state.copyWith(
         blockedUsersStatus: SafetyLoadStatus.ready,
         blockedUsers: List<BlockedUser>.unmodifiable(items),
-        clearFailure: true,
+        clearBlockedUsersFailure: true,
       );
     } on AppFailure catch (failure) {
       state = state.copyWith(
         blockedUsersStatus: SafetyLoadStatus.error,
-        failure: failure,
+        blockedUsersFailure: failure,
       );
     }
   }
@@ -129,7 +159,7 @@ class SafetyNotifier extends Notifier<SafetyState> {
   Future<bool> blockUser(String blockedUserId) async {
     state = state.copyWith(
       isBlockingUser: true,
-      clearFailure: true,
+      clearBlockedUsersFailure: true,
       clearFeedback: true,
     );
 
@@ -145,13 +175,13 @@ class SafetyNotifier extends Notifier<SafetyState> {
         blockedUsers: List<BlockedUser>.unmodifiable(updated),
         isBlockingUser: false,
         feedback: SafetyFeedback.blocked,
-        clearFailure: true,
+        clearBlockedUsersFailure: true,
       );
       return true;
     } on AppFailure catch (failure) {
       state = state.copyWith(
         isBlockingUser: false,
-        failure: failure,
+        blockedUsersFailure: failure,
       );
       return false;
     }
@@ -160,7 +190,7 @@ class SafetyNotifier extends Notifier<SafetyState> {
   Future<bool> unblockUser(String blockedUserId) async {
     state = state.copyWith(
       unblockingUserIds: <String>{...state.unblockingUserIds, blockedUserId},
-      clearFailure: true,
+      clearBlockedUsersFailure: true,
       clearFeedback: true,
     );
 
@@ -177,7 +207,7 @@ class SafetyNotifier extends Notifier<SafetyState> {
         blockedUsers: List<BlockedUser>.unmodifiable(remaining),
         unblockingUserIds: Set<String>.unmodifiable(nextInFlight),
         feedback: SafetyFeedback.unblocked,
-        clearFailure: true,
+        clearBlockedUsersFailure: true,
       );
       return true;
     } on AppFailure catch (failure) {
@@ -185,7 +215,7 @@ class SafetyNotifier extends Notifier<SafetyState> {
         ..remove(blockedUserId);
       state = state.copyWith(
         unblockingUserIds: Set<String>.unmodifiable(nextInFlight),
-        failure: failure,
+        blockedUsersFailure: failure,
       );
       return false;
     }
@@ -194,7 +224,7 @@ class SafetyNotifier extends Notifier<SafetyState> {
   Future<bool> submitReport(CreateReportInput input) async {
     state = state.copyWith(
       isSubmittingReport: true,
-      clearFailure: true,
+      clearReportFailure: true,
       clearFeedback: true,
       clearLastCreatedReport: true,
     );
@@ -205,13 +235,13 @@ class SafetyNotifier extends Notifier<SafetyState> {
         isSubmittingReport: false,
         lastCreatedReport: created,
         feedback: SafetyFeedback.reportCreated,
-        clearFailure: true,
+        clearReportFailure: true,
       );
       return true;
     } on AppFailure catch (failure) {
       state = state.copyWith(
         isSubmittingReport: false,
-        failure: failure,
+        reportFailure: failure,
       );
       return false;
     }
@@ -220,7 +250,7 @@ class SafetyNotifier extends Notifier<SafetyState> {
   Future<bool> exportMyData() async {
     state = state.copyWith(
       isExportingData: true,
-      clearFailure: true,
+      clearExportFailure: true,
       clearFeedback: true,
     );
 
@@ -230,13 +260,13 @@ class SafetyNotifier extends Notifier<SafetyState> {
         isExportingData: false,
         exportedData: archive,
         feedback: SafetyFeedback.dataExported,
-        clearFailure: true,
+        clearExportFailure: true,
       );
       return true;
     } on AppFailure catch (failure) {
       state = state.copyWith(
         isExportingData: false,
-        failure: failure,
+        exportFailure: failure,
       );
       return false;
     }
@@ -246,7 +276,7 @@ class SafetyNotifier extends Notifier<SafetyState> {
     state = state.copyWith(
       isDeletingAccount: true,
       accountDeleted: false,
-      clearFailure: true,
+      clearDeleteFailure: true,
       clearFeedback: true,
     );
 
@@ -256,7 +286,7 @@ class SafetyNotifier extends Notifier<SafetyState> {
         isDeletingAccount: false,
         accountDeleted: true,
         feedback: SafetyFeedback.accountDeleted,
-        clearFailure: true,
+        clearDeleteFailure: true,
         clearExportedData: true,
         blockedUsers: const <BlockedUser>[],
       );
@@ -266,7 +296,7 @@ class SafetyNotifier extends Notifier<SafetyState> {
       state = state.copyWith(
         isDeletingAccount: false,
         accountDeleted: false,
-        failure: failure,
+        deleteFailure: failure,
       );
       return false;
     }

@@ -22,6 +22,19 @@ class SafetyPage extends ConsumerWidget {
   static const Key consentsNavButtonKey = Key('safety_nav_consents_button');
   static const Key deleteNavButtonKey = Key('safety_nav_delete_button');
 
+  Future<void> _pushAndResetFeedback(
+    BuildContext context,
+    WidgetRef ref,
+    String route,
+  ) async {
+    final notifier = ref.read(safetyNotifierProvider.notifier);
+    notifier.clearFeedback();
+    await context.push(route);
+    if (context.mounted) {
+      notifier.clearFeedback();
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
@@ -45,10 +58,10 @@ class SafetyPage extends ConsumerWidget {
                   color: OanyehColors.bordeaux,
                 ),
               ),
-              if (safetyState.failure != null) ...<Widget>[
+              if (safetyState.exportFailure != null) ...<Widget>[
                 const SizedBox(height: 16),
                 SafetyFeedbackBanner(
-                  message: safetyState.failure!.toLocalizedMessage(l10n),
+                  message: safetyState.exportFailure!.toLocalizedMessage(l10n),
                   tone: SafetyBannerTone.error,
                 ),
               ],
@@ -70,10 +83,9 @@ class SafetyPage extends ConsumerWidget {
                 ),
                 child: OutlinedButton.icon(
                   key: SafetyPage.reportNavButtonKey,
-                  onPressed: () {
-                    notifier.clearFeedback();
-                    unawaited(context.push(AppRoutes.report));
-                  },
+                  onPressed: () => unawaited(
+                    _pushAndResetFeedback(context, ref, AppRoutes.report),
+                  ),
                   icon: const Icon(Icons.edit_note_rounded),
                   label: Text(l10n.safetyHubReportAction),
                 ),
@@ -88,10 +100,13 @@ class SafetyPage extends ConsumerWidget {
                 ),
                 child: OutlinedButton.icon(
                   key: SafetyPage.blockedNavButtonKey,
-                  onPressed: () {
-                    notifier.clearFeedback();
-                    unawaited(context.push(AppRoutes.blockedUsers));
-                  },
+                  onPressed: () => unawaited(
+                    _pushAndResetFeedback(
+                      context,
+                      ref,
+                      AppRoutes.blockedUsers,
+                    ),
+                  ),
                   icon: const Icon(Icons.people_outline_rounded),
                   label: Text(l10n.safetyHubBlockedAction),
                 ),
@@ -114,7 +129,9 @@ class SafetyPage extends ConsumerWidget {
                 ),
                 child: OutlinedButton.icon(
                   key: SafetyPage.consentsNavButtonKey,
-                  onPressed: () => unawaited(context.push(AppRoutes.consents)),
+                  onPressed: () => unawaited(
+                    _pushAndResetFeedback(context, ref, AppRoutes.consents),
+                  ),
                   icon: const Icon(Icons.shield_outlined),
                   label: Text(l10n.safetyHubConsentsAction),
                 ),
@@ -137,10 +154,13 @@ class SafetyPage extends ConsumerWidget {
                       width: 1.25,
                     ),
                   ),
-                  onPressed: () {
-                    notifier.clearFeedback();
-                    unawaited(context.push(AppRoutes.deleteAccount));
-                  },
+                  onPressed: () => unawaited(
+                    _pushAndResetFeedback(
+                      context,
+                      ref,
+                      AppRoutes.deleteAccount,
+                    ),
+                  ),
                   icon: const Icon(Icons.warning_amber_rounded),
                   label: Text(l10n.safetyHubDangerAction),
                 ),

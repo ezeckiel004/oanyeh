@@ -10,6 +10,7 @@ import 'package:oanyeh/core/error/app_failure.dart';
 import 'package:oanyeh/core/theme/oanyeh_theme.dart';
 import 'package:oanyeh/features/safety/data/safety_data_providers.dart';
 import 'package:oanyeh/features/safety/domain/entities/blocked_user.dart';
+import 'package:oanyeh/features/safety/domain/entities/delete_account_input.dart';
 import 'package:oanyeh/features/safety/domain/entities/safety_enums.dart';
 import 'package:oanyeh/features/safety/presentation/pages/blocked_users_page.dart';
 import 'package:oanyeh/features/safety/presentation/pages/delete_account_page.dart';
@@ -534,6 +535,158 @@ void main() {
           isTrue,
         );
         expect(find.text('LOGIN_TARGET'), findsOneWidget);
+      },
+    );
+  });
+
+  group('Phase 3 regression checks', () {
+    testWidgets(
+      'isolates DeleteAccountPage error from SafetyPage and resets accountDeleted on reopen',
+      (WidgetTester tester) async {
+        final fakeRepo = FakeSafetyRepository()
+          ..nextDeleteError = const AppFailure.api(
+            code: ApiErrorCode.unauthorized,
+            rawCode: 'UNAUTHORIZED',
+            statusCode: 401,
+          );
+        final container = ProviderContainer(
+          overrides: <Override>[
+            safetyRepositoryProvider.overrideWithValue(fakeRepo),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        await tester.pumpWidget(
+          _buildSafetyRouterApp(
+            container: container,
+            initialLocation: AppRoutes.safety,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Navigate to DeleteAccountPage and trigger a 401 failure.
+        await tester.ensureVisible(find.byKey(SafetyPage.deleteNavButtonKey));
+        await tester.tap(find.byKey(SafetyPage.deleteNavButtonKey));
+        await tester.pumpAndSettle();
+
+        await tester.enterText(
+          find.byKey(DeleteAccountPage.passwordFieldKey),
+          'wrong-password',
+        );
+        await tester.enterText(
+          find.byKey(DeleteAccountPage.keywordFieldKey),
+          'SUPPRIMER',
+        );
+        await tester.ensureVisible(find.byKey(DeleteAccountPage.submitButtonKey));
+        await tester.tap(find.byKey(DeleteAccountPage.submitButtonKey));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text(
+            'Mot de passe incorrect. Vérifiez votre saisie et réessayez.',
+          ),
+          findsOneWidget,
+        );
+        expect(container.read(safetyNotifierProvider).deleteFailure, isNotNull);
+
+        // Return to SafetyPage: error must NOT leak onto SafetyPage and state is reset.
+        await tester.tap(find.byTooltip('Retour'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Sécurité & RGPD'), findsOneWidget);
+        expect(
+          find.text(
+            'Mot de passe incorrect. Vérifiez votre saisie et réessayez.',
+          ),
+          findsNothing,
+        );
+        expect(
+          find.text('Votre session a expiré. Veuillez vous reconnecter.'),
+          findsNothing,
+        );
+        expect(container.read(safetyNotifierProvider).deleteFailure, isNull);
+
+        // Verify accountDeleted is reset when DeleteAccountPage mounts again.
+        fakeRepo.nextDeleteError = null;
+        await container.read(safetyNotifierProvider.notifier).deleteAccount(
+              const DeleteAccountInput(
+                currentPassword: 'ok',
+                confirmationText: 'SUPPRIMER',
+              ),
+            );
+        expect(container.read(safetyNotifierProvider).accountDeleted, isTrue);
+
+        await tester.ensureVisible(find.byKey(SafetyPage.deleteNavButtonKey));
+        await tester.tap(find.byKey(SafetyPage.deleteNavButtonKey));
+        await tester.pumpAndSettle();
+
+        expect(container.read(safetyNotifierProvider).accountDeleted, isFalse);
+        expect(
+          find.text(
+            'Votre compte a été supprimé et votre session locale a été purgée.',
+          ),
+          findsNothing,
+        );
+      },
+    );
+
+    testWidgets(
+      'clears and omits hidden contextId when switching back to PROFILE mode',
+      (WidgetTester tester) async {
+        final fakeRepo = FakeSafetyRepository();
+        final container = ProviderContainer(
+          overrides: <Override>[
+            safetyRepositoryProvider.overrideWithValue(fakeRepo),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        await tester.pumpWidget(
+          _buildSafetyRouterApp(
+            container: container,
+            initialLocation: AppRoutes.report,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        const reportedId = '22222222-2222-4222-8222-222222222222';
+        const messageId = '66666666-6666-4666-8666-666666666666';
+
+        await tester.enterText(
+          find.byKey(ReportPage.userIdFieldKey),
+          reportedId,
+        );
+        await tester.tap(
+          find.byKey(
+            ReportPage.contextChipKey(ReportContextTypeOption.chatMessage),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.enterText(
+          find.byKey(ReportPage.contextIdFieldKey),
+          messageId,
+        );
+
+        // Switch back to PROFILE -> contextId field hides and is cleared/omitted.
+        await tester.tap(
+          find.byKey(
+            ReportPage.contextChipKey(ReportContextTypeOption.profile),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byKey(ReportPage.contextIdFieldKey), findsNothing);
+
+        await tester.ensureVisible(find.byKey(ReportPage.submitButtonKey));
+        await tester.tap(find.byKey(ReportPage.submitButtonKey));
+        await tester.pumpAndSettle();
+
+        expect(fakeRepo.createReportCalls, 1);
+        expect(
+          fakeRepo.lastReportInput?.contextType,
+          ReportContextTypeOption.profile,
+        );
+        expect(fakeRepo.lastReportInput?.contextId, isNull);
       },
     );
   });

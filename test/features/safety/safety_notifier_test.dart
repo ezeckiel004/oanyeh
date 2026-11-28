@@ -223,7 +223,7 @@ void main() {
         isFalse,
       );
       expect(
-        container.read(safetyNotifierProvider).failure,
+        container.read(safetyNotifierProvider).blockedUsersFailure,
         const AppFailure.network(detail: 'offline'),
       );
 
@@ -273,13 +273,14 @@ void main() {
       state = container.read(safetyNotifierProvider);
       expect(state.isSubmittingReport, isFalse);
       expect(
-        state.failure,
+        state.reportFailure,
         isA<ApiFailure>().having(
           (ApiFailure f) => f.code,
           'code',
           ApiErrorCode.tierNotRevealed,
         ),
       );
+      expect(state.exportFailure, isNull);
     });
 
     test('exportMyData stores archive and handles rate limit error', () async {
@@ -300,7 +301,7 @@ void main() {
       expect(failed, isFalse);
       state = container.read(safetyNotifierProvider);
       expect(state.isExportingData, isFalse);
-      expect(state.failure, isNotNull);
+      expect(state.exportFailure, isNotNull);
     });
 
     test('deleteAccount purges local session and resets authSessionProvider only on success', () async {
@@ -322,6 +323,7 @@ void main() {
       expect(failed, isFalse);
       expect(container.read(authSessionProvider), isTrue);
       expect(container.read(safetyNotifierProvider).accountDeleted, isFalse);
+      expect(container.read(safetyNotifierProvider).deleteFailure, isNotNull);
 
       fakeRepo.nextDeleteError = null;
       final ok = await notifier.deleteAccount(
@@ -338,6 +340,10 @@ void main() {
       expect(state.blockedUsers, isEmpty);
       expect(fakeRepo.localTokensCleared, isTrue);
       expect(container.read(authSessionProvider), isFalse);
+
+      notifier.clearFeedback();
+      expect(container.read(safetyNotifierProvider).accountDeleted, isFalse);
+      expect(container.read(safetyNotifierProvider).feedback, isNull);
     });
   });
 }

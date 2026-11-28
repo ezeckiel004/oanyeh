@@ -41,8 +41,17 @@ Commandes de validation exécutées :
 - `dart run tool/merge_arb.dart` (8 fichiers ARB fusionnés, 308 clés)
 - `flutter gen-l10n` (succès)
 - `flutter analyze --fatal-infos` (`No issues found!`)
-- `flutter test --coverage test/features/safety` (`23/23` tests réussis)
+- `flutter test --coverage test/features/safety` (`25/25` tests réussis)
 
 Couverture LCOV (`coverage/lcov.info`) :
-- `domain/` + `presentation/providers/` : **81.90 %** (267 / 326 lignes — seuil >= 80 %)
-- Global feature `safety` : **92.79 %** (1029 / 1109 lignes — seuil >= 75 %)
+- `domain/` + `presentation/providers/` : **82.37 %** (271 / 329 lignes — seuil >= 80 %)
+- Global feature `safety` : **93.29 %** (1057 / 1133 lignes — seuil >= 75 %)
+
+## 3. Correctifs Phase 3
+
+1. **Isolation des erreurs et états transitoires entre écrans** :
+   - `SafetyState` isole désormais les erreurs par flux (`blockedUsersFailure`, `reportFailure`, `exportFailure`, `deleteFailure`) au lieu d'un champ `failure` partagé.
+   - `SafetyNotifier.clearFeedback()` réinitialise toutes les erreurs scopées, `lastCreatedReport`, `feedback` et `accountDeleted = false`.
+   - `SafetyPage` réinitialise l'état transitoire avant et après navigation (`await context.push(...)`), et `ReportPage` / `DeleteAccountPage` appellent `clearFeedback()` à l'initialisation.
+2. **`contextId` masqué en mode `PROFILE`** :
+   - `ReportPage` vide `_contextIdController` lors du passage sur `PROFILE` et force `contextId: null` dans `_submit()` dès que `_contextType == ReportContextTypeOption.profile`.
