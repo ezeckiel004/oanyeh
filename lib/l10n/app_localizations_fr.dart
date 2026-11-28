@@ -334,4 +334,374 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get authLoginVerifyEmailAction => 'Vérifier mon adresse e-mail';
+
+  @override
+  String get profileSetupTitle => 'Créer votre profil';
+
+  @override
+  String get profileSetupSubtitle =>
+      'Prenez un moment pour vous présenter avec authenticité.';
+
+  @override
+  String get profileEditTitle => 'Mon profil';
+
+  @override
+  String get profileEditSubtitle =>
+      'Vos préférences guident des rencontres réfléchies, à votre rythme.';
+
+  @override
+  String get profileConsentsTitle => 'Consentements RGPD';
+
+  @override
+  String get profileConsentsSubtitle =>
+      'Vous gardez le contrôle total sur vos données personnelles et votre option foi.';
+
+  @override
+  String get profileManageConsentsButton => 'Gérer mes consentements RGPD';
+
+  @override
+  String get profileSaveSetupButton => 'Enregistrer et découvrir';
+
+  @override
+  String get profileSaveEditButton => 'Enregistrer les modifications';
+
+  @override
+  String get profileSavedSuccessBanner => 'Votre profil a bien été enregistré.';
+
+  @override
+  String get profileLoadErrorTitle => 'Impossible de charger votre profil';
+
+  @override
+  String get profileGoToDiscoveryAction => 'Aller aux suggestions';
+
+  @override
+  String get profileSectionIdentity => 'Identité';
+
+  @override
+  String get profileDisplayNameLabel => 'Prénom ou pseudo';
+
+  @override
+  String get profileDisplayNameHint => 'Sarah';
+
+  @override
+  String get profileBioLabel => 'À propos de vous (facultatif)';
+
+  @override
+  String get profileBioHint =>
+      'Ce qui compte pour vous au quotidien, vos passions, votre rythme…';
+
+  @override
+  String get profileGenderLabel => 'Je m\'identifie comme';
+
+  @override
+  String get profileSeekingGendersLabel =>
+      'Je souhaite rencontrer (facultatif)';
+
+  @override
+  String get profileSeekingGendersHelper =>
+      'Aucune sélection signifie que tous les profils compatibles s\'affichent.';
+
+  @override
+  String get profileGenderWoman => 'Femme';
+
+  @override
+  String get profileGenderMan => 'Homme';
+
+  @override
+  String get profileGenderNonBinary => 'Non-binaire';
+
+  @override
+  String get profileGenderPreferNotToSay => 'Je préfère ne pas répondre';
+
+  @override
+  String get profileSectionLocation => 'Localisation';
+
+  @override
+  String get profileLocationDefaultNote =>
+      'Par défaut, les suggestions sont filtrées par pays. Vos coordonnées GPS ne sont jamais partagées aux autres membres.';
+
+  @override
+  String get profileCountryCodeLabel => 'Pays (code ISO à 2 lettres)';
+
+  @override
+  String get profileCountryCodeHint => 'FR';
+
+  @override
+  String get profileCityLabel => 'Ville (facultatif)';
+
+  @override
+  String get profileCityHint => 'Lyon';
+
+  @override
+  String get profileRadiusToggleTitle =>
+      'Filtrer par rayon géographique (optionnel)';
+
+  @override
+  String get profileRadiusToggleSubtitle =>
+      'Remplace le filtrage par pays par une distance maximale en km.';
+
+  @override
+  String profileSearchRadiusLabel(int km) {
+    return 'Rayon de recherche : $km km';
+  }
+
+  @override
+  String get profileCoordinatesTitle => 'Coordonnées GPS optionnelles';
+
+  @override
+  String get profileCoordinatesRecordedBadge =>
+      'Coordonnées déjà enregistrées sur votre profil';
+
+  @override
+  String get profileLatitudeLabel => 'Latitude (-90 à 90)';
+
+  @override
+  String get profileLatitudeHint => '45.7640';
+
+  @override
+  String get profileLongitudeLabel => 'Longitude (-180 à 180)';
+
+  @override
+  String get profileLongitudeHint => '4.8357';
+
+  @override
+  String get profileSectionModeAndFaith => 'Intention de rencontre & Foi';
+
+  @override
+  String get profileRelationshipModeLabel => 'Type de lien recherché';
+
+  @override
+  String get profileModeDating => 'Rencontre sérieuse';
+
+  @override
+  String get profileModeFriendship => 'Amitié durable';
+
+  @override
+  String get profileModeBoth => 'Les deux';
+
+  @override
+  String get profileFaithLabel => 'Questions de foi (optionnel)';
+
+  @override
+  String get profileFaithWithTitle => 'Avec questions de foi';
+
+  @override
+  String get profileFaithWithSubtitle =>
+      'Active les variantes spirituelles lorsqu\'un duo partage ce choix et y consent.';
+
+  @override
+  String get profileFaithWithoutTitle => 'Sans questions de foi';
+
+  @override
+  String get profileFaithWithoutSubtitle =>
+      'Parcours complet sans questions spirituelles. Accès identique à toutes les fonctionnalités.';
+
+  @override
+  String get profileFaithConsentBadgeGranted =>
+      'Consentement RGPD Art. 9 accordé';
+
+  @override
+  String get profileFaithConsentBadgeMissing =>
+      'Consentement explicite requis pour activer cette option';
+
+  @override
+  String get profileSectionIntentions => 'Vos intentions';
+
+  @override
+  String get profileIntentionsSubtitle =>
+      'Choisissez 1 à 3 intentions qui reflètent votre démarche.';
+
+  @override
+  String profileSelectionCounter(int count, int max) {
+    return '$count / $max sélectionné(s)';
+  }
+
+  @override
+  String get profileSectionValues => 'Vos valeurs essentielles';
+
+  @override
+  String get profileValuesSubtitle =>
+      'Choisissez 1 à 5 valeurs importantes pour vous.';
+
+  @override
+  String get profileReferenceEmpty =>
+      'Aucune option disponible pour le moment.';
+
+  @override
+  String get profileSectionPreferences => 'Préférences & visibilité';
+
+  @override
+  String profileAgeRangeLabel(int min, int max) {
+    return 'Tranche d\'âge recherchée : $min à $max ans';
+  }
+
+  @override
+  String get profileAgeRangeHelper =>
+      'Réservé aux personnes majeures (18 à 99 ans).';
+
+  @override
+  String get profileDiscoverableTitle => 'Rendre mon profil visible';
+
+  @override
+  String get profileDiscoverableSubtitle =>
+      'Vous apparaîtrez dans les suggestions quotidiennes (sous réserve des consentements obligatoires).';
+
+  @override
+  String get profileValidationDisplayNameRequired =>
+      'Veuillez saisir votre prénom ou pseudo.';
+
+  @override
+  String get profileValidationDisplayNameTooShort =>
+      'Le prénom ou pseudo doit contenir au moins 2 caractères.';
+
+  @override
+  String get profileValidationDisplayNameTooLong =>
+      'Le prénom ou pseudo ne doit pas dépasser 40 caractères.';
+
+  @override
+  String get profileValidationBioTooLong =>
+      'La bio ne doit pas dépasser 500 caractères.';
+
+  @override
+  String get profileValidationCityTooLong =>
+      'La ville ne doit pas dépasser 80 caractères.';
+
+  @override
+  String get profileValidationCountryInvalid =>
+      'Saisissez un code pays valide à 2 lettres (ex. FR, BE, CH).';
+
+  @override
+  String get profileValidationCoordinatesPair =>
+      'Renseignez à la fois la latitude et la longitude, ou laissez les deux vides.';
+
+  @override
+  String get profileValidationLatitudeInvalid =>
+      'La latitude doit être comprise entre -90 et 90.';
+
+  @override
+  String get profileValidationLongitudeInvalid =>
+      'La longitude doit être comprise entre -180 et 180.';
+
+  @override
+  String get profileValidationIntentionsRequired =>
+      'Sélectionnez entre 1 et 3 intentions.';
+
+  @override
+  String get profileValidationValuesRequired =>
+      'Sélectionnez entre 1 et 5 valeurs.';
+
+  @override
+  String get profileValidationAgeRangeInvalid =>
+      'La tranche d\'âge doit être comprise entre 18 et 99 ans.';
+
+  @override
+  String get profileFaithModalTitle =>
+      'Consentement explicite — Questions de foi';
+
+  @override
+  String get profileFaithModalBody =>
+      'L\'option « Avec questions de foi » implique le traitement de données sensibles relatives à vos convictions spirituelles (RGPD Art. 9). Ce choix est strictement facultatif : vous pouvez le refuser ou le révoquer à tout moment tout en conservant un accès complet à OANYEH en mode sans foi.';
+
+  @override
+  String profileFaithModalVersion(String version) {
+    return 'Politique v. $version • Finalité : questions de foi et valeurs (RGPD Art. 9)';
+  }
+
+  @override
+  String get profileFaithModalAccept => 'J\'accepte et j\'active l\'option foi';
+
+  @override
+  String get profileFaithModalDecline => 'Rester sans foi';
+
+  @override
+  String get profileFaithRevokeTitle => 'Révoquer le consentement foi ?';
+
+  @override
+  String get profileFaithRevokeBody =>
+      'Si vous révoquez ce consentement, votre profil passera automatiquement en mode « Sans questions de foi ». Vous conservez l\'accès complet à toutes les suggestions, matchs, parcours et discussions.';
+
+  @override
+  String get profileFaithRevokeConfirm => 'Révoquer et passer sans foi';
+
+  @override
+  String get profileConsentFaithGrantedBanner =>
+      'Votre consentement pour les questions de foi a été enregistré.';
+
+  @override
+  String get profileConsentFaithRevokedBanner =>
+      'Consentement révoqué : votre profil est repassé en mode sans foi. Votre accès reste total à l\'ensemble de OANYEH.';
+
+  @override
+  String get profileConsentUpdatedBanner =>
+      'Votre choix de consentement a bien été mis à jour.';
+
+  @override
+  String get profileConsentStatusGranted => 'Accordé';
+
+  @override
+  String get profileConsentStatusRevoked => 'Révoqué';
+
+  @override
+  String get profileConsentStatusUnset => 'Non accordé';
+
+  @override
+  String get profileConsentMandatoryBadge =>
+      'Obligatoire pour l\'accès au service';
+
+  @override
+  String profileConsentPolicyVersionLabel(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String profileConsentGrantedAtLabel(String date) {
+    return 'Accordé le $date';
+  }
+
+  @override
+  String profileConsentRevokedAtLabel(String date) {
+    return 'Révoqué le $date';
+  }
+
+  @override
+  String get profileConsentGrantAction => 'Accorder';
+
+  @override
+  String get profileConsentRevokeAction => 'Révoquer';
+
+  @override
+  String get profileConsentTermsTitle => 'Conditions Générales d\'Utilisation';
+
+  @override
+  String get profileConsentTermsDesc =>
+      'Cadre d\'utilisation bienveillant et respectueux de la communauté OANYEH.';
+
+  @override
+  String get profileConsentPrivacyTitle => 'Politique de Confidentialité';
+
+  @override
+  String get profileConsentPrivacyDesc =>
+      'Traitement de vos données personnelles de compte et de profil conformément au RGPD.';
+
+  @override
+  String get profileConsentAgeTitle => 'Déclaration de majorité (18+)';
+
+  @override
+  String get profileConsentAgeDesc =>
+      'Confirmation que vous êtes âgé(e) de 18 ans ou plus.';
+
+  @override
+  String get profileConsentFaithTitle =>
+      'Données sensibles — Foi et valeurs (Art. 9 RGPD)';
+
+  @override
+  String get profileConsentFaithDesc =>
+      'Autorise l\'affichage des variantes spirituelles lorsque les deux participants partagent ce choix. Révocable sans aucune perte d\'accès.';
+
+  @override
+  String get profileConsentAiTitle => 'Synthèse thématique par IA';
+
+  @override
+  String get profileConsentAiDesc =>
+      'Autorise la génération de résumés non moralisateurs à la fin de chaque palier (données anonymisées, sinon mode heuristique local).';
 }

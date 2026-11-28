@@ -100,5 +100,164 @@
   "authLoginSubmit": "Se connecter",
   "authLoginInvalidCredentials": "Adresse e-mail ou mot de passe incorrect.",
   "authLoginNoAccount": "Pas encore de compte ? Commencer",
-  "authLoginVerifyEmailAction": "Vérifier mon adresse e-mail"
+  "authLoginVerifyEmailAction": "Vérifier mon adresse e-mail",
+  "profileSetupTitle": "Créer votre profil",
+  "profileSetupSubtitle": "Prenez un moment pour vous présenter avec authenticité.",
+  "profileEditTitle": "Mon profil",
+  "profileEditSubtitle": "Vos préférences guident des rencontres réfléchies, à votre rythme.",
+  "profileConsentsTitle": "Consentements RGPD",
+  "profileConsentsSubtitle": "Vous gardez le contrôle total sur vos données personnelles et votre option foi.",
+  "profileManageConsentsButton": "Gérer mes consentements RGPD",
+  "profileSaveSetupButton": "Enregistrer et découvrir",
+  "profileSaveEditButton": "Enregistrer les modifications",
+  "profileSavedSuccessBanner": "Votre profil a bien été enregistré.",
+  "profileLoadErrorTitle": "Impossible de charger votre profil",
+  "profileGoToDiscoveryAction": "Aller aux suggestions",
+  "profileSectionIdentity": "Identité",
+  "profileDisplayNameLabel": "Prénom ou pseudo",
+  "profileDisplayNameHint": "Sarah",
+  "profileBioLabel": "À propos de vous (facultatif)",
+  "profileBioHint": "Ce qui compte pour vous au quotidien, vos passions, votre rythme…",
+  "profileGenderLabel": "Je m'identifie comme",
+  "profileSeekingGendersLabel": "Je souhaite rencontrer (facultatif)",
+  "profileSeekingGendersHelper": "Aucune sélection signifie que tous les profils compatibles s'affichent.",
+  "profileGenderWoman": "Femme",
+  "profileGenderMan": "Homme",
+  "profileGenderNonBinary": "Non-binaire",
+  "profileGenderPreferNotToSay": "Je préfère ne pas répondre",
+  "profileSectionLocation": "Localisation",
+  "profileLocationDefaultNote": "Par défaut, les suggestions sont filtrées par pays. Vos coordonnées GPS ne sont jamais partagées aux autres membres.",
+  "profileCountryCodeLabel": "Pays (code ISO à 2 lettres)",
+  "profileCountryCodeHint": "FR",
+  "profileCityLabel": "Ville (facultatif)",
+  "profileCityHint": "Lyon",
+  "profileRadiusToggleTitle": "Filtrer par rayon géographique (optionnel)",
+  "profileRadiusToggleSubtitle": "Remplace le filtrage par pays par une distance maximale en km.",
+  "profileSearchRadiusLabel": "Rayon de recherche : {km} km",
+  "@profileSearchRadiusLabel": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
+  "profileCoordinatesTitle": "Coordonnées GPS optionnelles",
+  "profileCoordinatesRecordedBadge": "Coordonnées déjà enregistrées sur votre profil",
+  "profileLatitudeLabel": "Latitude (-90 à 90)",
+  "profileLatitudeHint": "45.7640",
+  "profileLongitudeLabel": "Longitude (-180 à 180)",
+  "profileLongitudeHint": "4.8357",
+  "profileSectionModeAndFaith": "Intention de rencontre & Foi",
+  "profileRelationshipModeLabel": "Type de lien recherché",
+  "profileModeDating": "Rencontre sérieuse",
+  "profileModeFriendship": "Amitié durable",
+  "profileModeBoth": "Les deux",
+  "profileFaithLabel": "Questions de foi (optionnel)",
+  "profileFaithWithTitle": "Avec questions de foi",
+  "profileFaithWithSubtitle": "Active les variantes spirituelles lorsqu'un duo partage ce choix et y consent.",
+  "profileFaithWithoutTitle": "Sans questions de foi",
+  "profileFaithWithoutSubtitle": "Parcours complet sans questions spirituelles. Accès identique à toutes les fonctionnalités.",
+  "profileFaithConsentBadgeGranted": "Consentement RGPD Art. 9 accordé",
+  "profileFaithConsentBadgeMissing": "Consentement explicite requis pour activer cette option",
+  "profileSectionIntentions": "Vos intentions",
+  "profileIntentionsSubtitle": "Choisissez 1 à 3 intentions qui reflètent votre démarche.",
+  "profileSelectionCounter": "{count} / {max} sélectionné(s)",
+  "@profileSelectionCounter": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "profileSectionValues": "Vos valeurs essentielles",
+  "profileValuesSubtitle": "Choisissez 1 à 5 valeurs importantes pour vous.",
+  "profileReferenceEmpty": "Aucune option disponible pour le moment.",
+  "profileSectionPreferences": "Préférences & visibilité",
+  "profileAgeRangeLabel": "Tranche d'âge recherchée : {min} à {max} ans",
+  "@profileAgeRangeLabel": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "profileAgeRangeHelper": "Réservé aux personnes majeures (18 à 99 ans).",
+  "profileDiscoverableTitle": "Rendre mon profil visible",
+  "profileDiscoverableSubtitle": "Vous apparaîtrez dans les suggestions quotidiennes (sous réserve des consentements obligatoires).",
+  "profileValidationDisplayNameRequired": "Veuillez saisir votre prénom ou pseudo.",
+  "profileValidationDisplayNameTooShort": "Le prénom ou pseudo doit contenir au moins 2 caractères.",
+  "profileValidationDisplayNameTooLong": "Le prénom ou pseudo ne doit pas dépasser 40 caractères.",
+  "profileValidationBioTooLong": "La bio ne doit pas dépasser 500 caractères.",
+  "profileValidationCityTooLong": "La ville ne doit pas dépasser 80 caractères.",
+  "profileValidationCountryInvalid": "Saisissez un code pays valide à 2 lettres (ex. FR, BE, CH).",
+  "profileValidationCoordinatesPair": "Renseignez à la fois la latitude et la longitude, ou laissez les deux vides.",
+  "profileValidationLatitudeInvalid": "La latitude doit être comprise entre -90 et 90.",
+  "profileValidationLongitudeInvalid": "La longitude doit être comprise entre -180 et 180.",
+  "profileValidationIntentionsRequired": "Sélectionnez entre 1 et 3 intentions.",
+  "profileValidationValuesRequired": "Sélectionnez entre 1 et 5 valeurs.",
+  "profileValidationAgeRangeInvalid": "La tranche d'âge doit être comprise entre 18 et 99 ans.",
+  "profileFaithModalTitle": "Consentement explicite — Questions de foi",
+  "profileFaithModalBody": "L'option « Avec questions de foi » implique le traitement de données sensibles relatives à vos convictions spirituelles (RGPD Art. 9). Ce choix est strictement facultatif : vous pouvez le refuser ou le révoquer à tout moment tout en conservant un accès complet à OANYEH en mode sans foi.",
+  "profileFaithModalVersion": "Politique v. {version} • Finalité : questions de foi et valeurs (RGPD Art. 9)",
+  "@profileFaithModalVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "profileFaithModalAccept": "J'accepte et j'active l'option foi",
+  "profileFaithModalDecline": "Rester sans foi",
+  "profileFaithRevokeTitle": "Révoquer le consentement foi ?",
+  "profileFaithRevokeBody": "Si vous révoquez ce consentement, votre profil passera automatiquement en mode « Sans questions de foi ». Vous conservez l'accès complet à toutes les suggestions, matchs, parcours et discussions.",
+  "profileFaithRevokeConfirm": "Révoquer et passer sans foi",
+  "profileConsentFaithGrantedBanner": "Votre consentement pour les questions de foi a été enregistré.",
+  "profileConsentFaithRevokedBanner": "Consentement révoqué : votre profil est repassé en mode sans foi. Votre accès reste total à l'ensemble de OANYEH.",
+  "profileConsentUpdatedBanner": "Votre choix de consentement a bien été mis à jour.",
+  "profileConsentStatusGranted": "Accordé",
+  "profileConsentStatusRevoked": "Révoqué",
+  "profileConsentStatusUnset": "Non accordé",
+  "profileConsentMandatoryBadge": "Obligatoire pour l'accès au service",
+  "profileConsentPolicyVersionLabel": "Version {version}",
+  "@profileConsentPolicyVersionLabel": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "profileConsentGrantedAtLabel": "Accordé le {date}",
+  "@profileConsentGrantedAtLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "profileConsentRevokedAtLabel": "Révoqué le {date}",
+  "@profileConsentRevokedAtLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "profileConsentGrantAction": "Accorder",
+  "profileConsentRevokeAction": "Révoquer",
+  "profileConsentTermsTitle": "Conditions Générales d'Utilisation",
+  "profileConsentTermsDesc": "Cadre d'utilisation bienveillant et respectueux de la communauté OANYEH.",
+  "profileConsentPrivacyTitle": "Politique de Confidentialité",
+  "profileConsentPrivacyDesc": "Traitement de vos données personnelles de compte et de profil conformément au RGPD.",
+  "profileConsentAgeTitle": "Déclaration de majorité (18+)",
+  "profileConsentAgeDesc": "Confirmation que vous êtes âgé(e) de 18 ans ou plus.",
+  "profileConsentFaithTitle": "Données sensibles — Foi et valeurs (Art. 9 RGPD)",
+  "profileConsentFaithDesc": "Autorise l'affichage des variantes spirituelles lorsque les deux participants partagent ce choix. Révocable sans aucune perte d'accès.",
+  "profileConsentAiTitle": "Synthèse thématique par IA",
+  "profileConsentAiDesc": "Autorise la génération de résumés non moralisateurs à la fin de chaque palier (données anonymisées, sinon mode heuristique local)."
 }

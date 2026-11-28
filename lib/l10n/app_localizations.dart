@@ -657,6 +657,630 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Vérifier mon adresse e-mail'**
   String get authLoginVerifyEmailAction;
+
+  /// No description provided for @profileSetupTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer votre profil'**
+  String get profileSetupTitle;
+
+  /// No description provided for @profileSetupSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prenez un moment pour vous présenter avec authenticité.'**
+  String get profileSetupSubtitle;
+
+  /// No description provided for @profileEditTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon profil'**
+  String get profileEditTitle;
+
+  /// No description provided for @profileEditSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos préférences guident des rencontres réfléchies, à votre rythme.'**
+  String get profileEditSubtitle;
+
+  /// No description provided for @profileConsentsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Consentements RGPD'**
+  String get profileConsentsTitle;
+
+  /// No description provided for @profileConsentsSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous gardez le contrôle total sur vos données personnelles et votre option foi.'**
+  String get profileConsentsSubtitle;
+
+  /// No description provided for @profileManageConsentsButton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gérer mes consentements RGPD'**
+  String get profileManageConsentsButton;
+
+  /// No description provided for @profileSaveSetupButton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer et découvrir'**
+  String get profileSaveSetupButton;
+
+  /// No description provided for @profileSaveEditButton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer les modifications'**
+  String get profileSaveEditButton;
+
+  /// No description provided for @profileSavedSuccessBanner.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre profil a bien été enregistré.'**
+  String get profileSavedSuccessBanner;
+
+  /// No description provided for @profileLoadErrorTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de charger votre profil'**
+  String get profileLoadErrorTitle;
+
+  /// No description provided for @profileGoToDiscoveryAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aller aux suggestions'**
+  String get profileGoToDiscoveryAction;
+
+  /// No description provided for @profileSectionIdentity.
+  ///
+  /// In fr, this message translates to:
+  /// **'Identité'**
+  String get profileSectionIdentity;
+
+  /// No description provided for @profileDisplayNameLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prénom ou pseudo'**
+  String get profileDisplayNameLabel;
+
+  /// No description provided for @profileDisplayNameHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sarah'**
+  String get profileDisplayNameHint;
+
+  /// No description provided for @profileBioLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'À propos de vous (facultatif)'**
+  String get profileBioLabel;
+
+  /// No description provided for @profileBioHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce qui compte pour vous au quotidien, vos passions, votre rythme…'**
+  String get profileBioHint;
+
+  /// No description provided for @profileGenderLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je m\'identifie comme'**
+  String get profileGenderLabel;
+
+  /// No description provided for @profileSeekingGendersLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je souhaite rencontrer (facultatif)'**
+  String get profileSeekingGendersLabel;
+
+  /// No description provided for @profileSeekingGendersHelper.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune sélection signifie que tous les profils compatibles s\'affichent.'**
+  String get profileSeekingGendersHelper;
+
+  /// No description provided for @profileGenderWoman.
+  ///
+  /// In fr, this message translates to:
+  /// **'Femme'**
+  String get profileGenderWoman;
+
+  /// No description provided for @profileGenderMan.
+  ///
+  /// In fr, this message translates to:
+  /// **'Homme'**
+  String get profileGenderMan;
+
+  /// No description provided for @profileGenderNonBinary.
+  ///
+  /// In fr, this message translates to:
+  /// **'Non-binaire'**
+  String get profileGenderNonBinary;
+
+  /// No description provided for @profileGenderPreferNotToSay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je préfère ne pas répondre'**
+  String get profileGenderPreferNotToSay;
+
+  /// No description provided for @profileSectionLocation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Localisation'**
+  String get profileSectionLocation;
+
+  /// No description provided for @profileLocationDefaultNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Par défaut, les suggestions sont filtrées par pays. Vos coordonnées GPS ne sont jamais partagées aux autres membres.'**
+  String get profileLocationDefaultNote;
+
+  /// No description provided for @profileCountryCodeLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pays (code ISO à 2 lettres)'**
+  String get profileCountryCodeLabel;
+
+  /// No description provided for @profileCountryCodeHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'FR'**
+  String get profileCountryCodeHint;
+
+  /// No description provided for @profileCityLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ville (facultatif)'**
+  String get profileCityLabel;
+
+  /// No description provided for @profileCityHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lyon'**
+  String get profileCityHint;
+
+  /// No description provided for @profileRadiusToggleTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Filtrer par rayon géographique (optionnel)'**
+  String get profileRadiusToggleTitle;
+
+  /// No description provided for @profileRadiusToggleSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remplace le filtrage par pays par une distance maximale en km.'**
+  String get profileRadiusToggleSubtitle;
+
+  /// No description provided for @profileSearchRadiusLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rayon de recherche : {km} km'**
+  String profileSearchRadiusLabel(int km);
+
+  /// No description provided for @profileCoordinatesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Coordonnées GPS optionnelles'**
+  String get profileCoordinatesTitle;
+
+  /// No description provided for @profileCoordinatesRecordedBadge.
+  ///
+  /// In fr, this message translates to:
+  /// **'Coordonnées déjà enregistrées sur votre profil'**
+  String get profileCoordinatesRecordedBadge;
+
+  /// No description provided for @profileLatitudeLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Latitude (-90 à 90)'**
+  String get profileLatitudeLabel;
+
+  /// No description provided for @profileLatitudeHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'45.7640'**
+  String get profileLatitudeHint;
+
+  /// No description provided for @profileLongitudeLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Longitude (-180 à 180)'**
+  String get profileLongitudeLabel;
+
+  /// No description provided for @profileLongitudeHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'4.8357'**
+  String get profileLongitudeHint;
+
+  /// No description provided for @profileSectionModeAndFaith.
+  ///
+  /// In fr, this message translates to:
+  /// **'Intention de rencontre & Foi'**
+  String get profileSectionModeAndFaith;
+
+  /// No description provided for @profileRelationshipModeLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Type de lien recherché'**
+  String get profileRelationshipModeLabel;
+
+  /// No description provided for @profileModeDating.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rencontre sérieuse'**
+  String get profileModeDating;
+
+  /// No description provided for @profileModeFriendship.
+  ///
+  /// In fr, this message translates to:
+  /// **'Amitié durable'**
+  String get profileModeFriendship;
+
+  /// No description provided for @profileModeBoth.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les deux'**
+  String get profileModeBoth;
+
+  /// No description provided for @profileFaithLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Questions de foi (optionnel)'**
+  String get profileFaithLabel;
+
+  /// No description provided for @profileFaithWithTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avec questions de foi'**
+  String get profileFaithWithTitle;
+
+  /// No description provided for @profileFaithWithSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Active les variantes spirituelles lorsqu\'un duo partage ce choix et y consent.'**
+  String get profileFaithWithSubtitle;
+
+  /// No description provided for @profileFaithWithoutTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sans questions de foi'**
+  String get profileFaithWithoutTitle;
+
+  /// No description provided for @profileFaithWithoutSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Parcours complet sans questions spirituelles. Accès identique à toutes les fonctionnalités.'**
+  String get profileFaithWithoutSubtitle;
+
+  /// No description provided for @profileFaithConsentBadgeGranted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Consentement RGPD Art. 9 accordé'**
+  String get profileFaithConsentBadgeGranted;
+
+  /// No description provided for @profileFaithConsentBadgeMissing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Consentement explicite requis pour activer cette option'**
+  String get profileFaithConsentBadgeMissing;
+
+  /// No description provided for @profileSectionIntentions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos intentions'**
+  String get profileSectionIntentions;
+
+  /// No description provided for @profileIntentionsSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez 1 à 3 intentions qui reflètent votre démarche.'**
+  String get profileIntentionsSubtitle;
+
+  /// No description provided for @profileSelectionCounter.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} / {max} sélectionné(s)'**
+  String profileSelectionCounter(int count, int max);
+
+  /// No description provided for @profileSectionValues.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos valeurs essentielles'**
+  String get profileSectionValues;
+
+  /// No description provided for @profileValuesSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez 1 à 5 valeurs importantes pour vous.'**
+  String get profileValuesSubtitle;
+
+  /// No description provided for @profileReferenceEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune option disponible pour le moment.'**
+  String get profileReferenceEmpty;
+
+  /// No description provided for @profileSectionPreferences.
+  ///
+  /// In fr, this message translates to:
+  /// **'Préférences & visibilité'**
+  String get profileSectionPreferences;
+
+  /// No description provided for @profileAgeRangeLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tranche d\'âge recherchée : {min} à {max} ans'**
+  String profileAgeRangeLabel(int min, int max);
+
+  /// No description provided for @profileAgeRangeHelper.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réservé aux personnes majeures (18 à 99 ans).'**
+  String get profileAgeRangeHelper;
+
+  /// No description provided for @profileDiscoverableTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rendre mon profil visible'**
+  String get profileDiscoverableTitle;
+
+  /// No description provided for @profileDiscoverableSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous apparaîtrez dans les suggestions quotidiennes (sous réserve des consentements obligatoires).'**
+  String get profileDiscoverableSubtitle;
+
+  /// No description provided for @profileValidationDisplayNameRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Veuillez saisir votre prénom ou pseudo.'**
+  String get profileValidationDisplayNameRequired;
+
+  /// No description provided for @profileValidationDisplayNameTooShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le prénom ou pseudo doit contenir au moins 2 caractères.'**
+  String get profileValidationDisplayNameTooShort;
+
+  /// No description provided for @profileValidationDisplayNameTooLong.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le prénom ou pseudo ne doit pas dépasser 40 caractères.'**
+  String get profileValidationDisplayNameTooLong;
+
+  /// No description provided for @profileValidationBioTooLong.
+  ///
+  /// In fr, this message translates to:
+  /// **'La bio ne doit pas dépasser 500 caractères.'**
+  String get profileValidationBioTooLong;
+
+  /// No description provided for @profileValidationCityTooLong.
+  ///
+  /// In fr, this message translates to:
+  /// **'La ville ne doit pas dépasser 80 caractères.'**
+  String get profileValidationCityTooLong;
+
+  /// No description provided for @profileValidationCountryInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez un code pays valide à 2 lettres (ex. FR, BE, CH).'**
+  String get profileValidationCountryInvalid;
+
+  /// No description provided for @profileValidationCoordinatesPair.
+  ///
+  /// In fr, this message translates to:
+  /// **'Renseignez à la fois la latitude et la longitude, ou laissez les deux vides.'**
+  String get profileValidationCoordinatesPair;
+
+  /// No description provided for @profileValidationLatitudeInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'La latitude doit être comprise entre -90 et 90.'**
+  String get profileValidationLatitudeInvalid;
+
+  /// No description provided for @profileValidationLongitudeInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'La longitude doit être comprise entre -180 et 180.'**
+  String get profileValidationLongitudeInvalid;
+
+  /// No description provided for @profileValidationIntentionsRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sélectionnez entre 1 et 3 intentions.'**
+  String get profileValidationIntentionsRequired;
+
+  /// No description provided for @profileValidationValuesRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sélectionnez entre 1 et 5 valeurs.'**
+  String get profileValidationValuesRequired;
+
+  /// No description provided for @profileValidationAgeRangeInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'La tranche d\'âge doit être comprise entre 18 et 99 ans.'**
+  String get profileValidationAgeRangeInvalid;
+
+  /// No description provided for @profileFaithModalTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Consentement explicite — Questions de foi'**
+  String get profileFaithModalTitle;
+
+  /// No description provided for @profileFaithModalBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'option « Avec questions de foi » implique le traitement de données sensibles relatives à vos convictions spirituelles (RGPD Art. 9). Ce choix est strictement facultatif : vous pouvez le refuser ou le révoquer à tout moment tout en conservant un accès complet à OANYEH en mode sans foi.'**
+  String get profileFaithModalBody;
+
+  /// No description provided for @profileFaithModalVersion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Politique v. {version} • Finalité : questions de foi et valeurs (RGPD Art. 9)'**
+  String profileFaithModalVersion(String version);
+
+  /// No description provided for @profileFaithModalAccept.
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'accepte et j\'active l\'option foi'**
+  String get profileFaithModalAccept;
+
+  /// No description provided for @profileFaithModalDecline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rester sans foi'**
+  String get profileFaithModalDecline;
+
+  /// No description provided for @profileFaithRevokeTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Révoquer le consentement foi ?'**
+  String get profileFaithRevokeTitle;
+
+  /// No description provided for @profileFaithRevokeBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Si vous révoquez ce consentement, votre profil passera automatiquement en mode « Sans questions de foi ». Vous conservez l\'accès complet à toutes les suggestions, matchs, parcours et discussions.'**
+  String get profileFaithRevokeBody;
+
+  /// No description provided for @profileFaithRevokeConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Révoquer et passer sans foi'**
+  String get profileFaithRevokeConfirm;
+
+  /// No description provided for @profileConsentFaithGrantedBanner.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre consentement pour les questions de foi a été enregistré.'**
+  String get profileConsentFaithGrantedBanner;
+
+  /// No description provided for @profileConsentFaithRevokedBanner.
+  ///
+  /// In fr, this message translates to:
+  /// **'Consentement révoqué : votre profil est repassé en mode sans foi. Votre accès reste total à l\'ensemble de OANYEH.'**
+  String get profileConsentFaithRevokedBanner;
+
+  /// No description provided for @profileConsentUpdatedBanner.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre choix de consentement a bien été mis à jour.'**
+  String get profileConsentUpdatedBanner;
+
+  /// No description provided for @profileConsentStatusGranted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accordé'**
+  String get profileConsentStatusGranted;
+
+  /// No description provided for @profileConsentStatusRevoked.
+  ///
+  /// In fr, this message translates to:
+  /// **'Révoqué'**
+  String get profileConsentStatusRevoked;
+
+  /// No description provided for @profileConsentStatusUnset.
+  ///
+  /// In fr, this message translates to:
+  /// **'Non accordé'**
+  String get profileConsentStatusUnset;
+
+  /// No description provided for @profileConsentMandatoryBadge.
+  ///
+  /// In fr, this message translates to:
+  /// **'Obligatoire pour l\'accès au service'**
+  String get profileConsentMandatoryBadge;
+
+  /// No description provided for @profileConsentPolicyVersionLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Version {version}'**
+  String profileConsentPolicyVersionLabel(String version);
+
+  /// No description provided for @profileConsentGrantedAtLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accordé le {date}'**
+  String profileConsentGrantedAtLabel(String date);
+
+  /// No description provided for @profileConsentRevokedAtLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Révoqué le {date}'**
+  String profileConsentRevokedAtLabel(String date);
+
+  /// No description provided for @profileConsentGrantAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accorder'**
+  String get profileConsentGrantAction;
+
+  /// No description provided for @profileConsentRevokeAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Révoquer'**
+  String get profileConsentRevokeAction;
+
+  /// No description provided for @profileConsentTermsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Conditions Générales d\'Utilisation'**
+  String get profileConsentTermsTitle;
+
+  /// No description provided for @profileConsentTermsDesc.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cadre d\'utilisation bienveillant et respectueux de la communauté OANYEH.'**
+  String get profileConsentTermsDesc;
+
+  /// No description provided for @profileConsentPrivacyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Politique de Confidentialité'**
+  String get profileConsentPrivacyTitle;
+
+  /// No description provided for @profileConsentPrivacyDesc.
+  ///
+  /// In fr, this message translates to:
+  /// **'Traitement de vos données personnelles de compte et de profil conformément au RGPD.'**
+  String get profileConsentPrivacyDesc;
+
+  /// No description provided for @profileConsentAgeTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déclaration de majorité (18+)'**
+  String get profileConsentAgeTitle;
+
+  /// No description provided for @profileConsentAgeDesc.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmation que vous êtes âgé(e) de 18 ans ou plus.'**
+  String get profileConsentAgeDesc;
+
+  /// No description provided for @profileConsentFaithTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Données sensibles — Foi et valeurs (Art. 9 RGPD)'**
+  String get profileConsentFaithTitle;
+
+  /// No description provided for @profileConsentFaithDesc.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autorise l\'affichage des variantes spirituelles lorsque les deux participants partagent ce choix. Révocable sans aucune perte d\'accès.'**
+  String get profileConsentFaithDesc;
+
+  /// No description provided for @profileConsentAiTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Synthèse thématique par IA'**
+  String get profileConsentAiTitle;
+
+  /// No description provided for @profileConsentAiDesc.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autorise la génération de résumés non moralisateurs à la fin de chaque palier (données anonymisées, sinon mode heuristique local).'**
+  String get profileConsentAiDesc;
 }
 
 class _AppLocalizationsDelegate
