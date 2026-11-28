@@ -1,1 +1,78 @@
-{}
+{
+  "@@locale": "fr",
+  "authWelcomeHeadline": "Des relations qui durent,\npas juste qui matchent.",
+  "authWelcomeOptionSeriousDating": "Rencontre sérieuse",
+  "authWelcomeOptionLastingFriendship": "Amitié durable",
+  "authWelcomeOptionFaithQuestions": "Questions de foi (option)",
+  "authWelcomeStart": "Commencer",
+  "authWelcomeAlreadyHaveAccount": "J'ai déjà un compte",
+
+  "authModeSummaryDating": "Rencontre sérieuse",
+  "authModeSummaryFriendship": "Amitié durable",
+  "authModeSummaryWithFaith": "Avec questions de foi",
+  "authModeSummaryWithoutFaith": "Sans questions de foi",
+
+  "authRegisterTitle": "Créer votre compte",
+  "authRegisterSubtitle": "Quelques repères essentiels avant de commencer votre parcours.",
+  "authRegisterEmailLabel": "Adresse e-mail",
+  "authRegisterEmailHint": "sarah@exemple.fr",
+  "authRegisterPasswordLabel": "Mot de passe",
+  "authRegisterPasswordHint": "10 caractères minimum",
+  "authRegisterBirthDateLabel": "Date de naissance (18+ obligatoire)",
+  "authRegisterBirthDateHint": "JJ/MM/AAAA",
+  "authRegisterBirthDatePickerTooltip": "Choisir une date",
+  "authRegisterPhoneLabel": "Téléphone (facultatif)",
+  "authRegisterPhoneHint": "+33612345678",
+  "authRegisterPhoneHelper": "Format international facultatif — aucune vérification par SMS requise.",
+  "authRegisterUnderageImmediate": "OANYEH est strictement réservé aux personnes majeures (18 ans et plus).",
+  "authRegisterAdultVerified": "Majorité confirmée (18 ans et plus).",
+  "authRegisterTermsAccept": "J'accepte les Conditions Générales d'Utilisation (v. 2026-11).",
+  "authRegisterPrivacyAccept": "J'accepte la Politique de Confidentialité (v. 2026-11) et certifie avoir 18 ans ou plus.",
+  "authRegisterReadPolicy": "Lire",
+  "authRegisterTermsTitle": "Conditions Générales d'Utilisation",
+  "authRegisterTermsBody": "OANYEH est un espace de rencontre bienveillant réservé aux personnes majeures (18 ans et plus). Votre parcours est progressif et vos réponses restent privées jusqu'à complétion mutuelle de chaque palier.",
+  "authRegisterPrivacyTitle": "Politique de Confidentialité",
+  "authRegisterPrivacyBody": "Vos données personnelles (adresse e-mail, date de naissance pour vérification de majorité) sont traitées conformément au RGPD. Les questions de foi sont strictement optionnelles et révocables à tout moment.",
+  "authRegisterPolicyClose": "Fermer",
+  "authRegisterConsentMissing": "Veuillez accepter les CGU et la Politique de Confidentialité pour continuer.",
+  "authRegisterSubmit": "Créer mon compte",
+  "authRegisterAlreadyHaveAccount": "Déjà inscrit(e) ? Se connecter",
+
+  "authValidationEmailRequired": "Veuillez saisir votre adresse e-mail.",
+  "authValidationEmailInvalid": "Veuillez saisir une adresse e-mail valide.",
+  "authValidationPasswordRequired": "Veuillez saisir un mot de passe.",
+  "authValidationPasswordMinLength": "Le mot de passe doit contenir au moins 10 caractères.",
+  "authValidationPasswordMaxLength": "Le mot de passe ne doit pas dépasser 128 caractères.",
+  "authValidationBirthDateRequired": "Veuillez saisir votre date de naissance (JJ/MM/AAAA).",
+  "authValidationBirthDateInvalid": "Date invalide. Utilisez le format JJ/MM/AAAA.",
+  "authValidationPhoneInvalid": "Format international invalide (ex. +33612345678).",
+  "authValidationOtpRequired": "Veuillez saisir le code à 6 chiffres reçu par e-mail.",
+  "authValidationOtpLength": "Le code de vérification doit contenir exactement 6 chiffres.",
+  "authShowPassword": "Afficher le mot de passe",
+  "authHidePassword": "Masquer le mot de passe",
+
+  "authVerifyTitle": "Vérifiez votre e-mail",
+  "authVerifySubtitle": "Saisissez le code à 6 chiffres envoyé à votre adresse e-mail pour activer votre compte.",
+  "authVerifySubtitleWithEmail": "Un code à 6 chiffres a été envoyé à {email}.",
+  "@authVerifySubtitleWithEmail": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "authVerifyEmailOnlyNote": "Vérification par e-mail uniquement — aucun code SMS n'est requis.",
+  "authVerifyCodeLabel": "Code de vérification (6 chiffres)",
+  "authVerifyCodeHint": "482910",
+  "authVerifySubmit": "Valider le code",
+  "authVerifyResend": "Renvoyer le code par e-mail",
+  "authVerifyResending": "Envoi en cours…",
+  "authVerifyResentSuccess": "Si cette adresse est en attente de vérification, un nouveau code vient d'être envoyé par e-mail.",
+  "authVerifyBackToLogin": "Retour à la connexion",
+
+  "authLoginTitle": "Bon retour sur OANYEH",
+  "authLoginSubtitle": "Connectez-vous pour retrouver vos échanges et votre parcours.",
+  "authLoginSubmit": "Se connecter",
+  "authLoginNoAccount": "Pas encore de compte ? Commencer",
+  "authLoginVerifyEmailAction": "Vérifier mon adresse e-mail"
+}
