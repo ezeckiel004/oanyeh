@@ -13,8 +13,8 @@ npx --yes @openapitools/openapi-generator-cli generate \
   -o lib/core/api/generated \
   --additional-properties=serializationLibrary=json_serializable,pubName=oanyeh_api,pubLibrary=oanyeh_api,enumUnknownDefaultCase=true
 
-# json_serializable >= 6.10 emits null-aware map elements requiring Dart >= 3.8.0.
-sed -i.bak "s/sdk: '>=3.5.0 <4.0.0'/sdk: '^3.8.0'/" lib/core/api/generated/pubspec.yaml
+# Keep language version aligned with root pubspec.yaml (^3.13.0) so CFE parts under lib/ match.
+sed -i.bak "s/sdk: '>=3.5.0 <4.0.0'/sdk: '^3.13.0'/" lib/core/api/generated/pubspec.yaml
 rm -f lib/core/api/generated/pubspec.yaml.bak
 
 (

@@ -13,10 +13,10 @@ try {
     -o lib/core/api/generated `
     --additional-properties=serializationLibrary=json_serializable,pubName=oanyeh_api,pubLibrary=oanyeh_api,enumUnknownDefaultCase=true
 
-  # json_serializable >= 6.10 emits null-aware map elements requiring Dart >= 3.8.0.
+  # Keep language version aligned with root pubspec.yaml (^3.13.0) so CFE parts under lib/ match.
   $genPubspec = 'lib/core/api/generated/pubspec.yaml'
   $content = Get-Content -Raw $genPubspec
-  $content = $content -replace "sdk:\s*'>=3\.5\.0 <4\.0\.0'", "sdk: '^3.8.0'"
+  $content = $content -replace "sdk:\s*'>=3\.5\.0 <4\.0\.0'", "sdk: '^3.13.0'"
   Set-Content -NoNewline -Path $genPubspec -Value $content
 
   Push-Location 'lib/core/api/generated'
