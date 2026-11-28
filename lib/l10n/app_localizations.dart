@@ -267,6 +267,396 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Une erreur inattendue est survenue. Veuillez réessayer.'**
   String get errorInternal;
+
+  /// No description provided for @authWelcomeHeadline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Des relations qui durent,\npas juste qui matchent.'**
+  String get authWelcomeHeadline;
+
+  /// No description provided for @authWelcomeOptionSeriousDating.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rencontre sérieuse'**
+  String get authWelcomeOptionSeriousDating;
+
+  /// No description provided for @authWelcomeOptionLastingFriendship.
+  ///
+  /// In fr, this message translates to:
+  /// **'Amitié durable'**
+  String get authWelcomeOptionLastingFriendship;
+
+  /// No description provided for @authWelcomeOptionFaithQuestions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Questions de foi (option)'**
+  String get authWelcomeOptionFaithQuestions;
+
+  /// No description provided for @authWelcomeStart.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commencer'**
+  String get authWelcomeStart;
+
+  /// No description provided for @authWelcomeAlreadyHaveAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'ai déjà un compte'**
+  String get authWelcomeAlreadyHaveAccount;
+
+  /// No description provided for @authModeSummaryDating.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rencontre sérieuse'**
+  String get authModeSummaryDating;
+
+  /// No description provided for @authModeSummaryFriendship.
+  ///
+  /// In fr, this message translates to:
+  /// **'Amitié durable'**
+  String get authModeSummaryFriendship;
+
+  /// No description provided for @authModeSummaryWithFaith.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avec questions de foi'**
+  String get authModeSummaryWithFaith;
+
+  /// No description provided for @authModeSummaryWithoutFaith.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sans questions de foi'**
+  String get authModeSummaryWithoutFaith;
+
+  /// No description provided for @authRegisterTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer votre compte'**
+  String get authRegisterTitle;
+
+  /// No description provided for @authRegisterSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quelques repères essentiels avant de commencer votre parcours.'**
+  String get authRegisterSubtitle;
+
+  /// No description provided for @authRegisterEmailLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse e-mail'**
+  String get authRegisterEmailLabel;
+
+  /// No description provided for @authRegisterEmailHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'sarah@exemple.fr'**
+  String get authRegisterEmailHint;
+
+  /// No description provided for @authRegisterPasswordLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe'**
+  String get authRegisterPasswordLabel;
+
+  /// No description provided for @authRegisterPasswordHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'10 caractères minimum'**
+  String get authRegisterPasswordHint;
+
+  /// No description provided for @authRegisterBirthDateLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date de naissance (18+ obligatoire)'**
+  String get authRegisterBirthDateLabel;
+
+  /// No description provided for @authRegisterBirthDateHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'JJ/MM/AAAA'**
+  String get authRegisterBirthDateHint;
+
+  /// No description provided for @authRegisterBirthDatePickerTooltip.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir une date'**
+  String get authRegisterBirthDatePickerTooltip;
+
+  /// No description provided for @authRegisterPhoneLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléphone (facultatif)'**
+  String get authRegisterPhoneLabel;
+
+  /// No description provided for @authRegisterPhoneHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'+33612345678'**
+  String get authRegisterPhoneHint;
+
+  /// No description provided for @authRegisterPhoneHelper.
+  ///
+  /// In fr, this message translates to:
+  /// **'Format international facultatif — aucune vérification par SMS requise.'**
+  String get authRegisterPhoneHelper;
+
+  /// No description provided for @authRegisterUnderageImmediate.
+  ///
+  /// In fr, this message translates to:
+  /// **'OANYEH est strictement réservé aux personnes majeures (18 ans et plus).'**
+  String get authRegisterUnderageImmediate;
+
+  /// No description provided for @authRegisterAdultVerified.
+  ///
+  /// In fr, this message translates to:
+  /// **'Majorité confirmée (18 ans et plus).'**
+  String get authRegisterAdultVerified;
+
+  /// No description provided for @authRegisterTermsAccept.
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'accepte les Conditions Générales d\'Utilisation (v. 2026-11).'**
+  String get authRegisterTermsAccept;
+
+  /// No description provided for @authRegisterPrivacyAccept.
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'accepte la Politique de Confidentialité (v. 2026-11) et certifie avoir 18 ans ou plus.'**
+  String get authRegisterPrivacyAccept;
+
+  /// No description provided for @authRegisterReadPolicy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lire'**
+  String get authRegisterReadPolicy;
+
+  /// No description provided for @authRegisterTermsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Conditions Générales d\'Utilisation'**
+  String get authRegisterTermsTitle;
+
+  /// No description provided for @authRegisterTermsBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'OANYEH est un espace de rencontre bienveillant réservé aux personnes majeures (18 ans et plus). Votre parcours est progressif et vos réponses restent privées jusqu\'à complétion mutuelle de chaque palier.'**
+  String get authRegisterTermsBody;
+
+  /// No description provided for @authRegisterPrivacyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Politique de Confidentialité'**
+  String get authRegisterPrivacyTitle;
+
+  /// No description provided for @authRegisterPrivacyBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos données personnelles (adresse e-mail, date de naissance pour vérification de majorité) sont traitées conformément au RGPD. Les questions de foi sont strictement optionnelles et révocables à tout moment.'**
+  String get authRegisterPrivacyBody;
+
+  /// No description provided for @authRegisterPolicyClose.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermer'**
+  String get authRegisterPolicyClose;
+
+  /// No description provided for @authRegisterConsentMissing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Veuillez accepter les CGU et la Politique de Confidentialité pour continuer.'**
+  String get authRegisterConsentMissing;
+
+  /// No description provided for @authRegisterSubmit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer mon compte'**
+  String get authRegisterSubmit;
+
+  /// No description provided for @authRegisterAlreadyHaveAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déjà inscrit(e) ? Se connecter'**
+  String get authRegisterAlreadyHaveAccount;
+
+  /// No description provided for @authValidationEmailRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Veuillez saisir votre adresse e-mail.'**
+  String get authValidationEmailRequired;
+
+  /// No description provided for @authValidationEmailInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Veuillez saisir une adresse e-mail valide.'**
+  String get authValidationEmailInvalid;
+
+  /// No description provided for @authValidationPasswordRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Veuillez saisir un mot de passe.'**
+  String get authValidationPasswordRequired;
+
+  /// No description provided for @authValidationPasswordMinLength.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le mot de passe doit contenir au moins 10 caractères.'**
+  String get authValidationPasswordMinLength;
+
+  /// No description provided for @authValidationPasswordMaxLength.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le mot de passe ne doit pas dépasser 128 caractères.'**
+  String get authValidationPasswordMaxLength;
+
+  /// No description provided for @authValidationBirthDateRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Veuillez saisir votre date de naissance (JJ/MM/AAAA).'**
+  String get authValidationBirthDateRequired;
+
+  /// No description provided for @authValidationBirthDateInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date invalide. Utilisez le format JJ/MM/AAAA.'**
+  String get authValidationBirthDateInvalid;
+
+  /// No description provided for @authValidationPhoneInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Format international invalide (ex. +33612345678).'**
+  String get authValidationPhoneInvalid;
+
+  /// No description provided for @authValidationOtpRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Veuillez saisir le code à 6 chiffres reçu par e-mail.'**
+  String get authValidationOtpRequired;
+
+  /// No description provided for @authValidationOtpLength.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le code de vérification doit contenir exactement 6 chiffres.'**
+  String get authValidationOtpLength;
+
+  /// No description provided for @authShowPassword.
+  ///
+  /// In fr, this message translates to:
+  /// **'Afficher le mot de passe'**
+  String get authShowPassword;
+
+  /// No description provided for @authHidePassword.
+  ///
+  /// In fr, this message translates to:
+  /// **'Masquer le mot de passe'**
+  String get authHidePassword;
+
+  /// No description provided for @authVerifyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez votre e-mail'**
+  String get authVerifyTitle;
+
+  /// No description provided for @authVerifySubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez le code à 6 chiffres envoyé à votre adresse e-mail pour activer votre compte.'**
+  String get authVerifySubtitle;
+
+  /// No description provided for @authVerifySubtitleWithEmail.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un code à 6 chiffres a été envoyé à {email}.'**
+  String authVerifySubtitleWithEmail(String email);
+
+  /// No description provided for @authVerifyEmailOnlyNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérification par e-mail uniquement — aucun code SMS n\'est requis.'**
+  String get authVerifyEmailOnlyNote;
+
+  /// No description provided for @authVerifyCodeLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code de vérification (6 chiffres)'**
+  String get authVerifyCodeLabel;
+
+  /// No description provided for @authVerifyCodeHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'482910'**
+  String get authVerifyCodeHint;
+
+  /// No description provided for @authVerifySubmit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Valider le code'**
+  String get authVerifySubmit;
+
+  /// No description provided for @authVerifyResend.
+  ///
+  /// In fr, this message translates to:
+  /// **'Renvoyer le code par e-mail'**
+  String get authVerifyResend;
+
+  /// No description provided for @authVerifyResending.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoi en cours…'**
+  String get authVerifyResending;
+
+  /// No description provided for @authVerifyResentSuccess.
+  ///
+  /// In fr, this message translates to:
+  /// **'Si cette adresse est en attente de vérification, un nouveau code vient d\'être envoyé par e-mail.'**
+  String get authVerifyResentSuccess;
+
+  /// No description provided for @authVerifyInvalidCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code de vérification invalide ou expiré. Vérifiez le code reçu par e-mail.'**
+  String get authVerifyInvalidCode;
+
+  /// No description provided for @authVerifyBackToLogin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retour à la connexion'**
+  String get authVerifyBackToLogin;
+
+  /// No description provided for @authLoginTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bon retour sur OANYEH'**
+  String get authLoginTitle;
+
+  /// No description provided for @authLoginSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connectez-vous pour retrouver vos échanges et votre parcours.'**
+  String get authLoginSubtitle;
+
+  /// No description provided for @authLoginSubmit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Se connecter'**
+  String get authLoginSubmit;
+
+  /// No description provided for @authLoginInvalidCredentials.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse e-mail ou mot de passe incorrect.'**
+  String get authLoginInvalidCredentials;
+
+  /// No description provided for @authLoginNoAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore de compte ? Commencer'**
+  String get authLoginNoAccount;
+
+  /// No description provided for @authLoginVerifyEmailAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifier mon adresse e-mail'**
+  String get authLoginVerifyEmailAction;
 }
 
 class _AppLocalizationsDelegate
