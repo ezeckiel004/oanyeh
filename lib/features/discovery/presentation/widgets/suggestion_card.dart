@@ -5,6 +5,7 @@ import '../../../../core/widgets/oanyeh_button.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/daily_suggestion.dart';
 import '../../domain/entities/discovery_enums.dart';
+import '../../domain/entities/discovery_reference_labels.dart';
 
 /// Card presenting one daily suggestion with partner profile summary and
 /// `"Passer"` / `"Entrer en parcours"` actions.
@@ -13,6 +14,7 @@ class SuggestionCard extends StatelessWidget {
     required this.suggestion,
     required this.onPass,
     required this.onInterested,
+    this.referenceLabels = const DiscoveryReferenceLabels(),
     this.isSubmitting = false,
     super.key,
   });
@@ -20,6 +22,7 @@ class SuggestionCard extends StatelessWidget {
   final DailySuggestion suggestion;
   final VoidCallback onPass;
   final VoidCallback onInterested;
+  final DiscoveryReferenceLabels referenceLabels;
   final bool isSubmitting;
 
   static const Key passButtonKey = Key('discovery_pass_button');
@@ -212,14 +215,18 @@ class SuggestionCard extends StatelessWidget {
             const SizedBox(height: 14),
             _TagGroup(
               title: l10n.discoveryIntentionsTitle,
-              tags: profile.intentions,
+              tags: profile.intentions
+                  .map(referenceLabels.resolveIntention)
+                  .toList(growable: false),
             ),
           ],
           if (profile.values.isNotEmpty) ...<Widget>[
             const SizedBox(height: 14),
             _TagGroup(
               title: l10n.discoveryValuesTitle,
-              tags: profile.values,
+              tags: profile.values
+                  .map(referenceLabels.resolveValue)
+                  .toList(growable: false),
             ),
           ],
           const SizedBox(height: 22),

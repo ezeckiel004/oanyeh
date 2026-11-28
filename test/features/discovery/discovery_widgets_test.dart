@@ -10,10 +10,13 @@ import 'package:oanyeh/core/widgets/intertwined_rings.dart';
 import 'package:oanyeh/features/discovery/data/discovery_data_providers.dart';
 import 'package:oanyeh/features/discovery/domain/entities/daily_suggestion.dart';
 import 'package:oanyeh/features/discovery/domain/entities/discovery_enums.dart';
+import 'package:oanyeh/features/discovery/domain/entities/discovery_reference_labels.dart';
 import 'package:oanyeh/features/discovery/domain/entities/match_entities.dart';
+import 'package:oanyeh/features/discovery/domain/entities/partner_profile_summary.dart';
 import 'package:oanyeh/features/discovery/presentation/discovery_routes.dart';
 import 'package:oanyeh/features/discovery/presentation/pages/discovery_page.dart';
 import 'package:oanyeh/features/discovery/presentation/pages/matches_page.dart';
+import 'package:oanyeh/features/discovery/presentation/providers/discovery_notifier.dart';
 import 'package:oanyeh/features/discovery/presentation/widgets/daily_quota_reached_view.dart';
 import 'package:oanyeh/features/discovery/presentation/widgets/discovery_quota_header.dart';
 import 'package:oanyeh/features/discovery/presentation/widgets/match_mode_choice_dialog.dart';
@@ -252,6 +255,7 @@ void main() {
         await tester.tap(find.byKey(MutualMatchModal.startJourneyButtonKey));
         await tester.pumpAndSettle();
         expect(find.text('JOURNEY_TARGET:journey-101'), findsOneWidget);
+        expect(container.read(discoveryNotifierProvider).mutualMatch, isNull);
 
         // Second container to verify F6 chat navigation from mutual match modal
         final fakeRepo2 = FakeDiscoveryRepository()
@@ -378,14 +382,15 @@ void main() {
 
         expect(find.text('Aucune suggestion disponible'), findsOneWidget);
 
-        // Switch to radius filter -> shows reset to country button
+        // Switch to radius filter -> shows readable OutlinedButton reset to country button
         await tester.tap(find.byKey(DiscoveryQuotaHeader.radiusModeButtonKey));
         await tester.pumpAndSettle();
 
-        await tester.ensureVisible(
-          find.byKey(DiscoveryPage.resetCountryFilterButtonKey),
-        );
-        await tester.tap(find.byKey(DiscoveryPage.resetCountryFilterButtonKey));
+        final resetFinder = find.byKey(DiscoveryPage.resetCountryFilterButtonKey);
+        expect(resetFinder, findsOneWidget);
+        expect(tester.widget<OutlinedButton>(resetFinder), isA<OutlinedButton>());
+        await tester.ensureVisible(resetFinder);
+        await tester.tap(resetFinder);
         await tester.pumpAndSettle();
         expect(fakeRepo.lastLocationMode, DiscoveryLocationMode.country);
 
@@ -471,6 +476,86 @@ void main() {
         await tester.tap(find.byKey(const Key('match_open_journey_m-9')));
         await tester.pumpAndSettle();
         expect(find.text('JOURNEY_TARGET:j-9'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'intersects myMode ∩ partnerMode without mode dialog and translates reference keys on SuggestionCard',
+      (WidgetTester tester) async {
+        const sBothKeys = DailySuggestion(
+          suggestionId: 'sug-ref-1',
+          rank: 1,
+          reasonTags: <String>['Lyon'],
+          decided: false,
+          profile: PartnerProfileSummary(
+            userId: 'u-ref-1',
+            displayName: 'Élodie',
+            age: 29,
+            city: 'Lyon',
+            countryCode: 'FR',
+            relationshipMode: DiscoveryRelationshipMode.both,
+            faithPreference: DiscoveryFaithPreference.withoutFaith,
+            intentions: <String>['serious_relationship', 'Amitié sincère'],
+            values: <String>['honesty', 'Bienveillance'],
+          ),
+        );
+
+        final fakeRepo = FakeDiscoveryRepository()
+          ..myRelationshipModeResult = DiscoveryRelationshipMode.friendship
+          ..referenceLabelsResult = const DiscoveryReferenceLabels(
+            intentions: <String, String>{
+              'serious_relationship': 'Relation sérieuse',
+            },
+            values: <String, String>{
+              'honesty': 'Honnêteté',
+            },
+          )
+          ..suggestionsResult = DailySuggestionsPage(
+            suggestionDateUtc: DateTime.utc(2026, 11, 28),
+            dailyLimit: 5,
+            remainingQuota: 4,
+            items: const <DailySuggestion>[sBothKeys],
+            pagination: const DiscoveryPagination(
+              page: 1,
+              limit: 20,
+              total: 1,
+              totalPages: 1,
+            ),
+          )
+          ..decisionOutcome = const DecisionOutcome(
+            decision: DiscoveryDecisionType.interested,
+            isMutualMatch: false,
+          );
+
+        final container = ProviderContainer(
+          overrides: <Override>[
+            discoveryRepositoryProvider.overrideWithValue(fakeRepo),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        await tester.pumpWidget(_buildTestRouterApp(container: container));
+        await tester.pumpAndSettle();
+
+        // Reference keys translated, already-translated raw strings preserved.
+        expect(find.text('Relation sérieuse'), findsOneWidget);
+        expect(find.text('Amitié sincère'), findsOneWidget);
+        expect(find.text('Honnêteté'), findsOneWidget);
+        expect(find.text('Bienveillance'), findsOneWidget);
+
+        // Partner is BOTH, but myMode is FRIENDSHIP -> intersection is [FRIENDSHIP], no dialog!
+        await tester.ensureVisible(
+          find.byKey(SuggestionCard.interestedButtonKey),
+        );
+        await tester.tap(find.byKey(SuggestionCard.interestedButtonKey));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Choisir le cadre du parcours'), findsNothing);
+        expect(fakeRepo.lastDecisionInput?.mode, DiscoveryMatchMode.friendship);
+        expect(
+          find.text('Votre intérêt a bien été envoyé à Élodie.'),
+          findsOneWidget,
+        );
       },
     );
   });

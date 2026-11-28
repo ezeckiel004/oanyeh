@@ -2,6 +2,7 @@ import 'package:oanyeh_api/oanyeh_api.dart';
 
 import '../../domain/entities/daily_suggestion.dart';
 import '../../domain/entities/discovery_enums.dart';
+import '../../domain/entities/discovery_reference_labels.dart';
 import '../../domain/entities/match_entities.dart';
 import '../../domain/entities/partner_profile_summary.dart';
 
@@ -168,6 +169,19 @@ abstract final class DiscoveryMapper {
     return MatchListPage(
       items: dto.items.map(toMatchItem).toList(growable: false),
       pagination: toPagination(dto.pagination),
+    );
+  }
+
+  static DiscoveryReferenceLabels toReferenceLabels(
+    ProfileReferenceDataResponse dto,
+  ) {
+    return DiscoveryReferenceLabels(
+      intentions: Map<String, String>.unmodifiable(<String, String>{
+        for (final item in dto.intentions) item.key: item.label,
+      }),
+      values: Map<String, String>.unmodifiable(<String, String>{
+        for (final item in dto.values) item.key: item.label,
+      }),
     );
   }
 }

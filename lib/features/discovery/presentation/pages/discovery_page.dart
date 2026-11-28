@@ -61,9 +61,13 @@ class _DiscoveryPageState extends ConsumerState<DiscoveryPage> {
   }
 
   Future<void> _onInterested(DailySuggestion suggestion) async {
+    final myMode = ref.read(discoveryNotifierProvider).myRelationshipMode;
     final partnerMode = suggestion.profile.relationshipMode;
     DiscoveryMatchMode chosenMode;
-    if (DiscoveryPolicy.requiresModeChoice(partnerMode)) {
+    if (DiscoveryPolicy.requiresModeChoiceForPair(
+      myMode: myMode,
+      partnerMode: partnerMode,
+    )) {
       final selected = await MatchModeChoiceDialog.show(
         context,
         partnerName: suggestion.profile.displayName,
@@ -73,7 +77,10 @@ class _DiscoveryPageState extends ConsumerState<DiscoveryPage> {
       }
       chosenMode = selected;
     } else {
-      chosenMode = DiscoveryPolicy.defaultModeFor(partnerMode);
+      chosenMode = DiscoveryPolicy.defaultModeForPair(
+        myMode: myMode,
+        partnerMode: partnerMode,
+      );
     }
 
     await ref.read(discoveryNotifierProvider.notifier).submitDecision(
@@ -84,8 +91,10 @@ class _DiscoveryPageState extends ConsumerState<DiscoveryPage> {
   }
 
   Future<void> _onPass(DailySuggestion suggestion) async {
-    final defaultMode = DiscoveryPolicy.defaultModeFor(
-      suggestion.profile.relationshipMode,
+    final myMode = ref.read(discoveryNotifierProvider).myRelationshipMode;
+    final defaultMode = DiscoveryPolicy.defaultModeForPair(
+      myMode: myMode,
+      partnerMode: suggestion.profile.relationshipMode,
     );
     await ref.read(discoveryNotifierProvider.notifier).submitDecision(
           suggestion: suggestion,
@@ -144,6 +153,10 @@ class _DiscoveryPageState extends ConsumerState<DiscoveryPage> {
       );
     } finally {
       _isShowingMatchModal = false;
+      if (mounted &&
+          ref.read(discoveryNotifierProvider).mutualMatch == celebration) {
+        ref.read(discoveryNotifierProvider.notifier).dismissMutualMatch();
+      }
     }
   }
 
@@ -214,7 +227,9 @@ class _DiscoveryPageState extends ConsumerState<DiscoveryPage> {
                   dailyLimit: state.dailyLimit,
                   locationMode: state.locationMode,
                   radiusKm: effectiveRadius,
-                  isBusy: state.isLoadingSuggestions || state.isSubmittingDecision,
+                  isBusy: state.isLoadingSuggestions ||
+                      state.isLoadingMoreSuggestions ||
+                      state.isSubmittingDecision,
                   onLocationModeChanged: (DiscoveryLocationMode mode) {
                     setState(() => _draftRadiusKm = null);
                     unawaited(
@@ -379,12 +394,14 @@ class _DiscoveryPageState extends ConsumerState<DiscoveryPage> {
             ),
             const SizedBox(height: 18),
             if (state.locationMode == DiscoveryLocationMode.radius) ...<Widget>[
-              OanyehButton(
-                key: DiscoveryPage.resetCountryFilterButtonKey,
-                label: l10n.discoveryResetCountryFilter,
-                variant: OanyehButtonVariant.outlined,
-                onPressed: () => notifier.setLocationMode(
-                  DiscoveryLocationMode.country,
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton(
+                  key: DiscoveryPage.resetCountryFilterButtonKey,
+                  onPressed: () => notifier.setLocationMode(
+                    DiscoveryLocationMode.country,
+                  ),
+                  child: Text(l10n.discoveryResetCountryFilter),
                 ),
               ),
               const SizedBox(height: 10),
@@ -404,6 +421,7 @@ class _DiscoveryPageState extends ConsumerState<DiscoveryPage> {
       children: <Widget>[
         SuggestionCard(
           suggestion: current,
+          referenceLabels: state.referenceLabels,
           isSubmitting: state.isSubmittingDecision,
           onPass: () => _onPass(current),
           onInterested: () => _onInterested(current),

@@ -5,6 +5,7 @@ import '../../data/discovery_data_providers.dart';
 import '../../domain/entities/daily_suggestion.dart';
 import '../../domain/entities/discovery_enums.dart';
 import '../../domain/entities/discovery_policy.dart';
+import '../../domain/entities/discovery_reference_labels.dart';
 import '../../domain/entities/match_entities.dart';
 import '../../domain/repositories/discovery_repository.dart';
 
@@ -24,6 +25,8 @@ class DiscoveryState {
     this.remainingQuota = 0,
     this.locationMode = DiscoveryLocationMode.country,
     this.radiusKm = DiscoveryPolicy.defaultRadiusKm,
+    this.myRelationshipMode,
+    this.referenceLabels = const DiscoveryReferenceLabels(),
     this.matches = const <MatchItem>[],
     this.matchesPagination,
     this.isSubmittingDecision = false,
@@ -46,6 +49,8 @@ class DiscoveryState {
   final int remainingQuota;
   final DiscoveryLocationMode locationMode;
   final int radiusKm;
+  final DiscoveryRelationshipMode? myRelationshipMode;
+  final DiscoveryReferenceLabels referenceLabels;
   final List<MatchItem> matches;
   final DiscoveryPagination? matchesPagination;
   final bool isSubmittingDecision;
@@ -100,6 +105,9 @@ class DiscoveryState {
     int? remainingQuota,
     DiscoveryLocationMode? locationMode,
     int? radiusKm,
+    DiscoveryRelationshipMode? myRelationshipMode,
+    bool clearMyRelationshipMode = false,
+    DiscoveryReferenceLabels? referenceLabels,
     List<MatchItem>? matches,
     DiscoveryPagination? matchesPagination,
     bool clearMatchesPagination = false,
@@ -131,6 +139,10 @@ class DiscoveryState {
       remainingQuota: remainingQuota ?? this.remainingQuota,
       locationMode: locationMode ?? this.locationMode,
       radiusKm: radiusKm ?? this.radiusKm,
+      myRelationshipMode: clearMyRelationshipMode
+          ? null
+          : (myRelationshipMode ?? this.myRelationshipMode),
+      referenceLabels: referenceLabels ?? this.referenceLabels,
       matches: matches ?? this.matches,
       matchesPagination: clearMatchesPagination
           ? null
@@ -162,6 +174,9 @@ class DiscoveryState {
 class DiscoveryNotifier extends Notifier<DiscoveryState> {
   DiscoveryRepository get _repository => ref.read(discoveryRepositoryProvider);
 
+  int _suggestionsGeneration = 0;
+  int _matchesGeneration = 0;
+
   @override
   DiscoveryState build() => const DiscoveryState();
 
@@ -179,10 +194,31 @@ class DiscoveryNotifier extends Notifier<DiscoveryState> {
     state = state.copyWith(clearMutualMatch: true);
   }
 
+  Future<DiscoveryRelationshipMode?> _safeLoadMyRelationshipMode() async {
+    try {
+      return await _repository.getMyRelationshipMode();
+    } on AppFailure {
+      return state.myRelationshipMode;
+    }
+  }
+
+  Future<DiscoveryReferenceLabels> _safeLoadReferenceLabels() async {
+    if (state.referenceLabels.intentions.isNotEmpty ||
+        state.referenceLabels.values.isNotEmpty) {
+      return state.referenceLabels;
+    }
+    try {
+      return await _repository.getReferenceLabels();
+    } on AppFailure {
+      return state.referenceLabels;
+    }
+  }
+
   Future<void> loadSuggestions({
     DiscoveryLocationMode? locationMode,
     int? radiusKm,
   }) async {
+    final generation = ++_suggestionsGeneration;
     final targetMode = locationMode ?? state.locationMode;
     final targetRadius = DiscoveryPolicy.clampRadiusKm(
       radiusKm ?? state.radiusKm,
@@ -192,19 +228,32 @@ class DiscoveryNotifier extends Notifier<DiscoveryState> {
       status: DiscoveryLoadStatus.loading,
       locationMode: targetMode,
       radiusKm: targetRadius,
+      isLoadingMoreSuggestions: false,
+      isSubmittingDecision: false,
+      clearMutualMatch: true,
       clearFailure: true,
       clearDecisionFeedback: true,
       clearDecisionFeedbackPartnerName: true,
     );
 
     try {
-      final page = await _repository.getDailySuggestions(
+      final pageFuture = _repository.getDailySuggestions(
         page: 1,
         limit: DiscoveryPolicy.defaultPageSize,
         locationMode: targetMode,
         radiusKm:
             targetMode == DiscoveryLocationMode.radius ? targetRadius : null,
       );
+      final myModeFuture = _safeLoadMyRelationshipMode();
+      final referenceLabelsFuture = _safeLoadReferenceLabels();
+
+      final page = await pageFuture;
+      final myMode = await myModeFuture;
+      final referenceLabels = await referenceLabelsFuture;
+
+      if (generation != _suggestionsGeneration) {
+        return;
+      }
 
       state = state.copyWith(
         status: DiscoveryLoadStatus.ready,
@@ -212,11 +261,18 @@ class DiscoveryNotifier extends Notifier<DiscoveryState> {
         suggestionsPagination: page.pagination,
         dailyLimit: page.dailyLimit,
         remainingQuota: page.remainingQuota,
+        myRelationshipMode: myMode,
+        referenceLabels: referenceLabels,
+        isLoadingMoreSuggestions: false,
         clearFailure: true,
       );
     } on AppFailure catch (failure) {
+      if (generation != _suggestionsGeneration) {
+        return;
+      }
       state = state.copyWith(
         status: DiscoveryLoadStatus.error,
+        isLoadingMoreSuggestions: false,
         failure: failure,
       );
     }
@@ -230,6 +286,7 @@ class DiscoveryNotifier extends Notifier<DiscoveryState> {
       return;
     }
 
+    final generation = _suggestionsGeneration;
     state = state.copyWith(
       isLoadingMoreSuggestions: true,
       clearFailure: true,
@@ -244,6 +301,10 @@ class DiscoveryNotifier extends Notifier<DiscoveryState> {
             ? state.radiusKm
             : null,
       );
+
+      if (generation != _suggestionsGeneration) {
+        return;
+      }
 
       final existingIds = state.suggestions
           .map((DailySuggestion item) => item.suggestionId)
@@ -262,6 +323,9 @@ class DiscoveryNotifier extends Notifier<DiscoveryState> {
         isLoadingMoreSuggestions: false,
       );
     } on AppFailure catch (failure) {
+      if (generation != _suggestionsGeneration) {
+        return;
+      }
       state = state.copyWith(
         isLoadingMoreSuggestions: false,
         failure: failure,
@@ -288,6 +352,7 @@ class DiscoveryNotifier extends Notifier<DiscoveryState> {
       return null;
     }
 
+    final generation = _suggestionsGeneration;
     state = state.copyWith(
       isSubmittingDecision: true,
       clearFailure: true,
@@ -304,6 +369,10 @@ class DiscoveryNotifier extends Notifier<DiscoveryState> {
           mode: mode,
         ),
       );
+
+      if (generation != _suggestionsGeneration) {
+        return null;
+      }
 
       final updatedSuggestions = state.suggestions
           .map(
@@ -347,6 +416,9 @@ class DiscoveryNotifier extends Notifier<DiscoveryState> {
       }
       return outcome;
     } on ApiFailure catch (failure) {
+      if (generation != _suggestionsGeneration) {
+        return null;
+      }
       if (failure.code == ApiErrorCode.dailySuggestionLimitReached) {
         final exhausted = state.suggestions
             .map((DailySuggestion item) => item.copyWith(decided: true))
@@ -366,6 +438,9 @@ class DiscoveryNotifier extends Notifier<DiscoveryState> {
       );
       return null;
     } on AppFailure catch (failure) {
+      if (generation != _suggestionsGeneration) {
+        return null;
+      }
       state = state.copyWith(
         isSubmittingDecision: false,
         failure: failure,
@@ -375,8 +450,11 @@ class DiscoveryNotifier extends Notifier<DiscoveryState> {
   }
 
   Future<void> loadMatches() async {
+    final generation = ++_matchesGeneration;
     state = state.copyWith(
       matchesStatus: DiscoveryLoadStatus.loading,
+      isLoadingMoreMatches: false,
+      clearUnmatchingMatchId: true,
       clearMatchesFailure: true,
       unmatchSuccess: false,
     );
@@ -386,15 +464,23 @@ class DiscoveryNotifier extends Notifier<DiscoveryState> {
         page: 1,
         limit: DiscoveryPolicy.defaultPageSize,
       );
+      if (generation != _matchesGeneration) {
+        return;
+      }
       state = state.copyWith(
         matchesStatus: DiscoveryLoadStatus.ready,
         matches: page.items,
         matchesPagination: page.pagination,
+        isLoadingMoreMatches: false,
         clearMatchesFailure: true,
       );
     } on AppFailure catch (failure) {
+      if (generation != _matchesGeneration) {
+        return;
+      }
       state = state.copyWith(
         matchesStatus: DiscoveryLoadStatus.error,
+        isLoadingMoreMatches: false,
         matchesFailure: failure,
       );
     }
@@ -408,6 +494,7 @@ class DiscoveryNotifier extends Notifier<DiscoveryState> {
       return;
     }
 
+    final generation = _matchesGeneration;
     state = state.copyWith(
       isLoadingMoreMatches: true,
       clearMatchesFailure: true,
@@ -418,6 +505,9 @@ class DiscoveryNotifier extends Notifier<DiscoveryState> {
         page: pagination.page + 1,
         limit: pagination.limit,
       );
+      if (generation != _matchesGeneration) {
+        return;
+      }
       final existingIds = state.matches
           .map((MatchItem item) => item.matchId)
           .toSet();
@@ -432,6 +522,9 @@ class DiscoveryNotifier extends Notifier<DiscoveryState> {
         isLoadingMoreMatches: false,
       );
     } on AppFailure catch (failure) {
+      if (generation != _matchesGeneration) {
+        return;
+      }
       state = state.copyWith(
         isLoadingMoreMatches: false,
         matchesFailure: failure,
@@ -444,6 +537,7 @@ class DiscoveryNotifier extends Notifier<DiscoveryState> {
       return false;
     }
 
+    final generation = _matchesGeneration;
     state = state.copyWith(
       unmatchingMatchId: matchId,
       clearMatchesFailure: true,
@@ -452,6 +546,9 @@ class DiscoveryNotifier extends Notifier<DiscoveryState> {
 
     try {
       await _repository.unmatch(matchId);
+      if (generation != _matchesGeneration) {
+        return false;
+      }
       final remaining = state.matches
           .where((MatchItem item) => item.matchId != matchId)
           .toList(growable: false);
@@ -463,6 +560,9 @@ class DiscoveryNotifier extends Notifier<DiscoveryState> {
       );
       return true;
     } on AppFailure catch (failure) {
+      if (generation != _matchesGeneration) {
+        return false;
+      }
       state = state.copyWith(
         clearUnmatchingMatchId: true,
         unmatchSuccess: false,

@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oanyeh/features/discovery/domain/entities/daily_suggestion.dart';
 import 'package:oanyeh/features/discovery/domain/entities/discovery_enums.dart';
 import 'package:oanyeh/features/discovery/domain/entities/discovery_policy.dart';
+import 'package:oanyeh/features/discovery/domain/entities/discovery_reference_labels.dart';
 import 'package:oanyeh/features/discovery/domain/entities/match_entities.dart';
 import 'package:oanyeh/features/discovery/domain/entities/partner_profile_summary.dart';
 
@@ -78,6 +79,108 @@ void main() {
         DiscoveryPolicy.defaultModeFor(DiscoveryRelationshipMode.both),
         DiscoveryMatchMode.dating,
       );
+    });
+
+    test('compatibleModesForPair, requiresModeChoiceForPair and defaultModeForPair compute myMode ∩ partnerMode', () {
+      // myMode = DATING, partner = BOTH -> [DATING], no dialog needed
+      expect(
+        DiscoveryPolicy.compatibleModesForPair(
+          myMode: DiscoveryRelationshipMode.dating,
+          partnerMode: DiscoveryRelationshipMode.both,
+        ),
+        const <DiscoveryMatchMode>[DiscoveryMatchMode.dating],
+      );
+      expect(
+        DiscoveryPolicy.requiresModeChoiceForPair(
+          myMode: DiscoveryRelationshipMode.dating,
+          partnerMode: DiscoveryRelationshipMode.both,
+        ),
+        isFalse,
+      );
+      expect(
+        DiscoveryPolicy.defaultModeForPair(
+          myMode: DiscoveryRelationshipMode.dating,
+          partnerMode: DiscoveryRelationshipMode.both,
+        ),
+        DiscoveryMatchMode.dating,
+      );
+
+      // myMode = FRIENDSHIP, partner = BOTH -> [FRIENDSHIP], no dialog needed
+      expect(
+        DiscoveryPolicy.compatibleModesForPair(
+          myMode: DiscoveryRelationshipMode.friendship,
+          partnerMode: DiscoveryRelationshipMode.both,
+        ),
+        const <DiscoveryMatchMode>[DiscoveryMatchMode.friendship],
+      );
+      expect(
+        DiscoveryPolicy.requiresModeChoiceForPair(
+          myMode: DiscoveryRelationshipMode.friendship,
+          partnerMode: DiscoveryRelationshipMode.both,
+        ),
+        isFalse,
+      );
+      expect(
+        DiscoveryPolicy.defaultModeForPair(
+          myMode: DiscoveryRelationshipMode.friendship,
+          partnerMode: DiscoveryRelationshipMode.both,
+        ),
+        DiscoveryMatchMode.friendship,
+      );
+
+      // myMode = BOTH, partner = BOTH -> [DATING, FRIENDSHIP], dialog required
+      expect(
+        DiscoveryPolicy.requiresModeChoiceForPair(
+          myMode: DiscoveryRelationshipMode.both,
+          partnerMode: DiscoveryRelationshipMode.both,
+        ),
+        isTrue,
+      );
+
+      // Fallback when myMode is null or disjoint from partnerMode
+      expect(
+        DiscoveryPolicy.compatibleModesForPair(
+          myMode: null,
+          partnerMode: DiscoveryRelationshipMode.both,
+        ),
+        const <DiscoveryMatchMode>[
+          DiscoveryMatchMode.dating,
+          DiscoveryMatchMode.friendship,
+        ],
+      );
+      expect(
+        DiscoveryPolicy.compatibleModesForPair(
+          myMode: DiscoveryRelationshipMode.dating,
+          partnerMode: DiscoveryRelationshipMode.friendship,
+        ),
+        const <DiscoveryMatchMode>[DiscoveryMatchMode.friendship],
+      );
+    });
+
+    test('DiscoveryReferenceLabels translates known keys and falls back to raw text', () {
+      const labels = DiscoveryReferenceLabels(
+        intentions: <String, String>{
+          'serious_relationship': 'Relation sérieuse',
+        },
+        values: <String, String>{
+          'honesty': 'Honnêteté',
+        },
+      );
+      const sameLabels = DiscoveryReferenceLabels(
+        intentions: <String, String>{
+          'serious_relationship': 'Relation sérieuse',
+        },
+        values: <String, String>{
+          'honesty': 'Honnêteté',
+        },
+      );
+
+      expect(labels.resolveIntention('serious_relationship'), 'Relation sérieuse');
+      expect(labels.resolveIntention('Amitié sincère'), 'Amitié sincère');
+      expect(labels.resolveValue('honesty'), 'Honnêteté');
+      expect(labels.resolveValue('Bienveillance'), 'Bienveillance');
+      expect(labels, sameLabels);
+      expect(labels.hashCode, sameLabels.hashCode);
     });
 
     test('isQuotaExhausted only returns true when remainingQuota <= 0 and no undecided items remain', () {

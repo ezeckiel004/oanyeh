@@ -1,6 +1,8 @@
+import '../../../../core/error/app_failure.dart';
 import '../../domain/entities/daily_suggestion.dart';
 import '../../domain/entities/discovery_enums.dart';
 import '../../domain/entities/discovery_policy.dart';
+import '../../domain/entities/discovery_reference_labels.dart';
 import '../../domain/entities/match_entities.dart';
 import '../../domain/repositories/discovery_repository.dart';
 import '../datasources/discovery_remote_datasource.dart';
@@ -53,5 +55,28 @@ class DiscoveryRepositoryImpl implements DiscoveryRepository {
   @override
   Future<void> unmatch(String matchId) {
     return remoteDataSource.unmatch(matchId);
+  }
+
+  @override
+  Future<DiscoveryRelationshipMode?> getMyRelationshipMode() async {
+    try {
+      final profile = await remoteDataSource.getMyProfile();
+      if (profile == null) {
+        return null;
+      }
+      return DiscoveryMapper.mapRelationshipMode(profile.relationshipMode);
+    } on AppFailure {
+      return null;
+    }
+  }
+
+  @override
+  Future<DiscoveryReferenceLabels> getReferenceLabels() async {
+    try {
+      final dto = await remoteDataSource.getReferenceData();
+      return DiscoveryMapper.toReferenceLabels(dto);
+    } on AppFailure {
+      return const DiscoveryReferenceLabels();
+    }
   }
 }

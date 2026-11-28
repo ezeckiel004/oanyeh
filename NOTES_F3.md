@@ -8,10 +8,11 @@
   - `entities/partner_profile_summary.dart` (`PartnerProfileSummary`)
   - `entities/daily_suggestion.dart` (`DailySuggestion`, `DailySuggestionsPage`, `DiscoveryPagination`)
   - `entities/match_entities.dart` (`SubmitDecisionInput`, `DecisionOutcome`, `MatchItem`, `MatchListPage`, `MutualMatchCelebration`)
-  - `entities/discovery_policy.dart` (`DiscoveryPolicy` — bornage rayon D7 `5..500 km`, détection choix de mode compatible sur profil `BOTH`, évaluation de l'épuisement du quota journalier)
+  - `entities/discovery_reference_labels.dart` (`DiscoveryReferenceLabels` — traduction des clés intentions/valeurs avec repli brut)
+  - `entities/discovery_policy.dart` (`DiscoveryPolicy` — bornage rayon D7 `5..500 km`, intersection `myMode ∩ partnerMode`, choix de mode compatible, évaluation de l'épuisement du quota journalier)
   - `repositories/discovery_repository.dart` (`DiscoveryRepository`)
 - **`lib/features/discovery/data/`** :
-  - `datasources/discovery_remote_datasource.dart` (`DiscoveryRemoteDataSource` via `MatchingApi` généré et `DioClient.runGuarded`)
+  - `datasources/discovery_remote_datasource.dart` (`DiscoveryRemoteDataSource` via `MatchingApi` et `ProfileApi` générés avec `DioClient.runGuarded`)
   - `mappers/discovery_mapper.dart` (`DiscoveryMapper`)
   - `repositories/discovery_repository_impl.dart` (`DiscoveryRepositoryImpl`)
   - `discovery_data_providers.dart` (`discoveryRemoteDataSourceProvider`, `discoveryRepositoryProvider`)
@@ -40,7 +41,12 @@
 
 - `dart run tool/merge_arb.dart && flutter gen-l10n` : OK (`Merged 8 ARB file(s) (284 keys) -> lib/l10n/app_fr.arb`).
 - `flutter analyze --fatal-infos` : `No issues found!`.
-- `flutter test --coverage test/features/discovery` : **21/21 tests passés** (`discovery_policy_and_entities_test.dart`, `discovery_repository_impl_test.dart`, `discovery_notifier_test.dart`, `discovery_widgets_test.dart`).
+- `flutter test --coverage test/features/discovery` : **26/26 tests passés** (`discovery_policy_and_entities_test.dart`, `discovery_repository_impl_test.dart`, `discovery_notifier_test.dart`, `discovery_widgets_test.dart`).
 - Couverture mesurée (`coverage/lcov.info`) :
-  - **`domain/` + `presentation/providers/`** : **85.47 %** (`300 / 351` lignes, seuil >= 80 %).
-  - **Global feature `discovery`** : **89.58 %** (`1135 / 1267` lignes, seuil >= 75 %).
+  - **`domain/` + `presentation/providers/`** : **84.62 %** (`352 / 416` lignes, seuil >= 80 %).
+  - **Global feature `discovery`** : **89.34 %** (`1224 / 1370` lignes, seuil >= 75 %).
+- Correctifs Phase 3 appliqués :
+  - Bouton `"Revenir au filtre par pays"` remplacé par un `OutlinedButton` stylé par `OanyehTheme.light.outlinedButtonTheme` (contraste lisible sur fond blanc).
+  - Intersection `myMode ∩ partnerMode` calculée depuis `GET /api/v1/profile/me` (avec repli sur `partnerMode` si indisponible) avant d'ouvrir `MatchModeChoiceDialog` ou d'envoyer `PASS` / `INTERESTED`.
+  - Traduction des clés `intentions` et `values` dans `SuggestionCard` via `GET /api/v1/profile/reference-data` (avec repli sur la chaîne brute).
+  - `isLoadingMoreSuggestions` inclus dans `isBusy`, réinitialisation de `isLoadingMoreSuggestions` et `clearMutualMatch: true` dans `loadSuggestions()`, compteurs de génération dans `DiscoveryNotifier`, et `dismissMutualMatch()` garanti après fermeture de `showDialog` dans `_showMutualMatchModal`.

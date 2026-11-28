@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oanyeh/core/error/app_failure.dart';
 import 'package:oanyeh/features/discovery/data/discovery_data_providers.dart';
 import 'package:oanyeh/features/discovery/domain/entities/daily_suggestion.dart';
 import 'package:oanyeh/features/discovery/domain/entities/discovery_enums.dart';
+import 'package:oanyeh/features/discovery/domain/entities/discovery_reference_labels.dart';
 import 'package:oanyeh/features/discovery/domain/entities/match_entities.dart';
 import 'package:oanyeh/features/discovery/domain/entities/partner_profile_summary.dart';
 import 'package:oanyeh/features/discovery/domain/repositories/discovery_repository.dart';
@@ -18,16 +21,24 @@ class FakeDiscoveryRepository implements DiscoveryRepository {
   );
   MatchListPage? matchesResult;
   MatchListPage? nextMatchesPageResult;
+  DiscoveryRelationshipMode? myRelationshipModeResult;
+  DiscoveryReferenceLabels referenceLabelsResult =
+      const DiscoveryReferenceLabels();
+  Future<DailySuggestionsPage> Function(int page)? customGetDailySuggestions;
 
   AppFailure? nextSuggestionsError;
   AppFailure? nextDecisionError;
   AppFailure? nextMatchesError;
   AppFailure? nextUnmatchError;
+  AppFailure? nextProfileModeError;
+  AppFailure? nextReferenceLabelsError;
 
   int getDailySuggestionsCalls = 0;
   int submitDecisionCalls = 0;
   int listMatchesCalls = 0;
   int unmatchCalls = 0;
+  int getMyRelationshipModeCalls = 0;
+  int getReferenceLabelsCalls = 0;
 
   DiscoveryLocationMode? lastLocationMode;
   int? lastRadiusKm;
@@ -47,6 +58,9 @@ class FakeDiscoveryRepository implements DiscoveryRepository {
     lastSuggestionsPage = page;
     lastLocationMode = locationMode;
     lastRadiusKm = radiusKm;
+    if (customGetDailySuggestions != null) {
+      return customGetDailySuggestions!(page);
+    }
     if (nextSuggestionsError != null) {
       throw nextSuggestionsError!;
     }
@@ -110,6 +124,24 @@ class FakeDiscoveryRepository implements DiscoveryRepository {
     if (nextUnmatchError != null) {
       throw nextUnmatchError!;
     }
+  }
+
+  @override
+  Future<DiscoveryRelationshipMode?> getMyRelationshipMode() async {
+    getMyRelationshipModeCalls++;
+    if (nextProfileModeError != null) {
+      throw nextProfileModeError!;
+    }
+    return myRelationshipModeResult;
+  }
+
+  @override
+  Future<DiscoveryReferenceLabels> getReferenceLabels() async {
+    getReferenceLabelsCalls++;
+    if (nextReferenceLabelsError != null) {
+      throw nextReferenceLabelsError!;
+    }
+    return referenceLabelsResult;
   }
 }
 
@@ -529,6 +561,81 @@ void main() {
         container.read(discoveryNotifierProvider).matchesStatus,
         DiscoveryLoadStatus.error,
       );
+    });
+
+    test('generation guard ignores stale loadSuggestions and clears mutualMatch & isLoadingMoreSuggestions', () async {
+      final staleCompleter = Completer<DailySuggestionsPage>();
+      final freshCompleter = Completer<DailySuggestionsPage>();
+      var callCount = 0;
+
+      fakeRepo.myRelationshipModeResult = DiscoveryRelationshipMode.friendship;
+      fakeRepo.referenceLabelsResult = const DiscoveryReferenceLabels(
+        intentions: <String, String>{'serious_relationship': 'Relation sérieuse'},
+        values: <String, String>{'honesty': 'Honnêteté'},
+      );
+      fakeRepo.customGetDailySuggestions = (int _) {
+        callCount++;
+        return callCount == 1 ? staleCompleter.future : freshCompleter.future;
+      };
+
+      final notifier = container.read(discoveryNotifierProvider.notifier);
+      final firstFuture = notifier.loadSuggestions(
+        locationMode: DiscoveryLocationMode.country,
+      );
+      final secondFuture = notifier.loadSuggestions(
+        locationMode: DiscoveryLocationMode.radius,
+        radiusKm: 40,
+      );
+
+      final freshItem = makeSuggestion(
+        id: 'fresh-1',
+        userId: 'u-fresh',
+        name: 'Fresh',
+      );
+      freshCompleter.complete(
+        DailySuggestionsPage(
+          suggestionDateUtc: DateTime.utc(2026, 11, 28),
+          dailyLimit: 5,
+          remainingQuota: 4,
+          items: <DailySuggestion>[freshItem],
+          pagination: const DiscoveryPagination(
+            page: 1,
+            limit: 20,
+            total: 1,
+            totalPages: 1,
+          ),
+        ),
+      );
+      await secondFuture;
+
+      staleCompleter.complete(
+        DailySuggestionsPage(
+          suggestionDateUtc: DateTime.utc(2026, 11, 28),
+          dailyLimit: 5,
+          remainingQuota: 1,
+          items: <DailySuggestion>[
+            makeSuggestion(id: 'stale-1', userId: 'u-stale', name: 'Stale'),
+          ],
+          pagination: const DiscoveryPagination(
+            page: 1,
+            limit: 20,
+            total: 1,
+            totalPages: 1,
+          ),
+        ),
+      );
+      await firstFuture;
+
+      final state = container.read(discoveryNotifierProvider);
+      expect(state.currentSuggestion?.suggestionId, 'fresh-1');
+      expect(state.remainingQuota, 4);
+      expect(state.myRelationshipMode, DiscoveryRelationshipMode.friendship);
+      expect(
+        state.referenceLabels.resolveIntention('serious_relationship'),
+        'Relation sérieuse',
+      );
+      expect(state.isLoadingMoreSuggestions, isFalse);
+      expect(state.mutualMatch, isNull);
     });
   });
 }

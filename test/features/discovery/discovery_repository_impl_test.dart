@@ -409,5 +409,90 @@ void main() {
         isA<DiscoveryRepositoryImpl>(),
       );
     });
+
+    test('getMyRelationshipMode and getReferenceLabels map profile endpoints with safe fallbacks', () async {
+      var profileStatus = 200;
+      var refStatus = 200;
+
+      final repo = createRepo((RequestOptions options, int _) async {
+        if (options.path == '/api/v1/profile/me') {
+          if (profileStatus == 404) {
+            return MockDioHttpClientAdapter.jsonResponse(
+              <String, dynamic>{
+                'statusCode': 404,
+                'errorCode': 'NOT_FOUND',
+              },
+              statusCode: 404,
+            );
+          }
+          if (profileStatus == 500) {
+            return MockDioHttpClientAdapter.jsonResponse(
+              <String, dynamic>{
+                'statusCode': 500,
+                'errorCode': 'INTERNAL_ERROR',
+              },
+              statusCode: 500,
+            );
+          }
+          return MockDioHttpClientAdapter.jsonResponse(<String, dynamic>{
+            'userId': '11111111-1111-4111-8111-111111111111',
+            'displayName': 'Sarah',
+            'countryCode': 'FR',
+            'hasCoordinates': false,
+            'age': 28,
+            'gender': 'WOMAN',
+            'seekingGenders': <String>['MAN'],
+            'relationshipMode': 'FRIENDSHIP',
+            'faithPreference': 'WITHOUT_FAITH',
+            'intentions': <String>['lasting_friendship'],
+            'values': <String>['honesty'],
+            'ageRangeMin': 24,
+            'ageRangeMax': 36,
+            'isDiscoverable': true,
+            'updatedAt': '2026-11-28T10:00:00.000Z',
+          });
+        }
+
+        expect(options.path, '/api/v1/profile/reference-data');
+        if (refStatus == 500) {
+          return MockDioHttpClientAdapter.jsonResponse(
+            <String, dynamic>{'statusCode': 500, 'errorCode': 'INTERNAL_ERROR'},
+            statusCode: 500,
+          );
+        }
+        return MockDioHttpClientAdapter.jsonResponse(<String, dynamic>{
+          'intentions': <Map<String, dynamic>>[
+            <String, dynamic>{
+              'key': 'serious_relationship',
+              'label': 'Relation sérieuse',
+            },
+          ],
+          'values': <Map<String, dynamic>>[
+            <String, dynamic>{'key': 'honesty', 'label': 'Honnêteté'},
+          ],
+        });
+      });
+
+      expect(
+        await repo.getMyRelationshipMode(),
+        DiscoveryRelationshipMode.friendship,
+      );
+      profileStatus = 404;
+      expect(await repo.getMyRelationshipMode(), isNull);
+      profileStatus = 500;
+      expect(await repo.getMyRelationshipMode(), isNull);
+
+      final labels = await repo.getReferenceLabels();
+      expect(
+        labels.resolveIntention('serious_relationship'),
+        'Relation sérieuse',
+      );
+      expect(labels.resolveValue('honesty'), 'Honnêteté');
+
+      refStatus = 500;
+      final fallbackLabels = await repo.getReferenceLabels();
+      expect(fallbackLabels.intentions, isEmpty);
+      expect(fallbackLabels.values, isEmpty);
+    });
   });
 }

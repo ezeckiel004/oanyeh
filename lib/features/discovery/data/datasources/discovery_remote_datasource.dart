@@ -3,15 +3,18 @@ import 'package:oanyeh_api/oanyeh_api.dart';
 import '../../../../core/api/dio_client.dart';
 import '../../../../core/error/app_failure.dart';
 
-/// Remote datasource calling `/api/v1/matching/*` via the generated [MatchingApi].
+/// Remote datasource calling `/api/v1/matching/*` via [MatchingApi] and
+/// `/api/v1/profile/me` + `/api/v1/profile/reference-data` via [ProfileApi].
 class DiscoveryRemoteDataSource {
   DiscoveryRemoteDataSource({
     required this.dioClient,
     required OanyehApi api,
-  }) : _matchingApi = api.getMatchingApi();
+  })  : _matchingApi = api.getMatchingApi(),
+        _profileApi = api.getProfileApi();
 
   final DioClient dioClient;
   final MatchingApi _matchingApi;
+  final ProfileApi _profileApi;
 
   Future<DailySuggestionsResponse> getDailySuggestions({
     int page = 1,
@@ -73,6 +76,34 @@ class DiscoveryRemoteDataSource {
   Future<void> unmatch(String matchId) {
     return dioClient.runGuarded((_) async {
       await _matchingApi.matchingUnmatch(matchId: matchId);
+    });
+  }
+
+  /// Returns `null` when `/api/v1/profile/me` responds with HTTP 404.
+  Future<MyProfileResponse?> getMyProfile() async {
+    try {
+      return await dioClient.runGuarded((_) async {
+        final response = await _profileApi.profileGetMyProfile();
+        return response.data;
+      });
+    } on ApiFailure catch (failure) {
+      if (failure.statusCode == 404 || failure.code == ApiErrorCode.notFound) {
+        return null;
+      }
+      rethrow;
+    }
+  }
+
+  Future<ProfileReferenceDataResponse> getReferenceData() {
+    return dioClient.runGuarded((_) async {
+      final response = await _profileApi.profileGetReferenceData();
+      final data = response.data;
+      if (data == null) {
+        throw const AppFailure.unexpected(
+          detail: 'Empty profile/reference-data response',
+        );
+      }
+      return data;
     });
   }
 }

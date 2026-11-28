@@ -16,7 +16,23 @@ abstract final class DiscoveryPolicy {
   /// Returns `true` when the partner accepts both dating and friendship,
   /// requiring the user to pick an effective [DiscoveryMatchMode] on `INTERESTED`.
   static bool requiresModeChoice(DiscoveryRelationshipMode partnerMode) {
-    return partnerMode == DiscoveryRelationshipMode.both;
+    return requiresModeChoiceForPair(
+      myMode: null,
+      partnerMode: partnerMode,
+    );
+  }
+
+  /// Returns `true` when the intersection `myMode ∩ partnerMode` leaves more than
+  /// one compatible mode (`DATING` and `FRIENDSHIP`).
+  static bool requiresModeChoiceForPair({
+    required DiscoveryRelationshipMode? myMode,
+    required DiscoveryRelationshipMode partnerMode,
+  }) {
+    return compatibleModesForPair(
+          myMode: myMode,
+          partnerMode: partnerMode,
+        ).length >
+        1;
   }
 
   static List<DiscoveryMatchMode> compatibleModesFor(
@@ -38,12 +54,47 @@ abstract final class DiscoveryPolicy {
     };
   }
 
+  /// Computes `myMode ∩ partnerMode` with graceful fallback to [partnerMode]
+  /// when the current user's mode is unavailable or disjoint.
+  static List<DiscoveryMatchMode> compatibleModesForPair({
+    required DiscoveryRelationshipMode? myMode,
+    required DiscoveryRelationshipMode partnerMode,
+  }) {
+    final partnerModes = compatibleModesFor(partnerMode);
+    if (myMode == null ||
+        myMode == DiscoveryRelationshipMode.unknown ||
+        myMode == DiscoveryRelationshipMode.both) {
+      return partnerModes;
+    }
+
+    final myModes = compatibleModesFor(myMode);
+    final intersection = partnerModes
+        .where((DiscoveryMatchMode mode) => myModes.contains(mode))
+        .toList(growable: false);
+
+    if (intersection.isNotEmpty) {
+      return intersection;
+    }
+    return partnerModes;
+  }
+
   static DiscoveryMatchMode defaultModeFor(
     DiscoveryRelationshipMode partnerMode,
   ) {
-    return partnerMode == DiscoveryRelationshipMode.friendship
-        ? DiscoveryMatchMode.friendship
-        : DiscoveryMatchMode.dating;
+    return defaultModeForPair(
+      myMode: null,
+      partnerMode: partnerMode,
+    );
+  }
+
+  static DiscoveryMatchMode defaultModeForPair({
+    required DiscoveryRelationshipMode? myMode,
+    required DiscoveryRelationshipMode partnerMode,
+  }) {
+    return compatibleModesForPair(
+      myMode: myMode,
+      partnerMode: partnerMode,
+    ).first;
   }
 
   static bool isQuotaExhausted({
