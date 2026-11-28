@@ -101,6 +101,165 @@
   "authLoginInvalidCredentials": "Adresse e-mail ou mot de passe incorrect.",
   "authLoginNoAccount": "Pas encore de compte ? Commencer",
   "authLoginVerifyEmailAction": "Vérifier mon adresse e-mail",
+  "discoveryTitle": "Découverte",
+  "discoverySubtitle": "Des rencontres choisies, sans précipitation.",
+  "discoveryMatchesNavLabel": "Mes matchs",
+  "discoveryMatchesTitle": "Vos matchs actifs",
+  "discoveryMatchesSubtitle": "Chaque lien ouvre un parcours à deux et une discussion bienveillante.",
+  "discoveryNavProfileTooltip": "Mon profil",
+  "discoveryNavSafetyTooltip": "Sécurité et signalement",
+  "discoveryQuotaLabel": "Quota du jour",
+  "discoveryQuotaValue": "{remaining} / {limit}",
+  "@discoveryQuotaValue": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "discoveryQuotaRemainingHelper": "{remaining, plural, =0{Aucune suggestion restante aujourd'hui} =1{1 suggestion restante aujourd'hui} other{{remaining} suggestions restantes aujourd'hui}}",
+  "@discoveryQuotaRemainingHelper": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      }
+    }
+  },
+  "discoveryLocationFilterTitle": "Localisation",
+  "discoveryLocationCountryMode": "Par pays (défaut)",
+  "discoveryLocationRadiusMode": "Par rayon",
+  "discoveryLocationRadiusLabel": "Rayon : {km} km",
+  "@discoveryLocationRadiusLabel": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
+  "discoveryLocationCountryHint": "Filtrage par pays activé par défaut.",
+  "discoveryLocationRadiusHint": "Rayon optionnel (nécessite des coordonnées GPS configurées dans votre profil).",
+  "discoveryConfigureLocationAction": "Configurer ma localisation",
+  "discoveryDistanceApprox": "À environ {km} km",
+  "@discoveryDistanceApprox": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
+  "discoverySuggestionRank": "Suggestion n°{rank}",
+  "@discoverySuggestionRank": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      }
+    }
+  },
+  "discoveryAgeLabel": "{age} ans",
+  "@discoveryAgeLabel": {
+    "placeholders": {
+      "age": {
+        "type": "int"
+      }
+    }
+  },
+  "discoveryModeDating": "Rencontre sérieuse",
+  "discoveryModeFriendship": "Amitié durable",
+  "discoveryModeBoth": "Rencontre ou amitié",
+  "discoveryFaithWith": "Avec questions de foi",
+  "discoveryFaithWithout": "Sans questions de foi",
+  "discoveryIntentionsTitle": "Intentions",
+  "discoveryValuesTitle": "Valeurs",
+  "discoveryWhySuggestedTitle": "Points de résonance",
+  "discoveryActionPass": "Passer",
+  "discoveryActionInterested": "Entrer en parcours",
+  "discoveryLoadMore": "Charger plus",
+  "discoveryChooseModeTitle": "Choisir le cadre du parcours",
+  "discoveryChooseModeSubtitle": "{name} est ouvert(e) aux deux démarches. Quel lien souhaitez-vous proposer ?",
+  "@discoveryChooseModeSubtitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "discoveryChooseModeDatingDesc": "Explorer une relation sérieuse, palier par palier.",
+  "discoveryChooseModeFriendshipDesc": "Construire une amitié sincère et durable.",
+  "discoveryMutualMatchBadge": "MATCH MUTUEL",
+  "discoveryMutualMatchTitle": "C'est réciproque !",
+  "discoveryMutualMatchBody": "Vous et {name} avez choisi d'avancer ensemble. Votre parcours en 5 paliers et votre discussion privée sont désormais ouverts.",
+  "@discoveryMutualMatchBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "discoveryMutualMatchModeLabel": "Parcours : {mode}",
+  "@discoveryMutualMatchModeLabel": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "discoveryMutualMatchStartJourney": "Commencer le parcours",
+  "discoveryMutualMatchOpenChat": "Ouvrir la discussion",
+  "discoveryMutualMatchContinue": "Continuer les suggestions",
+  "discoverySlownessTitle": "Lenteur voulue",
+  "discoverySlownessBody": "Vous avez parcouru votre quota du jour ({limit} suggestions quotidiennes). OANYEH cultive un rythme apaisé pour privilégier l'écoute et la profondeur.",
+  "@discoverySlownessBody": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "discoverySlownessComeBack": "Revenez demain pour de nouvelles suggestions, ou poursuivez vos échanges en cours.",
+  "discoverySlownessViewMatches": "Voir mes matchs actifs",
+  "discoveryEmptySuggestionsTitle": "Aucune suggestion disponible",
+  "discoveryEmptySuggestionsBody": "Aucun profil compatible n'apparaît avec vos critères actuels pour le moment.",
+  "discoveryResetCountryFilter": "Revenir au filtre par pays",
+  "discoveryRefreshAction": "Actualiser",
+  "discoveryMatchesEmptyTitle": "Aucun match actif pour le moment",
+  "discoveryMatchesEmptyBody": "Dès qu'un intérêt est réciproque, vous retrouvez ici votre duo pour démarrer le parcours et la discussion.",
+  "discoveryMatchesDiscoverAction": "Découvrir les suggestions",
+  "discoveryMatchMatchedOn": "Match le {date}",
+  "@discoveryMatchMatchedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "discoveryMatchOpenJourney": "Parcours",
+  "discoveryMatchOpenChat": "Discussion",
+  "discoveryUnmatchAction": "Mettre fin au match",
+  "discoveryUnmatchDialogTitle": "Mettre fin au match avec {name} ?",
+  "@discoveryUnmatchDialogTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "discoveryUnmatchDialogBody": "Cette action est définitive : elle clôturera également le parcours du duo et la discussion associée.",
+  "discoveryUnmatchDialogConfirm": "Confirmer la fin du match",
+  "discoveryUnmatchSuccessBanner": "Le match a bien été clôturé.",
+  "discoveryDecisionPassBanner": "Suggestion passée.",
+  "discoveryDecisionInterestedBanner": "Votre intérêt a bien été envoyé à {name}.",
+  "@discoveryDecisionInterestedBanner": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "discoveryErrorLoadTitle": "Impossible de charger les suggestions",
+  "discoveryMatchesLoadErrorTitle": "Impossible de charger vos matchs",
   "profileSetupTitle": "Créer votre profil",
   "profileSetupSubtitle": "Prenez un moment pour vous présenter avec authenticité.",
   "profileEditTitle": "Mon profil",

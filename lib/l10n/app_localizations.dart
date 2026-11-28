@@ -658,6 +658,396 @@ abstract class AppLocalizations {
   /// **'Vérifier mon adresse e-mail'**
   String get authLoginVerifyEmailAction;
 
+  /// No description provided for @discoveryTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Découverte'**
+  String get discoveryTitle;
+
+  /// No description provided for @discoverySubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Des rencontres choisies, sans précipitation.'**
+  String get discoverySubtitle;
+
+  /// No description provided for @discoveryMatchesNavLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes matchs'**
+  String get discoveryMatchesNavLabel;
+
+  /// No description provided for @discoveryMatchesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos matchs actifs'**
+  String get discoveryMatchesTitle;
+
+  /// No description provided for @discoveryMatchesSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chaque lien ouvre un parcours à deux et une discussion bienveillante.'**
+  String get discoveryMatchesSubtitle;
+
+  /// No description provided for @discoveryNavProfileTooltip.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon profil'**
+  String get discoveryNavProfileTooltip;
+
+  /// No description provided for @discoveryNavSafetyTooltip.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sécurité et signalement'**
+  String get discoveryNavSafetyTooltip;
+
+  /// No description provided for @discoveryQuotaLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quota du jour'**
+  String get discoveryQuotaLabel;
+
+  /// No description provided for @discoveryQuotaValue.
+  ///
+  /// In fr, this message translates to:
+  /// **'{remaining} / {limit}'**
+  String discoveryQuotaValue(int remaining, int limit);
+
+  /// No description provided for @discoveryQuotaRemainingHelper.
+  ///
+  /// In fr, this message translates to:
+  /// **'{remaining, plural, =0{Aucune suggestion restante aujourd\'hui} =1{1 suggestion restante aujourd\'hui} other{{remaining} suggestions restantes aujourd\'hui}}'**
+  String discoveryQuotaRemainingHelper(int remaining);
+
+  /// No description provided for @discoveryLocationFilterTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Localisation'**
+  String get discoveryLocationFilterTitle;
+
+  /// No description provided for @discoveryLocationCountryMode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Par pays (défaut)'**
+  String get discoveryLocationCountryMode;
+
+  /// No description provided for @discoveryLocationRadiusMode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Par rayon'**
+  String get discoveryLocationRadiusMode;
+
+  /// No description provided for @discoveryLocationRadiusLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rayon : {km} km'**
+  String discoveryLocationRadiusLabel(int km);
+
+  /// No description provided for @discoveryLocationCountryHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Filtrage par pays activé par défaut.'**
+  String get discoveryLocationCountryHint;
+
+  /// No description provided for @discoveryLocationRadiusHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rayon optionnel (nécessite des coordonnées GPS configurées dans votre profil).'**
+  String get discoveryLocationRadiusHint;
+
+  /// No description provided for @discoveryConfigureLocationAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Configurer ma localisation'**
+  String get discoveryConfigureLocationAction;
+
+  /// No description provided for @discoveryDistanceApprox.
+  ///
+  /// In fr, this message translates to:
+  /// **'À environ {km} km'**
+  String discoveryDistanceApprox(int km);
+
+  /// No description provided for @discoverySuggestionRank.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suggestion n°{rank}'**
+  String discoverySuggestionRank(int rank);
+
+  /// No description provided for @discoveryAgeLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'{age} ans'**
+  String discoveryAgeLabel(int age);
+
+  /// No description provided for @discoveryModeDating.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rencontre sérieuse'**
+  String get discoveryModeDating;
+
+  /// No description provided for @discoveryModeFriendship.
+  ///
+  /// In fr, this message translates to:
+  /// **'Amitié durable'**
+  String get discoveryModeFriendship;
+
+  /// No description provided for @discoveryModeBoth.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rencontre ou amitié'**
+  String get discoveryModeBoth;
+
+  /// No description provided for @discoveryFaithWith.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avec questions de foi'**
+  String get discoveryFaithWith;
+
+  /// No description provided for @discoveryFaithWithout.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sans questions de foi'**
+  String get discoveryFaithWithout;
+
+  /// No description provided for @discoveryIntentionsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Intentions'**
+  String get discoveryIntentionsTitle;
+
+  /// No description provided for @discoveryValuesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Valeurs'**
+  String get discoveryValuesTitle;
+
+  /// No description provided for @discoveryWhySuggestedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Points de résonance'**
+  String get discoveryWhySuggestedTitle;
+
+  /// No description provided for @discoveryActionPass.
+  ///
+  /// In fr, this message translates to:
+  /// **'Passer'**
+  String get discoveryActionPass;
+
+  /// No description provided for @discoveryActionInterested.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entrer en parcours'**
+  String get discoveryActionInterested;
+
+  /// No description provided for @discoveryLoadMore.
+  ///
+  /// In fr, this message translates to:
+  /// **'Charger plus'**
+  String get discoveryLoadMore;
+
+  /// No description provided for @discoveryChooseModeTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir le cadre du parcours'**
+  String get discoveryChooseModeTitle;
+
+  /// No description provided for @discoveryChooseModeSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} est ouvert(e) aux deux démarches. Quel lien souhaitez-vous proposer ?'**
+  String discoveryChooseModeSubtitle(String name);
+
+  /// No description provided for @discoveryChooseModeDatingDesc.
+  ///
+  /// In fr, this message translates to:
+  /// **'Explorer une relation sérieuse, palier par palier.'**
+  String get discoveryChooseModeDatingDesc;
+
+  /// No description provided for @discoveryChooseModeFriendshipDesc.
+  ///
+  /// In fr, this message translates to:
+  /// **'Construire une amitié sincère et durable.'**
+  String get discoveryChooseModeFriendshipDesc;
+
+  /// No description provided for @discoveryMutualMatchBadge.
+  ///
+  /// In fr, this message translates to:
+  /// **'MATCH MUTUEL'**
+  String get discoveryMutualMatchBadge;
+
+  /// No description provided for @discoveryMutualMatchTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'C\'est réciproque !'**
+  String get discoveryMutualMatchTitle;
+
+  /// No description provided for @discoveryMutualMatchBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous et {name} avez choisi d\'avancer ensemble. Votre parcours en 5 paliers et votre discussion privée sont désormais ouverts.'**
+  String discoveryMutualMatchBody(String name);
+
+  /// No description provided for @discoveryMutualMatchModeLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Parcours : {mode}'**
+  String discoveryMutualMatchModeLabel(String mode);
+
+  /// No description provided for @discoveryMutualMatchStartJourney.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commencer le parcours'**
+  String get discoveryMutualMatchStartJourney;
+
+  /// No description provided for @discoveryMutualMatchOpenChat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir la discussion'**
+  String get discoveryMutualMatchOpenChat;
+
+  /// No description provided for @discoveryMutualMatchContinue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Continuer les suggestions'**
+  String get discoveryMutualMatchContinue;
+
+  /// No description provided for @discoverySlownessTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lenteur voulue'**
+  String get discoverySlownessTitle;
+
+  /// No description provided for @discoverySlownessBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez parcouru votre quota du jour ({limit} suggestions quotidiennes). OANYEH cultive un rythme apaisé pour privilégier l\'écoute et la profondeur.'**
+  String discoverySlownessBody(int limit);
+
+  /// No description provided for @discoverySlownessComeBack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Revenez demain pour de nouvelles suggestions, ou poursuivez vos échanges en cours.'**
+  String get discoverySlownessComeBack;
+
+  /// No description provided for @discoverySlownessViewMatches.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir mes matchs actifs'**
+  String get discoverySlownessViewMatches;
+
+  /// No description provided for @discoveryEmptySuggestionsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune suggestion disponible'**
+  String get discoveryEmptySuggestionsTitle;
+
+  /// No description provided for @discoveryEmptySuggestionsBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun profil compatible n\'apparaît avec vos critères actuels pour le moment.'**
+  String get discoveryEmptySuggestionsBody;
+
+  /// No description provided for @discoveryResetCountryFilter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Revenir au filtre par pays'**
+  String get discoveryResetCountryFilter;
+
+  /// No description provided for @discoveryRefreshAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Actualiser'**
+  String get discoveryRefreshAction;
+
+  /// No description provided for @discoveryMatchesEmptyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun match actif pour le moment'**
+  String get discoveryMatchesEmptyTitle;
+
+  /// No description provided for @discoveryMatchesEmptyBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dès qu\'un intérêt est réciproque, vous retrouvez ici votre duo pour démarrer le parcours et la discussion.'**
+  String get discoveryMatchesEmptyBody;
+
+  /// No description provided for @discoveryMatchesDiscoverAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Découvrir les suggestions'**
+  String get discoveryMatchesDiscoverAction;
+
+  /// No description provided for @discoveryMatchMatchedOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Match le {date}'**
+  String discoveryMatchMatchedOn(String date);
+
+  /// No description provided for @discoveryMatchOpenJourney.
+  ///
+  /// In fr, this message translates to:
+  /// **'Parcours'**
+  String get discoveryMatchOpenJourney;
+
+  /// No description provided for @discoveryMatchOpenChat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Discussion'**
+  String get discoveryMatchOpenChat;
+
+  /// No description provided for @discoveryUnmatchAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mettre fin au match'**
+  String get discoveryUnmatchAction;
+
+  /// No description provided for @discoveryUnmatchDialogTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mettre fin au match avec {name} ?'**
+  String discoveryUnmatchDialogTitle(String name);
+
+  /// No description provided for @discoveryUnmatchDialogBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette action est définitive : elle clôturera également le parcours du duo et la discussion associée.'**
+  String get discoveryUnmatchDialogBody;
+
+  /// No description provided for @discoveryUnmatchDialogConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer la fin du match'**
+  String get discoveryUnmatchDialogConfirm;
+
+  /// No description provided for @discoveryUnmatchSuccessBanner.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le match a bien été clôturé.'**
+  String get discoveryUnmatchSuccessBanner;
+
+  /// No description provided for @discoveryDecisionPassBanner.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suggestion passée.'**
+  String get discoveryDecisionPassBanner;
+
+  /// No description provided for @discoveryDecisionInterestedBanner.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre intérêt a bien été envoyé à {name}.'**
+  String discoveryDecisionInterestedBanner(String name);
+
+  /// No description provided for @discoveryErrorLoadTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de charger les suggestions'**
+  String get discoveryErrorLoadTitle;
+
+  /// No description provided for @discoveryMatchesLoadErrorTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de charger vos matchs'**
+  String get discoveryMatchesLoadErrorTitle;
+
   /// No description provided for @profileSetupTitle.
   ///
   /// In fr, this message translates to:

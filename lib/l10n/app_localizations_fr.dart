@@ -336,6 +336,245 @@ class AppLocalizationsFr extends AppLocalizations {
   String get authLoginVerifyEmailAction => 'Vérifier mon adresse e-mail';
 
   @override
+  String get discoveryTitle => 'Découverte';
+
+  @override
+  String get discoverySubtitle =>
+      'Des rencontres choisies, sans précipitation.';
+
+  @override
+  String get discoveryMatchesNavLabel => 'Mes matchs';
+
+  @override
+  String get discoveryMatchesTitle => 'Vos matchs actifs';
+
+  @override
+  String get discoveryMatchesSubtitle =>
+      'Chaque lien ouvre un parcours à deux et une discussion bienveillante.';
+
+  @override
+  String get discoveryNavProfileTooltip => 'Mon profil';
+
+  @override
+  String get discoveryNavSafetyTooltip => 'Sécurité et signalement';
+
+  @override
+  String get discoveryQuotaLabel => 'Quota du jour';
+
+  @override
+  String discoveryQuotaValue(int remaining, int limit) {
+    return '$remaining / $limit';
+  }
+
+  @override
+  String discoveryQuotaRemainingHelper(int remaining) {
+    String _temp0 = intl.Intl.pluralLogic(
+      remaining,
+      locale: localeName,
+      other: '$remaining suggestions restantes aujourd\'hui',
+      one: '1 suggestion restante aujourd\'hui',
+      zero: 'Aucune suggestion restante aujourd\'hui',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get discoveryLocationFilterTitle => 'Localisation';
+
+  @override
+  String get discoveryLocationCountryMode => 'Par pays (défaut)';
+
+  @override
+  String get discoveryLocationRadiusMode => 'Par rayon';
+
+  @override
+  String discoveryLocationRadiusLabel(int km) {
+    return 'Rayon : $km km';
+  }
+
+  @override
+  String get discoveryLocationCountryHint =>
+      'Filtrage par pays activé par défaut.';
+
+  @override
+  String get discoveryLocationRadiusHint =>
+      'Rayon optionnel (nécessite des coordonnées GPS configurées dans votre profil).';
+
+  @override
+  String get discoveryConfigureLocationAction => 'Configurer ma localisation';
+
+  @override
+  String discoveryDistanceApprox(int km) {
+    return 'À environ $km km';
+  }
+
+  @override
+  String discoverySuggestionRank(int rank) {
+    return 'Suggestion n°$rank';
+  }
+
+  @override
+  String discoveryAgeLabel(int age) {
+    return '$age ans';
+  }
+
+  @override
+  String get discoveryModeDating => 'Rencontre sérieuse';
+
+  @override
+  String get discoveryModeFriendship => 'Amitié durable';
+
+  @override
+  String get discoveryModeBoth => 'Rencontre ou amitié';
+
+  @override
+  String get discoveryFaithWith => 'Avec questions de foi';
+
+  @override
+  String get discoveryFaithWithout => 'Sans questions de foi';
+
+  @override
+  String get discoveryIntentionsTitle => 'Intentions';
+
+  @override
+  String get discoveryValuesTitle => 'Valeurs';
+
+  @override
+  String get discoveryWhySuggestedTitle => 'Points de résonance';
+
+  @override
+  String get discoveryActionPass => 'Passer';
+
+  @override
+  String get discoveryActionInterested => 'Entrer en parcours';
+
+  @override
+  String get discoveryLoadMore => 'Charger plus';
+
+  @override
+  String get discoveryChooseModeTitle => 'Choisir le cadre du parcours';
+
+  @override
+  String discoveryChooseModeSubtitle(String name) {
+    return '$name est ouvert(e) aux deux démarches. Quel lien souhaitez-vous proposer ?';
+  }
+
+  @override
+  String get discoveryChooseModeDatingDesc =>
+      'Explorer une relation sérieuse, palier par palier.';
+
+  @override
+  String get discoveryChooseModeFriendshipDesc =>
+      'Construire une amitié sincère et durable.';
+
+  @override
+  String get discoveryMutualMatchBadge => 'MATCH MUTUEL';
+
+  @override
+  String get discoveryMutualMatchTitle => 'C\'est réciproque !';
+
+  @override
+  String discoveryMutualMatchBody(String name) {
+    return 'Vous et $name avez choisi d\'avancer ensemble. Votre parcours en 5 paliers et votre discussion privée sont désormais ouverts.';
+  }
+
+  @override
+  String discoveryMutualMatchModeLabel(String mode) {
+    return 'Parcours : $mode';
+  }
+
+  @override
+  String get discoveryMutualMatchStartJourney => 'Commencer le parcours';
+
+  @override
+  String get discoveryMutualMatchOpenChat => 'Ouvrir la discussion';
+
+  @override
+  String get discoveryMutualMatchContinue => 'Continuer les suggestions';
+
+  @override
+  String get discoverySlownessTitle => 'Lenteur voulue';
+
+  @override
+  String discoverySlownessBody(int limit) {
+    return 'Vous avez parcouru votre quota du jour ($limit suggestions quotidiennes). OANYEH cultive un rythme apaisé pour privilégier l\'écoute et la profondeur.';
+  }
+
+  @override
+  String get discoverySlownessComeBack =>
+      'Revenez demain pour de nouvelles suggestions, ou poursuivez vos échanges en cours.';
+
+  @override
+  String get discoverySlownessViewMatches => 'Voir mes matchs actifs';
+
+  @override
+  String get discoveryEmptySuggestionsTitle => 'Aucune suggestion disponible';
+
+  @override
+  String get discoveryEmptySuggestionsBody =>
+      'Aucun profil compatible n\'apparaît avec vos critères actuels pour le moment.';
+
+  @override
+  String get discoveryResetCountryFilter => 'Revenir au filtre par pays';
+
+  @override
+  String get discoveryRefreshAction => 'Actualiser';
+
+  @override
+  String get discoveryMatchesEmptyTitle => 'Aucun match actif pour le moment';
+
+  @override
+  String get discoveryMatchesEmptyBody =>
+      'Dès qu\'un intérêt est réciproque, vous retrouvez ici votre duo pour démarrer le parcours et la discussion.';
+
+  @override
+  String get discoveryMatchesDiscoverAction => 'Découvrir les suggestions';
+
+  @override
+  String discoveryMatchMatchedOn(String date) {
+    return 'Match le $date';
+  }
+
+  @override
+  String get discoveryMatchOpenJourney => 'Parcours';
+
+  @override
+  String get discoveryMatchOpenChat => 'Discussion';
+
+  @override
+  String get discoveryUnmatchAction => 'Mettre fin au match';
+
+  @override
+  String discoveryUnmatchDialogTitle(String name) {
+    return 'Mettre fin au match avec $name ?';
+  }
+
+  @override
+  String get discoveryUnmatchDialogBody =>
+      'Cette action est définitive : elle clôturera également le parcours du duo et la discussion associée.';
+
+  @override
+  String get discoveryUnmatchDialogConfirm => 'Confirmer la fin du match';
+
+  @override
+  String get discoveryUnmatchSuccessBanner => 'Le match a bien été clôturé.';
+
+  @override
+  String get discoveryDecisionPassBanner => 'Suggestion passée.';
+
+  @override
+  String discoveryDecisionInterestedBanner(String name) {
+    return 'Votre intérêt a bien été envoyé à $name.';
+  }
+
+  @override
+  String get discoveryErrorLoadTitle => 'Impossible de charger les suggestions';
+
+  @override
+  String get discoveryMatchesLoadErrorTitle =>
+      'Impossible de charger vos matchs';
+
+  @override
   String get profileSetupTitle => 'Créer votre profil';
 
   @override
