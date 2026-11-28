@@ -1,0 +1,184 @@
+import 'daily_suggestion.dart';
+import 'discovery_enums.dart';
+import 'partner_profile_summary.dart';
+
+/// Input payload for `POST /api/v1/matching/decisions`.
+class SubmitDecisionInput {
+  const SubmitDecisionInput({
+    required this.targetUserId,
+    required this.decision,
+    required this.mode,
+  });
+
+  final String targetUserId;
+  final DiscoveryDecisionType decision;
+  final DiscoveryMatchMode mode;
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        other is SubmitDecisionInput &&
+            other.targetUserId == targetUserId &&
+            other.decision == decision &&
+            other.mode == mode;
+  }
+
+  @override
+  int get hashCode => Object.hash(targetUserId, decision, mode);
+}
+
+/// Outcome returned by `POST /api/v1/matching/decisions`.
+class DecisionOutcome {
+  const DecisionOutcome({
+    required this.decision,
+    required this.isMutualMatch,
+    this.matchId,
+    this.journeyId,
+    this.conversationId,
+  });
+
+  final DiscoveryDecisionType decision;
+  final bool isMutualMatch;
+  final String? matchId;
+  final String? journeyId;
+  final String? conversationId;
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        other is DecisionOutcome &&
+            other.decision == decision &&
+            other.isMutualMatch == isMutualMatch &&
+            other.matchId == matchId &&
+            other.journeyId == journeyId &&
+            other.conversationId == conversationId;
+  }
+
+  @override
+  int get hashCode => Object.hash(
+        decision,
+        isMutualMatch,
+        matchId,
+        journeyId,
+        conversationId,
+      );
+}
+
+/// Active or past match item returned by `GET /api/v1/matching/matches`.
+class MatchItem {
+  const MatchItem({
+    required this.matchId,
+    required this.effectiveMode,
+    required this.status,
+    required this.matchedAt,
+    required this.partner,
+    this.journeyId,
+    this.conversationId,
+  });
+
+  final String matchId;
+  final String? journeyId;
+  final String? conversationId;
+  final DiscoveryMatchMode effectiveMode;
+  final DiscoveryMatchStatus status;
+  final DateTime matchedAt;
+  final PartnerProfileSummary partner;
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        other is MatchItem &&
+            other.matchId == matchId &&
+            other.journeyId == journeyId &&
+            other.conversationId == conversationId &&
+            other.effectiveMode == effectiveMode &&
+            other.status == status &&
+            other.matchedAt == matchedAt &&
+            other.partner == partner;
+  }
+
+  @override
+  int get hashCode => Object.hash(
+        matchId,
+        journeyId,
+        conversationId,
+        effectiveMode,
+        status,
+        matchedAt,
+        partner,
+      );
+}
+
+/// Paginated match list response.
+class MatchListPage {
+  const MatchListPage({
+    required this.items,
+    required this.pagination,
+  });
+
+  final List<MatchItem> items;
+  final DiscoveryPagination pagination;
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        other is MatchListPage &&
+            _matchListEquals(other.items, items) &&
+            other.pagination == pagination;
+  }
+
+  @override
+  int get hashCode => Object.hash(Object.hashAll(items), pagination);
+}
+
+/// Celebration payload surfaced when a mutual match is created.
+class MutualMatchCelebration {
+  const MutualMatchCelebration({
+    required this.partner,
+    required this.mode,
+    this.matchId,
+    this.journeyId,
+    this.conversationId,
+  });
+
+  final PartnerProfileSummary partner;
+  final DiscoveryMatchMode mode;
+  final String? matchId;
+  final String? journeyId;
+  final String? conversationId;
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        other is MutualMatchCelebration &&
+            other.partner == partner &&
+            other.mode == mode &&
+            other.matchId == matchId &&
+            other.journeyId == journeyId &&
+            other.conversationId == conversationId;
+  }
+
+  @override
+  int get hashCode => Object.hash(
+        partner,
+        mode,
+        matchId,
+        journeyId,
+        conversationId,
+      );
+}
+
+bool _matchListEquals(List<MatchItem> a, List<MatchItem> b) {
+  if (identical(a, b)) {
+    return true;
+  }
+  if (a.length != b.length) {
+    return false;
+  }
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) {
+      return false;
+    }
+  }
+  return true;
+}
