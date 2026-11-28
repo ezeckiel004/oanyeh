@@ -1,0 +1,78 @@
+import 'package:oanyeh_api/oanyeh_api.dart';
+
+import '../../../../core/api/dio_client.dart';
+import '../../../../core/error/app_failure.dart';
+
+/// Remote datasource calling `/api/v1/matching/*` via the generated [MatchingApi].
+class DiscoveryRemoteDataSource {
+  DiscoveryRemoteDataSource({
+    required this.dioClient,
+    required OanyehApi api,
+  }) : _matchingApi = api.getMatchingApi();
+
+  final DioClient dioClient;
+  final MatchingApi _matchingApi;
+
+  Future<DailySuggestionsResponse> getDailySuggestions({
+    int page = 1,
+    int limit = 20,
+    LocationFilterMode? locationMode,
+    int? radiusKm,
+  }) {
+    return dioClient.runGuarded((_) async {
+      final response = await _matchingApi.matchingGetDailySuggestions(
+        page: page,
+        limit: limit,
+        locationMode: locationMode,
+        radiusKm: radiusKm,
+      );
+      final data = response.data;
+      if (data == null) {
+        throw const AppFailure.unexpected(
+          detail: 'Empty matching/suggestions response',
+        );
+      }
+      return data;
+    });
+  }
+
+  Future<SubmitDecisionResponse> submitDecision(SubmitDecisionRequest request) {
+    return dioClient.runGuarded((_) async {
+      final response = await _matchingApi.matchingSubmitDecision(
+        submitDecisionRequest: request,
+      );
+      final data = response.data;
+      if (data == null) {
+        throw const AppFailure.unexpected(
+          detail: 'Empty matching/decisions response',
+        );
+      }
+      return data;
+    });
+  }
+
+  Future<MatchListResponse> listMatches({
+    int page = 1,
+    int limit = 20,
+  }) {
+    return dioClient.runGuarded((_) async {
+      final response = await _matchingApi.matchingListMatches(
+        page: page,
+        limit: limit,
+      );
+      final data = response.data;
+      if (data == null) {
+        throw const AppFailure.unexpected(
+          detail: 'Empty matching/matches response',
+        );
+      }
+      return data;
+    });
+  }
+
+  Future<void> unmatch(String matchId) {
+    return dioClient.runGuarded((_) async {
+      await _matchingApi.matchingUnmatch(matchId: matchId);
+    });
+  }
+}
