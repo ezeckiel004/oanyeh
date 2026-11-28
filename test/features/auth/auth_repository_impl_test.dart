@@ -36,12 +36,11 @@ void main() {
       tokenStorage = InMemoryTokenStorage();
     });
 
-    test('register sends normalized email and returns RegistrationPending', () async {
-      String? sentEmail;
+    test('register sends YYYY-MM-DD birthDate, normalized email, optional phoneE164, and maps RegisterResponse', () async {
+      Map<String, dynamic>? sentPayload;
       final repo = createRepo((RequestOptions options, int _) async {
         expect(options.path, '/api/v1/auth/register');
-        final payload = jsonDecode(options.data as String) as Map<String, dynamic>;
-        sentEmail = payload['email'] as String?;
+        sentPayload = jsonDecode(options.data as String) as Map<String, dynamic>;
         return MockDioHttpClientAdapter.jsonResponse(
           <String, dynamic>{
             'userId': '11111111-1111-4111-8111-111111111111',
@@ -57,13 +56,37 @@ void main() {
         email: '  Sarah@Exemple.fr ',
         password: 'MotDePasseTresSur2026!',
         birthDate: DateTime.utc(1997, 5, 14),
+        phoneE164: ' +33612345678 ',
         acceptedTermsVersion: '2026-11',
         acceptedPrivacyVersion: '2026-11',
       );
 
-      expect(sentEmail, 'sarah@exemple.fr');
+      expect(sentPayload?['email'], 'sarah@exemple.fr');
+      expect(sentPayload?['birthDate'], '1997-05-14');
+      expect(sentPayload?['phoneE164'], '+33612345678');
       expect(pending.email, 'sarah@exemple.fr');
       expect(pending.status, AuthAccountStatus.pendingVerification);
+    });
+
+    test('register omits blank phoneE164 and throws UnexpectedFailure on empty body', () async {
+      Map<String, dynamic>? sentPayload;
+      final repo = createRepo((RequestOptions options, int _) async {
+        sentPayload = jsonDecode(options.data as String) as Map<String, dynamic>;
+        return MockDioHttpClientAdapter.jsonResponse(null, statusCode: 201);
+      });
+
+      await expectLater(
+        () => repo.register(
+          email: 'sarah@exemple.fr',
+          password: 'MotDePasseTresSur2026!',
+          birthDate: DateTime.utc(1997, 5, 14),
+          phoneE164: '   ',
+          acceptedTermsVersion: '2026-11',
+          acceptedPrivacyVersion: '2026-11',
+        ),
+        throwsA(isA<UnexpectedFailure>()),
+      );
+      expect(sentPayload?.containsKey('phoneE164'), isFalse);
     });
 
     test('verifyEmailOtp sends EMAIL channel and persists JWT tokens', () async {
@@ -102,17 +125,52 @@ void main() {
       expect(await tokenStorage.readRefreshToken(), 'jwt-refresh-1');
     });
 
-    test('login maps ApiFailure on 401 unauthorized', () async {
+    test('resendEmailVerification sends EMAIL channel to resend endpoint', () async {
+      Map<String, dynamic>? sentPayload;
       final repo = createRepo((RequestOptions options, int _) async {
+        expect(options.path, '/api/v1/auth/resend-verification');
+        sentPayload = jsonDecode(options.data as String) as Map<String, dynamic>;
+        return MockDioHttpClientAdapter.jsonResponse(null, statusCode: 204);
+      });
+
+      await repo.resendEmailVerification(email: ' Sarah@Exemple.fr ');
+
+      expect(sentPayload?['email'], 'sarah@exemple.fr');
+      expect(sentPayload?['channel'], 'EMAIL');
+    });
+
+    test('login persists tokens on 200 and maps ApiFailure on 401 unauthorized', () async {
+      var shouldFail = true;
+      final repo = createRepo((RequestOptions options, int _) async {
+        expect(options.path, '/api/v1/auth/login');
+        if (shouldFail) {
+          return MockDioHttpClientAdapter.jsonResponse(
+            <String, dynamic>{
+              'statusCode': 401,
+              'errorCode': 'UNAUTHORIZED',
+              'message': 'Identifiants invalides',
+              'timestamp': '2026-11-28T10:30:00.000Z',
+              'requestId': 'req-1',
+            },
+            statusCode: 401,
+          );
+        }
         return MockDioHttpClientAdapter.jsonResponse(
           <String, dynamic>{
-            'statusCode': 401,
-            'errorCode': 'UNAUTHORIZED',
-            'message': 'Identifiants invalides',
-            'timestamp': '2026-11-28T10:30:00.000Z',
-            'requestId': 'req-1',
+            'accessToken': 'jwt-access-login',
+            'refreshToken': 'jwt-refresh-login',
+            'expiresInSeconds': 900,
+            'user': <String, dynamic>{
+              'id': '11111111-1111-4111-8111-111111111111',
+              'email': 'sarah@exemple.fr',
+              'role': 'MODERATOR',
+              'status': 'ACTIVE',
+              'emailVerified': true,
+              'phoneVerified': true,
+              'hasCompletedProfile': true,
+              'createdAt': '2026-11-28T10:00:00.000Z',
+            },
           },
-          statusCode: 401,
         );
       });
 
@@ -126,25 +184,164 @@ void main() {
           ),
         ),
       );
+
+      shouldFail = false;
+      final session = await repo.login(
+        email: 'Sarah@Exemple.fr',
+        password: 'MotDePasseTresSur2026!',
+      );
+      expect(session.user.role, AuthAccountRole.moderator);
+      expect(await tokenStorage.readAccessToken(), 'jwt-access-login');
     });
 
-    test('logout sends refreshToken and clears TokenStorage', () async {
+    test('getMe maps all role and status variants', () async {
+      var responseIndex = 0;
+      final payloads = <Map<String, dynamic>>[
+        <String, dynamic>{
+          'id': 'id-1',
+          'email': 'admin@exemple.fr',
+          'role': 'ADMIN',
+          'status': 'SUSPENDED',
+          'emailVerified': true,
+          'phoneVerified': false,
+          'hasCompletedProfile': true,
+          'createdAt': '2026-11-28T10:00:00.000Z',
+        },
+        <String, dynamic>{
+          'id': 'id-2',
+          'email': 'banned@exemple.fr',
+          'role': 'UNKNOWN_ROLE',
+          'status': 'BANNED',
+          'emailVerified': true,
+          'phoneVerified': false,
+          'hasCompletedProfile': false,
+          'createdAt': '2026-11-28T10:00:00.000Z',
+        },
+        <String, dynamic>{
+          'id': 'id-3',
+          'email': 'deleted@exemple.fr',
+          'role': 'USER',
+          'status': 'DELETED',
+          'emailVerified': false,
+          'phoneVerified': false,
+          'hasCompletedProfile': false,
+          'createdAt': '2026-11-28T10:00:00.000Z',
+        },
+      ];
+
+      final repo = createRepo((RequestOptions options, int _) async {
+        expect(options.path, '/api/v1/auth/me');
+        return MockDioHttpClientAdapter.jsonResponse(
+          payloads[responseIndex++],
+        );
+      });
+
+      final first = await repo.getMe();
+      expect(first.role, AuthAccountRole.admin);
+      expect(first.status, AuthAccountStatus.suspended);
+
+      final second = await repo.getMe();
+      expect(second.role, AuthAccountRole.unknown);
+      expect(second.status, AuthAccountStatus.banned);
+
+      final third = await repo.getMe();
+      expect(third.status, AuthAccountStatus.deleted);
+    });
+
+    test('restoreSession returns null without tokens, restores on 200, and clears on 401', () async {
+      var statusCode = 200;
+      final repo = createRepo((RequestOptions options, int _) async {
+        if (statusCode == 401) {
+          return MockDioHttpClientAdapter.jsonResponse(
+            <String, dynamic>{
+              'statusCode': 401,
+              'errorCode': 'TOKEN_EXPIRED',
+              'message': 'Expiré',
+              'timestamp': '2026-11-28T10:30:00.000Z',
+              'requestId': 'req-2',
+            },
+            statusCode: 401,
+          );
+        }
+        if (statusCode == 500) {
+          return MockDioHttpClientAdapter.jsonResponse(
+            <String, dynamic>{
+              'statusCode': 500,
+              'errorCode': 'INTERNAL_ERROR',
+              'message': 'Erreur',
+            },
+            statusCode: 500,
+          );
+        }
+        return MockDioHttpClientAdapter.jsonResponse(<String, dynamic>{
+          'id': 'id-1',
+          'email': 'sarah@exemple.fr',
+          'role': 'USER',
+          'status': 'ACTIVE',
+          'emailVerified': true,
+          'phoneVerified': false,
+          'hasCompletedProfile': true,
+          'createdAt': '2026-11-28T10:00:00.000Z',
+        });
+      });
+
+      expect(await repo.restoreSession(), isNull);
+
+      await tokenStorage.saveTokens(
+        accessToken: 'acc-1',
+        refreshToken: 'ref-1',
+      );
+      final restored = await repo.restoreSession();
+      expect(restored, isNotNull);
+      expect(restored!.user.email, 'sarah@exemple.fr');
+
+      statusCode = 401;
+      expect(await repo.restoreSession(), isNull);
+      expect(await tokenStorage.hasTokens(), isFalse);
+
+      await tokenStorage.saveTokens(
+        accessToken: 'acc-2',
+        refreshToken: 'ref-2',
+      );
+      statusCode = 500;
+      await expectLater(
+        repo.restoreSession,
+        throwsA(isA<ApiFailure>()),
+      );
+    });
+
+    test('logout sends refreshToken and logoutAll revokes all sessions while clearing storage', () async {
       await tokenStorage.saveTokens(
         accessToken: 'jwt-access-1',
         refreshToken: 'jwt-refresh-1',
       );
 
       String? sentRefreshToken;
+      var calledLogoutAll = false;
       final repo = createRepo((RequestOptions options, int _) async {
-        expect(options.path, '/api/v1/auth/logout');
-        final payload = jsonDecode(options.data as String) as Map<String, dynamic>;
-        sentRefreshToken = payload['refreshToken'] as String?;
-        return MockDioHttpClientAdapter.jsonResponse(null, statusCode: 204);
+        if (options.path == '/api/v1/auth/logout') {
+          final payload =
+              jsonDecode(options.data as String) as Map<String, dynamic>;
+          sentRefreshToken = payload['refreshToken'] as String?;
+          return MockDioHttpClientAdapter.jsonResponse(null, statusCode: 204);
+        }
+        if (options.path == '/api/v1/auth/logout-all') {
+          calledLogoutAll = true;
+          return MockDioHttpClientAdapter.jsonResponse(null, statusCode: 204);
+        }
+        return MockDioHttpClientAdapter.jsonResponse(null, statusCode: 404);
       });
 
       await repo.logout();
-
       expect(sentRefreshToken, 'jwt-refresh-1');
+      expect(await tokenStorage.hasTokens(), isFalse);
+
+      await tokenStorage.saveTokens(
+        accessToken: 'jwt-access-2',
+        refreshToken: 'jwt-refresh-2',
+      );
+      await repo.logoutAll();
+      expect(calledLogoutAll, isTrue);
       expect(await tokenStorage.hasTokens(), isFalse);
     });
   });

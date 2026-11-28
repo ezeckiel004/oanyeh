@@ -22,7 +22,6 @@ import 'package:oanyeh/l10n/app_localizations.dart';
 import 'auth_notifier_test.dart';
 
 Widget _buildTestRouterApp({
-  required FakeAuthRepository fakeRepo,
   required ProviderContainer container,
   String initialLocation = AppRoutes.welcome,
 }) {
@@ -103,7 +102,7 @@ void main() {
 
   group('WelcomePage', () {
     testWidgets(
-      'renders rings, French copy, mode/faith options, and navigates to register',
+      'renders rings, French copy, mode/faith options, and navigates to register or login',
       (WidgetTester tester) async {
         final fakeRepo = FakeAuthRepository();
         final container = ProviderContainer(
@@ -114,7 +113,7 @@ void main() {
         addTearDown(container.dispose);
 
         await tester.pumpWidget(
-          _buildTestRouterApp(fakeRepo: fakeRepo, container: container),
+          _buildTestRouterApp(container: container),
         );
         await tester.pump(const Duration(milliseconds: 500));
 
@@ -150,6 +149,16 @@ void main() {
         expect(find.text('Créer votre compte'), findsOneWidget);
         expect(find.text('Amitié durable • Avec questions de foi'), findsOneWidget);
 
+        await tester.tap(find.byTooltip('Retour'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+
+        await tester.ensureVisible(find.byKey(WelcomePage.loginButtonKey));
+        await tester.tap(find.byKey(WelcomePage.loginButtonKey));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Bon retour sur OANYEH'), findsOneWidget);
+
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pump(const Duration(seconds: 1));
       },
@@ -158,7 +167,7 @@ void main() {
 
   group('RegisterPage 18+ validation', () {
     testWidgets(
-      'shows immediate 18+ warning for underage birthDate and blocks submit, then allows adult registration',
+      'shows immediate 18+ warning for underage birthDate, opens policy dialog, and registers adult',
       (WidgetTester tester) async {
         final fakeRepo = FakeAuthRepository()..registerResult = samplePending;
         final container = ProviderContainer(
@@ -170,7 +179,6 @@ void main() {
 
         await tester.pumpWidget(
           _buildTestRouterApp(
-            fakeRepo: fakeRepo,
             container: container,
             initialLocation: AppRoutes.register,
           ),
@@ -203,6 +211,17 @@ void main() {
         expect(find.byKey(RegisterPage.underageBannerKey), findsNothing);
         expect(find.byKey(RegisterPage.adultBadgeKey), findsOneWidget);
 
+        // Open CGU modal dialog via "Lire".
+        await tester.ensureVisible(find.text('Lire').first);
+        await tester.tap(find.text('Lire').first);
+        await tester.pumpAndSettle();
+        expect(
+          find.text("Conditions Générales d'Utilisation"),
+          findsOneWidget,
+        );
+        await tester.tap(find.text('Fermer'));
+        await tester.pumpAndSettle();
+
         // Submitting without consents must show consent error and skip API call.
         await tester.ensureVisible(find.byKey(RegisterPage.submitButtonKey));
         await tester.tap(find.byKey(RegisterPage.submitButtonKey));
@@ -231,13 +250,16 @@ void main() {
         expect(find.text('Vérifiez votre e-mail'), findsOneWidget);
       },
     );
-  });
 
-  group('VerifyEmailPage (D4 email-only OTP)', () {
     testWidgets(
-      'verifies 6-digit email OTP, handles resend, and navigates to profileSetup',
+      'displays inline error banner without SnackBar when register fails',
       (WidgetTester tester) async {
-        final fakeRepo = FakeAuthRepository()..verifyOtpResult = sampleSession;
+        final fakeRepo = FakeAuthRepository()
+          ..nextError = const AppFailure.api(
+            code: ApiErrorCode.emailAlreadyExists,
+            rawCode: 'EMAIL_ALREADY_EXISTS',
+            statusCode: 409,
+          );
         final container = ProviderContainer(
           overrides: <Override>[
             authRepositoryProvider.overrideWithValue(fakeRepo),
@@ -247,7 +269,66 @@ void main() {
 
         await tester.pumpWidget(
           _buildTestRouterApp(
-            fakeRepo: fakeRepo,
+            container: container,
+            initialLocation: AppRoutes.register,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.enterText(
+          find.byKey(RegisterPage.emailFieldKey),
+          'sarah@exemple.fr',
+        );
+        await tester.enterText(
+          find.byKey(RegisterPage.passwordFieldKey),
+          'MotDePasseTresSur2026!',
+        );
+        await tester.enterText(
+          find.byKey(RegisterPage.birthDateFieldKey),
+          '14/05/1997',
+        );
+        await tester.pump();
+        await tester.ensureVisible(find.byKey(RegisterPage.termsCheckboxKey));
+        await tester.pump();
+        await tester.tap(find.byKey(RegisterPage.termsCheckboxKey));
+        await tester.pump();
+        await tester.ensureVisible(find.byKey(RegisterPage.privacyCheckboxKey));
+        await tester.pump();
+        await tester.tap(find.byKey(RegisterPage.privacyCheckboxKey));
+        await tester.pump();
+        await tester.ensureVisible(find.byKey(RegisterPage.submitButtonKey));
+        await tester.pump();
+        await tester.tap(find.byKey(RegisterPage.submitButtonKey));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text('Un compte existe déjà avec cette adresse e-mail.'),
+          findsOneWidget,
+        );
+        expect(find.byType(SnackBar), findsNothing);
+      },
+    );
+  });
+
+  group('VerifyEmailPage (D4 email-only OTP)', () {
+    testWidgets(
+      'shows contextual 401 invalid code message, handles resend, and navigates to profileSetup',
+      (WidgetTester tester) async {
+        final fakeRepo = FakeAuthRepository()
+          ..nextError = const AppFailure.api(
+            code: ApiErrorCode.unauthorized,
+            rawCode: 'UNAUTHORIZED',
+            statusCode: 401,
+          );
+        final container = ProviderContainer(
+          overrides: <Override>[
+            authRepositoryProvider.overrideWithValue(fakeRepo),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        await tester.pumpWidget(
+          _buildTestRouterApp(
             container: container,
             initialLocation: AppRoutes.verifyEmail,
           ),
@@ -265,8 +346,25 @@ void main() {
           find.byKey(VerifyEmailPage.emailFieldKey),
           'sarah@exemple.fr',
         );
-        await tester.pump();
+        await tester.enterText(
+          find.byKey(VerifyEmailPage.otpFieldKey),
+          '000000',
+        );
+        await tester.tap(find.byKey(VerifyEmailPage.submitButtonKey));
+        await tester.pumpAndSettle();
 
+        expect(
+          find.text(
+            'Code de vérification invalide ou expiré. Vérifiez le code reçu par e-mail.',
+          ),
+          findsOneWidget,
+        );
+
+        fakeRepo.nextError = null;
+        fakeRepo.verifyOtpResult = sampleSession;
+
+        await tester.ensureVisible(find.byKey(VerifyEmailPage.resendButtonKey));
+        await tester.pump();
         await tester.tap(find.byKey(VerifyEmailPage.resendButtonKey));
         await tester.pumpAndSettle();
         expect(fakeRepo.resendCalls, 1);
@@ -277,14 +375,18 @@ void main() {
           findsOneWidget,
         );
 
+        await tester.ensureVisible(find.byKey(VerifyEmailPage.otpFieldKey));
+        await tester.pump();
         await tester.enterText(
           find.byKey(VerifyEmailPage.otpFieldKey),
           '482910',
         );
+        await tester.ensureVisible(find.byKey(VerifyEmailPage.submitButtonKey));
+        await tester.pump();
         await tester.tap(find.byKey(VerifyEmailPage.submitButtonKey));
         await tester.pumpAndSettle();
 
-        expect(fakeRepo.verifyOtpCalls, 1);
+        expect(fakeRepo.verifyOtpCalls, 2);
         expect(fakeRepo.lastVerifyEmail, 'sarah@exemple.fr');
         expect(fakeRepo.lastVerifyCode, '482910');
         expect(find.text('PROFILE_SETUP_TARGET'), findsOneWidget);
@@ -294,7 +396,7 @@ void main() {
 
   group('LoginPage', () {
     testWidgets(
-      'displays localized error on failure and navigates on valid login',
+      'displays contextual 401 message, 403 verify-email shortcut, and navigates on valid login',
       (WidgetTester tester) async {
         final fakeRepo = FakeAuthRepository()
           ..nextError = const AppFailure.api(
@@ -311,7 +413,6 @@ void main() {
 
         await tester.pumpWidget(
           _buildTestRouterApp(
-            fakeRepo: fakeRepo,
             container: container,
             initialLocation: AppRoutes.login,
           ),
@@ -330,9 +431,18 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(
-          find.text('Votre session a expiré. Veuillez vous reconnecter.'),
+          find.text('Adresse e-mail ou mot de passe incorrect.'),
           findsOneWidget,
         );
+
+        fakeRepo.nextError = const AppFailure.api(
+          code: ApiErrorCode.forbidden,
+          rawCode: 'FORBIDDEN',
+          statusCode: 403,
+        );
+        await tester.tap(find.byKey(LoginPage.submitButtonKey));
+        await tester.pumpAndSettle();
+        expect(find.text('Vérifier mon adresse e-mail'), findsOneWidget);
 
         fakeRepo.nextError = null;
         fakeRepo.loginResult = AuthSession(
@@ -345,7 +455,7 @@ void main() {
         await tester.tap(find.byKey(LoginPage.submitButtonKey));
         await tester.pumpAndSettle();
 
-        expect(fakeRepo.loginCalls, 2);
+        expect(fakeRepo.loginCalls, 3);
         expect(find.text('DISCOVERY_TARGET'), findsOneWidget);
       },
     );

@@ -4,6 +4,7 @@ import 'package:oanyeh/app/router/app_router.dart';
 import 'package:oanyeh/core/error/app_failure.dart';
 import 'package:oanyeh/features/auth/data/auth_data_providers.dart';
 import 'package:oanyeh/features/auth/domain/entities/age_policy.dart';
+import 'package:oanyeh/features/auth/domain/entities/auth_input_validators.dart';
 import 'package:oanyeh/features/auth/domain/entities/auth_onboarding_selection.dart';
 import 'package:oanyeh/features/auth/domain/entities/auth_session.dart';
 import 'package:oanyeh/features/auth/domain/entities/auth_user.dart';
@@ -138,17 +139,41 @@ void main() {
     verificationExpiresAt: DateTime.utc(2026, 11, 28, 12, 15),
   );
 
-  group('AgePolicy', () {
-    test('enforces exact 18th UTC birthday boundary', () {
+  group('Domain entities & policies', () {
+    test('AgePolicy enforces exact 18th UTC birthday boundary and formatting', () {
       final nowUtc = DateTime.utc(2026, 11, 28, 9, 0);
 
-      expect(AgePolicy.isAdult(DateTime.utc(2008, 11, 28), nowUtc: nowUtc), true);
-      expect(AgePolicy.isAdult(DateTime.utc(2008, 11, 29), nowUtc: nowUtc), false);
-      expect(AgePolicy.calculateAgeUtc(DateTime.utc(2008, 11, 29), nowUtc: nowUtc), 17);
-      expect(AgePolicy.calculateAgeUtc(DateTime.utc(2008, 11, 28), nowUtc: nowUtc), 18);
+      expect(
+        AgePolicy.isAdult(DateTime.utc(2008, 11, 28), nowUtc: nowUtc),
+        isTrue,
+      );
+      expect(
+        AgePolicy.isAdult(DateTime.utc(2008, 11, 29), nowUtc: nowUtc),
+        isFalse,
+      );
+      expect(
+        AgePolicy.isAdult(DateTime.utc(2008, 12, 1), nowUtc: nowUtc),
+        isFalse,
+      );
+      expect(
+        AgePolicy.calculateAgeUtc(DateTime.utc(2008, 11, 29), nowUtc: nowUtc),
+        17,
+      );
+      expect(
+        AgePolicy.calculateAgeUtc(DateTime.utc(2008, 11, 28), nowUtc: nowUtc),
+        18,
+      );
+      expect(
+        AgePolicy.formatDisplayDate(DateTime.utc(1997, 5, 4)),
+        '04/05/1997',
+      );
+      expect(
+        AgePolicy.formatIsoCalendarDate(DateTime.utc(1997, 5, 4)),
+        '1997-05-04',
+      );
     });
 
-    test('parses valid calendar inputs and rejects impossible dates', () {
+    test('AgePolicy parses valid calendar inputs and rejects invalid ones', () {
       expect(
         AgePolicy.parseCalendarDateInput('14/05/1997'),
         DateTime.utc(1997, 5, 14),
@@ -157,8 +182,80 @@ void main() {
         AgePolicy.parseCalendarDateInput('1997-05-14'),
         DateTime.utc(1997, 5, 14),
       );
+      expect(AgePolicy.parseCalendarDateInput(''), isNull);
       expect(AgePolicy.parseCalendarDateInput('31/02/1997'), isNull);
+      expect(AgePolicy.parseCalendarDateInput('14/05/1899'), isNull);
+      expect(AgePolicy.parseCalendarDateInput('14/13/1997'), isNull);
       expect(AgePolicy.parseCalendarDateInput('not-a-date'), isNull);
+    });
+
+    test('AuthInputValidators validates email, optional phone E164, and OTP', () {
+      expect(AuthInputValidators.isValidEmail('sarah@exemple.fr'), isTrue);
+      expect(AuthInputValidators.isValidEmail('invalid'), isFalse);
+
+      expect(AuthInputValidators.isValidOptionalPhoneE164(''), isTrue);
+      expect(
+        AuthInputValidators.isValidOptionalPhoneE164('+33612345678'),
+        isTrue,
+      );
+      expect(
+        AuthInputValidators.isValidOptionalPhoneE164('0612345678'),
+        isFalse,
+      );
+
+      expect(AuthInputValidators.isValidOtpCode('482910'), isTrue);
+      expect(AuthInputValidators.isValidOtpCode('48291'), isFalse);
+      expect(AuthInputValidators.isValidOtpCode('48291a'), isFalse);
+    });
+
+    test('AuthUser, AuthSession, RegistrationPending, and AuthOnboardingSelection support copyWith and value equality', () {
+      final updatedUser = sampleUser.copyWith(
+        id: 'id-2',
+        email: 'david@exemple.fr',
+        role: AuthAccountRole.admin,
+        status: AuthAccountStatus.suspended,
+        emailVerified: false,
+        phoneVerified: true,
+        hasCompletedProfile: true,
+        createdAt: DateTime.utc(2026, 11, 29),
+      );
+      expect(updatedUser.id, 'id-2');
+      expect(updatedUser.hasCompletedProfile, isTrue);
+      expect(sampleUser == sampleUser.copyWith(), isTrue);
+      expect(sampleUser.hashCode, sampleUser.copyWith().hashCode);
+      expect(sampleUser == updatedUser, isFalse);
+
+      final updatedSession = sampleSession.copyWith(
+        accessToken: 'a2',
+        refreshToken: 'r2',
+        expiresInSeconds: 1800,
+        user: updatedUser,
+      );
+      expect(updatedSession.accessToken, 'a2');
+      expect(sampleSession == sampleSession.copyWith(), isTrue);
+      expect(sampleSession.hashCode, sampleSession.copyWith().hashCode);
+      expect(sampleSession == updatedSession, isFalse);
+
+      final pendingCopy = RegistrationPending(
+        userId: samplePending.userId,
+        email: samplePending.email,
+        status: samplePending.status,
+        verificationExpiresAt: samplePending.verificationExpiresAt,
+      );
+      expect(samplePending == pendingCopy, isTrue);
+      expect(samplePending.hashCode, pendingCopy.hashCode);
+
+      const selectionA = AuthOnboardingSelection();
+      final selectionB = selectionA.copyWith(
+        relationshipChoice: InitialRelationshipChoice.lastingFriendship,
+        faithQuestionsEnabled: true,
+      );
+      expect(selectionA == const AuthOnboardingSelection(), isTrue);
+      expect(
+        selectionA.hashCode,
+        const AuthOnboardingSelection().hashCode,
+      );
+      expect(selectionA == selectionB, isFalse);
     });
   });
 
@@ -198,10 +295,15 @@ void main() {
         InitialRelationshipChoice.lastingFriendship,
       );
       notifier.toggleFaithQuestions();
+      expect(
+        container.read(authNotifierProvider).onboardingSelection.faithPreferenceName,
+        'WITH_FAITH',
+      );
 
+      notifier.setFaithQuestionsEnabled(false);
       final updated = container.read(authNotifierProvider).onboardingSelection;
       expect(updated.relationshipModeName, 'FRIENDSHIP');
-      expect(updated.faithPreferenceName, 'WITH_FAITH');
+      expect(updated.faithPreferenceName, 'WITHOUT_FAITH');
     });
 
     test('register transitions to pendingEmailVerification on success', () async {
@@ -221,6 +323,7 @@ void main() {
       expect(state.status, AuthFlowStatus.pendingEmailVerification);
       expect(state.pendingRegistration, samplePending);
       expect(state.failure, isNull);
+      expect(state.isLoading, isFalse);
       expect(container.read(authSessionProvider), isFalse);
     });
 
@@ -292,24 +395,52 @@ void main() {
       expect(container.read(authSessionProvider), isFalse);
     });
 
-    test('resendEmailVerification toggles otpResentSuccess flag', () async {
+    test('resendEmailVerification handles success, failure, and clearFeedback', () async {
       final notifier = container.read(authNotifierProvider.notifier);
 
       final ok = await notifier.resendEmailVerification(
         email: 'sarah@exemple.fr',
       );
-
       expect(ok, isTrue);
       expect(fakeRepo.resendCalls, 1);
       expect(fakeRepo.lastResendEmail, 'sarah@exemple.fr');
-      final state = container.read(authNotifierProvider);
-      expect(state.isResendingOtp, isFalse);
-      expect(state.otpResentSuccess, isTrue);
+      expect(container.read(authNotifierProvider).isResendingOtp, isFalse);
+      expect(container.read(authNotifierProvider).otpResentSuccess, isTrue);
+
+      notifier.clearFeedback();
+      expect(container.read(authNotifierProvider).otpResentSuccess, isFalse);
+
+      fakeRepo.nextError = const AppFailure.api(
+        code: ApiErrorCode.rateLimitExceeded,
+        rawCode: 'RATE_LIMIT_EXCEEDED',
+        statusCode: 429,
+      );
+      final failed = await notifier.resendEmailVerification(
+        email: 'sarah@exemple.fr',
+      );
+      expect(failed, isFalse);
+      expect(container.read(authNotifierProvider).isResendingOtp, isFalse);
+      expect(container.read(authNotifierProvider).otpResentSuccess, isFalse);
+      expect(container.read(authNotifierProvider).failure, isA<ApiFailure>());
     });
 
-    test('login authenticates session and logout clears it', () async {
+    test('login handles failure, success, logout, and logoutAll', () async {
       final notifier = container.read(authNotifierProvider.notifier);
 
+      fakeRepo.nextError = const AppFailure.api(
+        code: ApiErrorCode.unauthorized,
+        rawCode: 'UNAUTHORIZED',
+        statusCode: 401,
+      );
+      final failedLogin = await notifier.login(
+        email: 'sarah@exemple.fr',
+        password: 'wrong',
+      );
+      expect(failedLogin, isFalse);
+      expect(container.read(authNotifierProvider).failure, isA<ApiFailure>());
+      expect(container.read(authSessionProvider), isFalse);
+
+      fakeRepo.nextError = null;
       final ok = await notifier.login(
         email: 'sarah@exemple.fr',
         password: 'MotDePasseTresSur2026!',
@@ -323,9 +454,18 @@ void main() {
       expect(container.read(authNotifierProvider).isAuthenticated, isFalse);
       expect(container.read(authNotifierProvider).session, isNull);
       expect(container.read(authSessionProvider), isFalse);
+
+      await notifier.login(
+        email: 'sarah@exemple.fr',
+        password: 'MotDePasseTresSur2026!',
+      );
+      await notifier.logoutAll();
+      expect(fakeRepo.logoutAllCalls, 1);
+      expect(container.read(authNotifierProvider).isAuthenticated, isFalse);
+      expect(container.read(authSessionProvider), isFalse);
     });
 
-    test('restoreSession synchronizes authSessionProvider', () async {
+    test('restoreSession synchronizes authSessionProvider on success, null, and failure', () async {
       fakeRepo.restoreSessionResult = sampleSession;
       final notifier = container.read(authNotifierProvider.notifier);
 
@@ -335,7 +475,22 @@ void main() {
 
       fakeRepo.restoreSessionResult = null;
       await notifier.restoreSession();
-      expect(container.read(authNotifierProvider).status, AuthFlowStatus.unauthenticated);
+      expect(
+        container.read(authNotifierProvider).status,
+        AuthFlowStatus.unauthenticated,
+      );
+      expect(container.read(authSessionProvider), isFalse);
+
+      fakeRepo.nextError = const AppFailure.network(detail: 'offline');
+      await notifier.restoreSession();
+      expect(
+        container.read(authNotifierProvider).status,
+        AuthFlowStatus.unauthenticated,
+      );
+      expect(
+        container.read(authNotifierProvider).failure,
+        const AppFailure.network(detail: 'offline'),
+      );
       expect(container.read(authSessionProvider), isFalse);
     });
   });

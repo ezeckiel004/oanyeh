@@ -65,6 +65,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     final failure = authState.failure;
     final showVerifyEmailShortcut = failure is ApiFailure &&
         failure.code == ApiErrorCode.forbidden;
+    final errorMessage = failure == null
+        ? null
+        : (failure is ApiFailure && failure.code == ApiErrorCode.unauthorized)
+            ? l10n.authLoginInvalidCredentials
+            : failure.toLocalizedMessage(l10n);
 
     return Scaffold(
       appBar: AppBar(
@@ -72,6 +77,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           icon: const Icon(Icons.arrow_back_rounded),
           tooltip: l10n.commonBack,
           onPressed: () {
+            ref.read(authNotifierProvider.notifier).clearFeedback();
             if (context.canPop()) {
               context.pop();
             } else {
@@ -100,10 +106,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     color: OanyehColors.bordeaux,
                   ),
                 ),
-                if (failure != null) ...<Widget>[
+                if (errorMessage != null) ...<Widget>[
                   const SizedBox(height: 16),
                   AuthFeedbackBanner(
-                    message: failure.toLocalizedMessage(l10n),
+                    message: errorMessage,
                     tone: AuthBannerTone.error,
                     actionLabel: showVerifyEmailShortcut
                         ? l10n.authLoginVerifyEmailAction
@@ -183,7 +189,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 const SizedBox(height: 14),
                 Center(
                   child: TextButton(
-                    onPressed: () => context.go(AppRoutes.register),
+                    onPressed: () {
+                      ref.read(authNotifierProvider.notifier).clearFeedback();
+                      context.go(AppRoutes.register);
+                    },
                     child: Text(l10n.authLoginNoAccount),
                   ),
                 ),

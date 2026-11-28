@@ -103,7 +103,6 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
   }
 
   Future<void> _submit() async {
-    final l10n = AppLocalizations.of(context);
     ref.read(authNotifierProvider.notifier).clearFeedback();
 
     final validForm = _formKey.currentState?.validate() ?? false;
@@ -132,16 +131,6 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
 
     if (success && mounted) {
       context.go(AppRoutes.verifyEmail);
-    } else if (!success && mounted) {
-      final failure = ref.read(authNotifierProvider).failure;
-      if (failure != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(failure.toLocalizedMessage(l10n)),
-            backgroundColor: OanyehColors.rubis,
-          ),
-        );
-      }
     }
   }
 
@@ -173,6 +162,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
           icon: const Icon(Icons.arrow_back_rounded),
           tooltip: l10n.commonBack,
           onPressed: () {
+            ref.read(authNotifierProvider.notifier).clearFeedback();
             if (context.canPop()) {
               context.pop();
             } else {
@@ -414,7 +404,10 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                 const SizedBox(height: 12),
                 Center(
                   child: TextButton(
-                    onPressed: () => context.go(AppRoutes.login),
+                    onPressed: () {
+                      ref.read(authNotifierProvider.notifier).clearFeedback();
+                      context.go(AppRoutes.login);
+                    },
                     child: Text(l10n.authRegisterAlreadyHaveAccount),
                   ),
                 ),

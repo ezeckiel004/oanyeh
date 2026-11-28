@@ -37,15 +37,18 @@
 1. **Correctif socle F0 (`oanyeh_api`) vérifié** :
    - Après alignement de `lib/core/api/generated/pubspec.yaml` sur `sdk: '^3.13.0'` (commit `2a4cbc3` sur `main`) et rebase de `feat/flutter-auth`, la compilation CFE de `oanyeh_api` fonctionne normalement et tous les tests passent.
 
-2. **`RegisterRequest.birthDate` généré par `openapi-generator`** :
-   - `contracts/openapi.yaml` déclare `birthDate` avec `format: date` (`YYYY-MM-DD`). Le générateur `dart-dio` (`json_serializable`) génère un champ `DateTime` sérialisé par `.toIso8601String()` (ex. `1997-05-14T00:00:00.000Z`). À vérifier côté B1 (`@IsDateString()` accepte ISO-8601 complet, mais un regex `^\d{4}-\d{2}-\d{2}$` strict le refuserait).
+2. **`RegisterRequest.birthDate` généré par `openapi-generator` (corrigé en data)** :
+   - `contracts/openapi.yaml` déclare `birthDate` avec `format: date` (`YYYY-MM-DD`), mais `RegisterRequest.toJson()` génère `.toIso8601String()` (`1997-05-14T00:00:00.000Z`).
+   - `AuthRemoteDataSource.register` surcharge le champ `'birthDate'` avec `AgePolicy.formatIsoCalendarDate(request.birthDate)` (`YYYY-MM-DD`) avant l'envoi JSON, sans modifier `lib/core/api/generated/`.
 
 3. **Persistance initiale Mode & Foi (`F1` -> `F2`)** :
    - `/api/v1/auth/register` ne prend pas `relationshipMode` ni `faithPreference` (stockés dans `/api/v1/profile/me` en F2). F1 conserve `AuthOnboardingSelection` dans `authNotifierProvider` afin que F2 (`profileSetup`) puisse pré-remplir le profil (et ouvrir le consentement `SENSITIVE_DATA_FAITH_AND_VALUES` si `WITH_FAITH` est choisi).
 
-4. **Résultats des vérifications finales** :
-   - `dart run tool/merge_arb.dart` : OK (8 fichiers ARB, 93 clés fusionnées).
+4. **Résultats des vérifications finales (post-Phase 3)** :
+   - `dart run tool/merge_arb.dart` : OK (8 fichiers ARB, 95 clés fusionnées).
    - `flutter gen-l10n` : OK.
-   - `flutter analyze` : `No issues found!`.
-   - `flutter test test/features/auth` : 18/18 tests passés (`auth_notifier_test.dart`, `auth_repository_impl_test.dart`, `auth_widgets_test.dart`).
-   - `flutter test test/app/oanyeh_app_smoke_test.dart` : 2/2 tests passés (compatibilité vérifiée avec le smoke test F0).
+   - `flutter analyze --fatal-infos` : `No issues found!`.
+   - `flutter test --coverage test/features/auth test/app/oanyeh_app_smoke_test.dart` : 27/27 tests passés (25 tests `test/features/auth`, 2 tests `test/app/oanyeh_app_smoke_test.dart`).
+   - Couverture (`coverage/lcov.info`) :
+     - `domain/ + presentation/providers/` : `188/188` (**100 %**, seuil >= 80 %).
+     - Global `lib/features/auth/` : `845/935` (**90,37 %**, seuil >= 75 %).

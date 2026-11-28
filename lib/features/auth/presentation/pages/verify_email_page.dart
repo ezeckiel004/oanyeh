@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_routes.dart';
+import '../../../../core/error/app_failure.dart';
 import '../../../../core/error/app_failure_l10n.dart';
 import '../../../../core/theme/oanyeh_colors.dart';
 import '../../../../core/widgets/oanyeh_button.dart';
@@ -37,9 +38,11 @@ class _VerifyEmailPageState extends ConsumerState<VerifyEmailPage> {
     super.initState();
     final pendingEmail =
         ref.read(authNotifierProvider).pendingRegistration?.email;
-    _emailController = TextEditingController(
-      text: widget.initialEmail ?? pendingEmail ?? '',
-    );
+    final resolvedEmail =
+        (widget.initialEmail != null && widget.initialEmail!.isNotEmpty)
+            ? widget.initialEmail!
+            : (pendingEmail ?? '');
+    _emailController = TextEditingController(text: resolvedEmail);
   }
 
   @override
@@ -93,6 +96,12 @@ class _VerifyEmailPageState extends ConsumerState<VerifyEmailPage> {
     final theme = Theme.of(context);
     final authState = ref.watch(authNotifierProvider);
     final knownEmail = _emailController.text.trim();
+    final failure = authState.failure;
+    final errorMessage = failure == null
+        ? null
+        : (failure is ApiFailure && failure.code == ApiErrorCode.unauthorized)
+            ? l10n.authVerifyInvalidCode
+            : failure.toLocalizedMessage(l10n);
 
     return Scaffold(
       appBar: AppBar(
@@ -100,6 +109,7 @@ class _VerifyEmailPageState extends ConsumerState<VerifyEmailPage> {
           icon: const Icon(Icons.arrow_back_rounded),
           tooltip: l10n.commonBack,
           onPressed: () {
+            ref.read(authNotifierProvider.notifier).clearFeedback();
             if (context.canPop()) {
               context.pop();
             } else {
@@ -155,10 +165,10 @@ class _VerifyEmailPageState extends ConsumerState<VerifyEmailPage> {
                     color: OanyehColors.nuit.withValues(alpha: 0.72),
                   ),
                 ),
-                if (authState.failure != null) ...<Widget>[
+                if (errorMessage != null) ...<Widget>[
                   const SizedBox(height: 16),
                   AuthFeedbackBanner(
-                    message: authState.failure!.toLocalizedMessage(l10n),
+                    message: errorMessage,
                     tone: AuthBannerTone.error,
                   ),
                 ],
@@ -244,7 +254,10 @@ class _VerifyEmailPageState extends ConsumerState<VerifyEmailPage> {
                 ),
                 Center(
                   child: TextButton(
-                    onPressed: () => context.go(AppRoutes.login),
+                    onPressed: () {
+                      ref.read(authNotifierProvider.notifier).clearFeedback();
+                      context.go(AppRoutes.login);
+                    },
                     child: Text(l10n.authVerifyBackToLogin),
                   ),
                 ),

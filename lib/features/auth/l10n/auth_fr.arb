@@ -68,11 +68,13 @@
   "authVerifyResend": "Renvoyer le code par e-mail",
   "authVerifyResending": "Envoi en cours…",
   "authVerifyResentSuccess": "Si cette adresse est en attente de vérification, un nouveau code vient d'être envoyé par e-mail.",
+  "authVerifyInvalidCode": "Code de vérification invalide ou expiré. Vérifiez le code reçu par e-mail.",
   "authVerifyBackToLogin": "Retour à la connexion",
 
   "authLoginTitle": "Bon retour sur OANYEH",
   "authLoginSubtitle": "Connectez-vous pour retrouver vos échanges et votre parcours.",
   "authLoginSubmit": "Se connecter",
+  "authLoginInvalidCredentials": "Adresse e-mail ou mot de passe incorrect.",
   "authLoginNoAccount": "Pas encore de compte ? Commencer",
   "authLoginVerifyEmailAction": "Vérifier mon adresse e-mail"
 }

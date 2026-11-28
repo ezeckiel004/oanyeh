@@ -1,7 +1,11 @@
+import 'dart:convert';
+
+import 'package:dio/dio.dart';
 import 'package:oanyeh_api/oanyeh_api.dart';
 
 import '../../../../core/api/dio_client.dart';
 import '../../../../core/error/app_failure.dart';
+import '../../domain/entities/age_policy.dart';
 
 /// Remote datasource calling `/api/v1/auth/*` via the generated [AuthApi].
 class AuthRemoteDataSource {
@@ -14,13 +18,26 @@ class AuthRemoteDataSource {
   final AuthApi _authApi;
 
   Future<RegisterResponse> register(RegisterRequest request) {
-    return dioClient.runGuarded((_) async {
-      final response = await _authApi.authRegister(registerRequest: request);
-      final data = response.data;
-      if (data == null) {
+    return dioClient.runGuarded((Dio dio) async {
+      final payload = <String, dynamic>{
+        ...request.toJson(),
+        // Backend B1 requires strict YYYY-MM-DD calendar date instead of ISO timestamp.
+        'birthDate': AgePolicy.formatIsoCalendarDate(request.birthDate),
+      };
+      final response = await dio.request<Object>(
+        '/api/v1/auth/register',
+        data: jsonEncode(payload),
+        options: Options(
+          method: 'POST',
+          contentType: 'application/json',
+          extra: const <String, dynamic>{'secure': <Map<String, String>>[]},
+        ),
+      );
+      final rawData = response.data;
+      if (rawData is! Map<Object?, Object?>) {
         throw const AppFailure.unexpected(detail: 'Empty register response');
       }
-      return data;
+      return RegisterResponse.fromJson(Map<String, dynamic>.from(rawData));
     });
   }
 
