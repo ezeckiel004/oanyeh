@@ -1,1 +1,147 @@
-{}
+{
+  "@@locale": "fr",
+  "journeyTierCounter": "Palier {current} sur {total}",
+  "@journeyTierCounter": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "journeyDuoNames": "{me} & {partner}",
+  "@journeyDuoNames": {
+    "placeholders": {
+      "me": {
+        "type": "String"
+      },
+      "partner": {
+        "type": "String"
+      }
+    }
+  },
+  "journeyMySelfFallbackName": "Vous",
+  "journeyModeDatingLabel": "Rencontre sérieuse",
+  "journeyModeFriendshipLabel": "Amitié durable",
+  "journeyFaithWithLabel": "Avec foi",
+  "journeyFaithWithoutLabel": "Sans foi",
+  "journeyTierNodeTooltipUnlocked": "Palier {tierNumber}",
+  "@journeyTierNodeTooltipUnlocked": {
+    "placeholders": {
+      "tierNumber": {
+        "type": "int"
+      }
+    }
+  },
+  "journeyTierNodeTooltipCompleted": "Palier {tierNumber} complété",
+  "@journeyTierNodeTooltipCompleted": {
+    "placeholders": {
+      "tierNumber": {
+        "type": "int"
+      }
+    }
+  },
+  "journeyTierNodeTooltipLocked": "Palier {tierNumber} verrouillé",
+  "@journeyTierNodeTooltipLocked": {
+    "placeholders": {
+      "tierNumber": {
+        "type": "int"
+      }
+    }
+  },
+  "journeyTierLockedBanner": "Le palier {tierNumber} est encore verrouillé. Complétez d'abord le palier précédent ensemble.",
+  "@journeyTierLockedBanner": {
+    "placeholders": {
+      "tierNumber": {
+        "type": "int"
+      }
+    }
+  },
+  "journeyCategoryDailyLife": "VIE QUOTIDIENNE",
+  "journeyCategoryValues": "VALEURS",
+  "journeyCategoryCommunication": "COMMUNICATION",
+  "journeyCategoryRelationshipVision": "VISION DU LIEN",
+  "journeyCategoryFaithAndMeaning": "FOI & SENS",
+  "journeyCategoryFuturePlans": "PROJETS D'AVENIR",
+  "journeyCategoryGeneral": "PARCOURS",
+  "journeyQuestionCounter": "Question {current} sur {total}",
+  "@journeyQuestionCounter": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "journeyPreviousQuestionTooltip": "Question précédente",
+  "journeyNextQuestionTooltip": "Question suivante",
+  "journeyQuestionAnsweredBadge": "Répondu",
+  "journeyNoteLabelOptional": "Note personnelle (facultatif)",
+  "journeyNoteHintOptional": "Ajoutez une nuance ou un exemple personnel…",
+  "journeyOpenTextLabel": "Votre réponse",
+  "journeyOpenTextHint": "Prenez un moment pour répondre avec sincérité…",
+  "journeyCharactersCount": "{count} / {max}",
+  "@journeyCharactersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "journeySubmitAnswerAction": "Valider ma réponse",
+  "journeyAnswerSavedBanner": "Votre réponse a bien été enregistrée.",
+  "journeyNextUnansweredAction": "Question suivante",
+  "journeyMySavedAnswerTitle": "Votre réponse enregistrée",
+  "journeyWaitingPartnerTitle": "En attente de la réponse de {name}…",
+  "@journeyWaitingPartnerTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "journeyWaitingPartnerProgress": "{answered} / {total} questions complétées par {name}",
+  "@journeyWaitingPartnerProgress": {
+    "placeholders": {
+      "answered": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "journeyWaitingAfterMyAllTitle": "Vous avez terminé ce palier. En attente de {name}…",
+  "@journeyWaitingAfterMyAllTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "journeyPartnerFinishedPrompt": "{name} a terminé ce palier. À votre tour pour révéler vos réponses !",
+  "@journeyPartnerFinishedPrompt": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "journeyTierCompletedBanner": "Palier complété ! Vos réponses sont prêtes à être découvertes.",
+  "journeyViewRevelationAction": "Découvrir la révélation",
+  "journeyLoadErrorTitle": "Impossible de charger ce parcours",
+  "journeyEmptyQuestionsTitle": "Aucune question disponible pour ce palier",
+  "journeyClosedUnmatchedBanner": "Ce parcours a été clôturé suite à la fin du match.",
+  "journeyClosedBlockedBanner": "Ce parcours n'est plus accessible.",
+  "journeyCompletedAllTiersBanner": "Félicitations ! Vous avez complété les 5 paliers de ce parcours."
+}
