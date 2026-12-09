@@ -237,6 +237,16 @@ class _JourneyPageState extends ConsumerState<JourneyPage> {
                   backgroundColor: OanyehColors.rose,
                 ),
               ),
+            if (state.status == JourneyLoadStatus.error &&
+                state.failure != null) ...<Widget>[
+              JourneyFeedbackBanner(
+                message: state.failure!.toLocalizedMessage(l10n),
+                tone: JourneyBannerTone.error,
+                actionLabel: l10n.commonRetry,
+                onAction: _load,
+              ),
+              const SizedBox(height: 14),
+            ],
             if (state.actionFailure != null) ...<Widget>[
               JourneyFeedbackBanner(
                 message: _resolveActionFailureMessage(l10n, state),

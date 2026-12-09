@@ -205,17 +205,31 @@ class JourneyNotifier extends Notifier<JourneyState> {
   }) async {
     final generation = ++_loadGeneration;
     _lastTriggeredRevelationTier = null;
+    final isSwitchingJourney =
+        state.journey != null && state.journey!.journeyId != journeyId;
 
     state = state.copyWith(
       status: JourneyLoadStatus.loading,
       isLoadingTier: false,
       isSubmittingAnswer: false,
+      clearJourney: isSwitchingJourney,
+      clearActiveTier: isSwitchingJourney,
+      clearSelectedOptionKey: isSwitchingJourney,
+      noteDraft: isSwitchingJourney ? '' : state.noteDraft,
       clearPendingRevelationTier: true,
       clearFailure: true,
       clearActionFailure: true,
       clearLockedTierAttempt: true,
       answerSubmittedBanner: false,
     );
+
+    if (isSwitchingJourney ||
+        (_subscribedJourneyId != null && _subscribedJourneyId != journeyId)) {
+      await _teardownRealtime();
+      if (generation != _loadGeneration) {
+        return;
+      }
+    }
 
     try {
       final journeyFuture = _repository.getJourneyDetail(journeyId);

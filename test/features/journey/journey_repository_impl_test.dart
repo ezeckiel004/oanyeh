@@ -32,6 +32,7 @@ class FakeSocketClient extends SocketClient {
 
   SocketConnectionStatus _fakeStatus = SocketConnectionStatus.disconnected;
   int connectCalls = 0;
+  bool stayDisconnectedOnConnect = false;
 
   @override
   SocketConnectionStatus get status => _fakeStatus;
@@ -53,7 +54,9 @@ class FakeSocketClient extends SocketClient {
   @override
   Future<void> connect() async {
     connectCalls++;
-    setConnected();
+    if (!stayDisconnectedOnConnect) {
+      setConnected();
+    }
   }
 
   @override
@@ -698,6 +701,41 @@ void main() {
         ),
         isTrue,
       );
+
+      await sub.cancel();
+      await datasource.dispose();
+    });
+
+    test('JourneyRealtimeDataSource does not mark handlers attached while disconnected and attaches on connect', () async {
+      fakeSocket.stayDisconnectedOnConnect = true;
+      final datasource = JourneyRealtimeDataSource(socketClient: fakeSocket);
+      final received = <JourneyRealtimeEvent>[];
+      final sub = datasource.watchJourneyEvents('j-9').listen(received.add);
+
+      await datasource.subscribe('j-9');
+      expect(fakeSocket.status, SocketConnectionStatus.disconnected);
+      expect(fakeSocket.handlers, isEmpty);
+      expect(fakeSocket.emittedWithAck, isEmpty);
+
+      // Once socket later connects, handlers attach and subscribe is emitted
+      fakeSocket.setConnected();
+      await Future<void>.delayed(Duration.zero);
+
+      expect(fakeSocket.handlers['journey.partner_answered']?.length, 1);
+      expect(fakeSocket.handlers['journey.tier_revealed']?.length, 1);
+      expect(fakeSocket.handlers['journey.status_changed']?.length, 1);
+      expect(fakeSocket.emittedWithAck.last.$1, 'journey.subscribe');
+
+      fakeSocket.dispatchServerEvent('journey.partner_answered', <String, dynamic>{
+        'journeyId': 'j-9',
+        'tierNumber': 1,
+        'actorAnsweredCount': 1,
+        'totalQuestions': 5,
+        'actorCompletedTier': false,
+        'occurredAt': '2026-11-28T10:32:00.000Z',
+      });
+      await Future<void>.delayed(Duration.zero);
+      expect(received.length, 1);
 
       await sub.cancel();
       await datasource.dispose();

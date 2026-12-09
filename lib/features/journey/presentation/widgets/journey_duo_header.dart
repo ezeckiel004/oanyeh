@@ -34,11 +34,13 @@ class JourneyDuoHeader extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
 
-    final myName = (myIdentity != null && myIdentity!.displayName.trim().isNotEmpty)
-        ? myIdentity!.displayName.trim()
+    final trimmedMyName = myIdentity?.displayName.trim() ?? '';
+    final myName = trimmedMyName.isNotEmpty
+        ? trimmedMyName
         : l10n.journeyMySelfFallbackName;
-    final myInitial = myIdentity?.initials ??
-        (myName.isNotEmpty ? myName.substring(0, 1).toUpperCase() : 'V');
+    final myInitial = trimmedMyName.isNotEmpty
+        ? myIdentity!.initials
+        : (myName.isNotEmpty ? myName.substring(0, 1).toUpperCase() : 'V');
 
     final modeLabel = switch (mode) {
       JourneyMode.dating => l10n.journeyModeDatingLabel,

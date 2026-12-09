@@ -358,6 +358,9 @@ void main() {
       state = container.read(journeyNotifierProvider);
       expect(state.status, JourneyLoadStatus.error);
       expect(state.failure, isA<NetworkFailure>());
+      expect(state.journey, isNull);
+      expect(state.activeTier, isNull);
+      expect(fakeRepo.unsubscribedJourneys, <String>['journey-1']);
     });
 
     test('selectTier switches unlocked tiers and handles 403 TIER_LOCKED cleanly (R2)', () async {
@@ -599,6 +602,37 @@ void main() {
       final state = container.read(journeyNotifierProvider);
       expect(state.journey?.journeyId, 'journey-new');
       expect(state.selectedTierNumber, 2);
+    });
+
+    test('switching journeyId clears old state/WS on error, while same-journey refresh error preserves journey and exposes failure', () async {
+      fakeRepo.journeyDetailResult = makeJourneyDetail(currentTierNumber: 3);
+      fakeRepo.tierDetails[3] = makeTierDetail(tierNumber: 3);
+
+      final notifier = container.read(journeyNotifierProvider.notifier);
+      await notifier.loadJourney('journey-1');
+      notifier.selectOption('respect');
+      notifier.updateNoteDraft('Ma note');
+
+      // Pull-to-refresh error on same journeyId preserves journey and sets failure
+      fakeRepo.nextJourneyError = const AppFailure.network();
+      await notifier.loadJourney('journey-1');
+      var state = container.read(journeyNotifierProvider);
+      expect(state.status, JourneyLoadStatus.error);
+      expect(state.journey?.journeyId, 'journey-1');
+      expect(state.activeTier?.tierNumber, 3);
+      expect(state.failure, isA<NetworkFailure>());
+      expect(fakeRepo.unsubscribedJourneys, isEmpty);
+
+      // Switching to journey-2 on error clears old journey, draft, and tears down WS
+      await notifier.loadJourney('journey-2');
+      state = container.read(journeyNotifierProvider);
+      expect(state.status, JourneyLoadStatus.error);
+      expect(state.journey, isNull);
+      expect(state.activeTier, isNull);
+      expect(state.selectedOptionKey, isNull);
+      expect(state.noteDraft, isEmpty);
+      expect(state.failure, isA<NetworkFailure>());
+      expect(fakeRepo.unsubscribedJourneys, <String>['journey-1']);
     });
   });
 }

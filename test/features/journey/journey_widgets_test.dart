@@ -13,6 +13,7 @@ import 'package:oanyeh/features/journey/domain/entities/journey_enums.dart';
 import 'package:oanyeh/features/journey/domain/entities/journey_realtime_event.dart';
 import 'package:oanyeh/features/journey/presentation/journey_routes.dart';
 import 'package:oanyeh/features/journey/presentation/pages/journey_page.dart';
+import 'package:oanyeh/features/journey/presentation/providers/journey_notifier.dart';
 import 'package:oanyeh/features/journey/presentation/widgets/journey_question_card.dart';
 import 'package:oanyeh/features/journey/presentation/widgets/partner_waiting_banner.dart';
 import 'package:oanyeh/features/journey/presentation/widgets/question_option_tile.dart';
@@ -452,6 +453,59 @@ void main() {
         await tester.tap(find.byKey(const Key('journey_back_button')));
         await tester.pumpAndSettle();
         expect(find.text('MATCHES_TARGET'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'displays fallback initial V when displayName is blank and surfaces pull-to-refresh error banner with retry',
+      (WidgetTester tester) async {
+        final fakeRepo = FakeJourneyRepository()
+          ..myIdentityResult = const JourneyMyIdentity(displayName: '   ')
+          ..journeyDetailResult = makeJourneyDetail(currentTierNumber: 3)
+          ..tierDetails[3] = makeTierDetail(tierNumber: 3);
+
+        final container = ProviderContainer(
+          overrides: <Override>[
+            journeyRepositoryProvider.overrideWithValue(fakeRepo),
+          ],
+        );
+        addTearDown(() async {
+          container.dispose();
+          await fakeRepo.dispose();
+        });
+
+        await tester.pumpWidget(_buildTestRouterApp(container: container));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Vous & David'), findsOneWidget);
+        expect(find.text('V'), findsOneWidget);
+        expect(find.text('?'), findsNothing);
+
+        // Simulate pull-to-refresh failure while journey is already loaded
+        fakeRepo.nextJourneyError = const AppFailure.network();
+        await container
+            .read(journeyNotifierProvider.notifier)
+            .loadJourney('journey-1');
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text(
+            'Connexion impossible. Vérifiez votre accès internet et réessayez.',
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('Réessayer'), findsOneWidget);
+
+        // Tapping retry recovers cleanly
+        fakeRepo.nextJourneyError = null;
+        await tester.tap(find.text('Réessayer'));
+        await tester.pumpAndSettle();
+        expect(
+          find.text(
+            'Connexion impossible. Vérifiez votre accès internet et réessayez.',
+          ),
+          findsNothing,
+        );
       },
     );
   });

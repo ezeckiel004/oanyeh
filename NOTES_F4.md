@@ -36,4 +36,6 @@ Implémentation stricte en couches feature-first sous `lib/features/journey/` :
 ## 3. Choix techniques & Points d'attention pour l'intégration
 - `JourneyPage` expose un paramètre `animateAmbient` (`true` par défaut) permettant de désactiver les animations infinies (`LoadingDots`, halo respirant) dans les tests widget utilisant `pumpAndSettle()`.
 - `QuestionCategory.coreValues` représente la valeur API `VALUES` (le nom `values` étant réservé sur les `enum` Dart).
-- L'identité de l'utilisateur courant (`myIdentity`) est chargée de façon opportuniste via `GET /api/v1/profile/me` avec repli gracieux sur `"Vous"` (`V`) en cas d'indisponibilité.
+- L'identité de l'utilisateur courant (`myIdentity`) est chargée de façon opportuniste via `GET /api/v1/profile/me` avec repli gracieux sur `"Vous"` (`V`, y compris si `displayName` est blanc) en cas d'indisponibilité.
+- Changement de parcours (`loadJourney` sur un autre `journeyId`) réinitialise l'état précédent et démonte l'abonnement WS antérieur, tandis qu'une erreur de rafraîchissement sur le même parcours reste affichée en bannière avec action de relance.
+- `JourneyRealtimeDataSource._attachHandlers` n'attache les listeners que lorsque `socketClient.status != SocketConnectionStatus.disconnected`.

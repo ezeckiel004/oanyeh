@@ -94,7 +94,8 @@ class JourneyRealtimeDataSource {
   }
 
   void _attachHandlers() {
-    if (_handlersAttached) {
+    if (_handlersAttached ||
+        socketClient.status == SocketConnectionStatus.disconnected) {
       return;
     }
     socketClient.off(partnerAnsweredEvent, _onPartnerAnswered);
