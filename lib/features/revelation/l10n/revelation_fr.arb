@@ -1,1 +1,89 @@
-{}
+{
+  "@@locale": "fr",
+  "revelationScreenEyebrow": "VOS RÉPONSES SONT RÉVÉLÉES",
+  "revelationTierLabel": "Palier {tierNumber} sur {totalTiers}",
+  "@revelationTierLabel": {
+    "placeholders": {
+      "tierNumber": {
+        "type": "int"
+      },
+      "totalTiers": {
+        "type": "int"
+      }
+    }
+  },
+  "revelationQuestionCounter": "Question {current} sur {total}",
+  "@revelationQuestionCounter": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "revelationMySelfFallbackName": "Vous",
+  "revelationPartnerFallbackName": "Partenaire",
+  "revelationEmptyAnswerFallback": "Réponse enregistrée",
+  "revelationQuotedAnswer": "« {text} »",
+  "@revelationQuotedAnswer": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "revelationCardBackHint": "Touchez pour retourner",
+  "revelationConvergenceRingLabel": "Indice thématique de points communs",
+  "revelationConvergencePercentage": "{percentage}%",
+  "@revelationConvergencePercentage": {
+    "placeholders": {
+      "percentage": {
+        "type": "int"
+      }
+    }
+  },
+  "revelationSummaryDefaultHeadline": "Beaucoup en commun",
+  "revelationSummarySharedPointsTitle": "Points communs observés",
+  "revelationTopicsToExploreTitle": "À EXPLORER ENSEMBLE",
+  "revelationIcebreakersTitle": "Amorces de conversation",
+  "revelationSummaryPendingTitle": "Synthèse en cours de préparation…",
+  "revelationSummaryPendingBody": "Nous mettons en lumière vos points communs et pistes d'échange, sans aucun jugement.",
+  "revelationSummaryRefreshAction": "Actualiser",
+  "revelationSummaryFailedTitle": "Synthèse momentanément indisponible",
+  "revelationSummaryFailedBody": "Vos réponses révélées restent consultables ci-dessus. Vous pouvez actualiser pour réessayer.",
+  "revelationNextTierAction": "Passer au palier {tierNumber}",
+  "@revelationNextTierAction": {
+    "placeholders": {
+      "tierNumber": {
+        "type": "int"
+      }
+    }
+  },
+  "revelationNextTierGenericAction": "Passer au palier suivant",
+  "revelationNextTierLockedHint": "Le palier suivant sera accessible dès que le déblocage à deux sera confirmé.",
+  "revelationJourneyCompletedTitle": "Parcours terminé ensemble",
+  "revelationJourneyCompletedBody": "Félicitations ! Vous avez complété et révélé les {totalTiers} paliers de ce parcours.",
+  "@revelationJourneyCompletedBody": {
+    "placeholders": {
+      "totalTiers": {
+        "type": "int"
+      }
+    }
+  },
+  "revelationBackToJourneyAction": "Revoir le parcours",
+  "revelationNotRevealedTitle": "Révélation encore verrouillée",
+  "revelationNotRevealedBody": "Les réponses seront révélées dès que vous aurez tous les deux complété ce palier.",
+  "revelationBackToCurrentTierAction": "Retour au palier en cours",
+  "revelationLoadErrorTitle": "Impossible de charger la révélation",
+  "revelationClosedBanner": "Ce parcours a été clôturé. Les réponses déjà révélées restent consultables en lecture seule.",
+  "revelationEmptyItemsMessage": "Aucune réponse révélée à afficher pour ce palier.",
+  "revelationCategoryDailyLife": "VIE QUOTIDIENNE",
+  "revelationCategoryValues": "VALEURS",
+  "revelationCategoryCommunication": "COMMUNICATION",
+  "revelationCategoryRelationshipVision": "VISION DU LIEN",
+  "revelationCategoryFaithAndMeaning": "FOI & SENS",
+  "revelationCategoryFuturePlans": "PROJETS D'AVENIR",
+  "revelationCategoryGeneral": "PARCOURS"
+}
