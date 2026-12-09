@@ -54,6 +54,8 @@ class RevelationPage extends ConsumerStatefulWidget {
 }
 
 class _RevelationPageState extends ConsumerState<RevelationPage> {
+  RevelationNotifier? _notifier;
+
   @override
   void initState() {
     super.initState();
@@ -69,11 +71,19 @@ class _RevelationPageState extends ConsumerState<RevelationPage> {
     }
   }
 
+  @override
+  void dispose() {
+    _notifier?.stopSession();
+    super.dispose();
+  }
+
   Future<void> _load() {
     if (!mounted) {
       return Future<void>.value();
     }
-    return ref.read(revelationNotifierProvider.notifier).loadRevelation(
+    final notifier = ref.read(revelationNotifierProvider.notifier);
+    _notifier = notifier;
+    return notifier.loadRevelation(
           journeyId: widget.journeyId,
           tierNumber: widget.tierNumber,
           enableSummaryPolling: widget.enableSummaryPolling,
@@ -140,11 +150,22 @@ class _RevelationPageState extends ConsumerState<RevelationPage> {
     RevelationState state,
     RevelationNotifier notifier,
   ) {
-    final totalTiers =
-        state.revelation?.totalTiers ?? RevelationPolicy.maxTierNumber;
-    final displayTierNumber = state.revelation?.tierNumber ?? widget.tierNumber;
+    final normalizedTier = RevelationPolicy.clampTierNumber(widget.tierNumber);
+    final isContextMismatch =
+        state.journeyId != widget.journeyId || state.tierNumber != normalizedTier;
+    final totalTiers = isContextMismatch
+        ? RevelationPolicy.maxTierNumber
+        : (state.revelation?.totalTiers ?? RevelationPolicy.maxTierNumber);
+    final displayTierNumber = isContextMismatch
+        ? normalizedTier
+        : (state.revelation?.tierNumber ?? normalizedTier);
 
-    if (state.isLoading || state.status == RevelationLoadStatus.initial) {
+    final shouldShowFullScreenLoader =
+        state.status == RevelationLoadStatus.initial ||
+            isContextMismatch ||
+            (state.isLoading && state.revelation == null);
+
+    if (shouldShowFullScreenLoader) {
       return Column(
         children: <Widget>[
           _TopNavBar(
@@ -159,7 +180,11 @@ class _RevelationPageState extends ConsumerState<RevelationPage> {
                   if (widget.animateAmbient)
                     const LoadingDots(color: OanyehColors.orDoux)
                   else
-                    const CircularProgressIndicator(color: OanyehColors.orDoux),
+                    const Icon(
+                      Icons.hourglass_top_rounded,
+                      size: 24,
+                      color: OanyehColors.orDoux,
+                    ),
                   const SizedBox(height: 16),
                   Text(
                     l10n.commonLoading,
@@ -348,6 +373,7 @@ class _RevelationPageState extends ConsumerState<RevelationPage> {
             ),
             if (summary != null &&
                 summary.status == RevelationSummaryStatus.ready &&
+                state.summaryFailure == null &&
                 (summary.topicsToExplore.isNotEmpty ||
                     summary.suggestedIcebreakers.isNotEmpty)) ...<Widget>[
               const SizedBox(height: 22),

@@ -194,6 +194,7 @@ void main() {
   group('RevelationNotifier', () {
     late FakeRevelationRepository fakeRepo;
     late ProviderContainer container;
+    late ProviderSubscription<RevelationState> subscription;
 
     setUp(() {
       fakeRepo = FakeRevelationRepository();
@@ -202,9 +203,11 @@ void main() {
           revelationRepositoryProvider.overrideWithValue(fakeRepo),
         ],
       );
+      subscription = container.listen(revelationNotifierProvider, (_, _) {});
     });
 
     tearDown(() async {
+      subscription.close();
       container.dispose();
       await fakeRepo.dispose();
     });
@@ -461,6 +464,92 @@ void main() {
       final state = container.read(revelationNotifierProvider);
       expect(state.status, RevelationLoadStatus.notRevealed);
       expect(state.revelation, isNull);
+    });
+
+    test('queues refreshSummary when WS journey.summary_ready arrives during an in-flight refresh', () async {
+      fakeRepo.summaryResult = makeTierSummary(
+        journeyId: 'journey-1',
+        tierNumber: 3,
+        status: RevelationSummaryStatus.pending,
+      );
+
+      final notifier = container.read(revelationNotifierProvider.notifier);
+      await notifier.loadRevelation(
+        journeyId: 'journey-1',
+        tierNumber: 3,
+        enableSummaryPolling: false,
+      );
+      expect(
+        container.read(revelationNotifierProvider).summary?.status,
+        RevelationSummaryStatus.pending,
+      );
+
+      // First in-flight refresh returns PENDING; while it is awaiting, WS arrives
+      // and READY becomes available for the queued follow-up refresh.
+      final inFlightCompleter = Completer<TierSummary>();
+      var summaryCallIndex = 0;
+      fakeRepo.customGetTierSummary = (String journeyId, int tierNumber) {
+        summaryCallIndex++;
+        if (summaryCallIndex == 1) {
+          return inFlightCompleter.future;
+        }
+        return Future<TierSummary>.value(
+          makeTierSummary(
+            journeyId: journeyId,
+            tierNumber: tierNumber,
+            status: RevelationSummaryStatus.ready,
+            convergencePercentage: 91,
+          ),
+        );
+      };
+
+      final firstRefresh = notifier.refreshSummary();
+      expect(
+        container.read(revelationNotifierProvider).isRefreshingSummary,
+        isTrue,
+      );
+
+      // WS journey.summary_ready arrives while first refresh is in-flight
+      fakeRepo.realtimeController.add(
+        SummaryReadyRealtimeEvent(
+          journeyId: 'journey-1',
+          tierNumber: 3,
+          summaryStatus: RevelationSummaryStatus.ready,
+          readyAt: DateTime.utc(2026, 11, 28, 10, 35),
+        ),
+      );
+      await Future<void>.delayed(Duration.zero);
+
+      // Complete first in-flight refresh with stale PENDING
+      inFlightCompleter.complete(
+        makeTierSummary(
+          journeyId: 'journey-1',
+          tierNumber: 3,
+          status: RevelationSummaryStatus.pending,
+        ),
+      );
+      await firstRefresh;
+      await Future<void>.delayed(Duration.zero);
+
+      final state = container.read(revelationNotifierProvider);
+      expect(summaryCallIndex, 2);
+      expect(state.isRefreshingSummary, isFalse);
+      expect(state.summary?.status, RevelationSummaryStatus.ready);
+      expect(state.summary?.convergencePercentage, 91);
+    });
+
+    test('autoDispose tears down WS subscription when listener closes', () async {
+      final notifier = container.read(revelationNotifierProvider.notifier);
+      await notifier.loadRevelation(
+        journeyId: 'journey-auto',
+        tierNumber: 1,
+        enableSummaryPolling: false,
+      );
+      expect(fakeRepo.subscribedJourneys, contains('journey-auto'));
+
+      subscription.close();
+      await Future<void>.delayed(Duration.zero);
+      expect(fakeRepo.unsubscribedJourneys, contains('journey-auto'));
     });
   });
 }

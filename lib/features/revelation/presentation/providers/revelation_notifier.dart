@@ -94,7 +94,7 @@ class RevelationState {
 /// Manages loading revealed answers, tier summary (including `PENDING -> READY`
 /// via WebSocket `journey.summary_ready` and gentle fallback polling), and
 /// `403 TIER_NOT_REVEALED` isolation (R1, R2, R5, D3).
-class RevelationNotifier extends Notifier<RevelationState> {
+class RevelationNotifier extends AutoDisposeNotifier<RevelationState> {
   static const Duration summaryPollInterval = Duration(seconds: 4);
   static const int maxSummaryPolls = 15;
 
@@ -105,10 +105,16 @@ class RevelationNotifier extends Notifier<RevelationState> {
   String? _subscribedJourneyId;
   int _loadGeneration = 0;
   int _pollCount = 0;
+  bool _queuedSummaryRefresh = false;
+  bool _enableSummaryPolling = true;
+  bool _disposed = false;
 
   @override
   RevelationState build() {
+    _disposed = false;
     ref.onDispose(() {
+      _disposed = true;
+      _queuedSummaryRefresh = false;
       _stopPolling();
       unawaited(_teardownRealtime());
     });
@@ -127,6 +133,8 @@ class RevelationNotifier extends Notifier<RevelationState> {
     final isSwitchingJourney =
         state.journeyId.isNotEmpty && state.journeyId != journeyId;
 
+    _enableSummaryPolling = enableSummaryPolling;
+    _queuedSummaryRefresh = false;
     _stopPolling();
 
     state = state.copyWith(
@@ -147,7 +155,7 @@ class RevelationNotifier extends Notifier<RevelationState> {
     if (isSwitchingJourney ||
         (_subscribedJourneyId != null && _subscribedJourneyId != journeyId)) {
       await _teardownRealtime();
-      if (generation != _loadGeneration) {
+      if (_disposed || generation != _loadGeneration) {
         return;
       }
     }
@@ -162,7 +170,7 @@ class RevelationNotifier extends Notifier<RevelationState> {
       final revelation = await revelationFuture;
       final participants = await participantsFuture;
 
-      if (generation != _loadGeneration) {
+      if (_disposed || generation != _loadGeneration) {
         return;
       }
 
@@ -175,7 +183,7 @@ class RevelationNotifier extends Notifier<RevelationState> {
           tierNumber: normalizedTier,
         );
       } on ApiFailure catch (failure) {
-        if (generation != _loadGeneration) {
+        if (_disposed || generation != _loadGeneration) {
           return;
         }
         if (failure.code == ApiErrorCode.tierNotRevealed) {
@@ -190,13 +198,13 @@ class RevelationNotifier extends Notifier<RevelationState> {
         }
         summaryError = failure;
       } on AppFailure catch (failure) {
-        if (generation != _loadGeneration) {
+        if (_disposed || generation != _loadGeneration) {
           return;
         }
         summaryError = failure;
       }
 
-      if (generation != _loadGeneration) {
+      if (_disposed || generation != _loadGeneration) {
         return;
       }
 
@@ -217,11 +225,11 @@ class RevelationNotifier extends Notifier<RevelationState> {
       );
 
       await _attachRealtime(journeyId);
-      if (generation != _loadGeneration) {
+      if (_disposed || generation != _loadGeneration) {
         return;
       }
 
-      if (enableSummaryPolling && RevelationPolicy.isSummaryPending(summary)) {
+      if (_enableSummaryPolling && RevelationPolicy.isSummaryPending(summary)) {
         _startPolling(
           journeyId: journeyId,
           tierNumber: normalizedTier,
@@ -229,7 +237,7 @@ class RevelationNotifier extends Notifier<RevelationState> {
         );
       }
     } on ApiFailure catch (failure) {
-      if (generation != _loadGeneration) {
+      if (_disposed || generation != _loadGeneration) {
         return;
       }
       if (failure.code == ApiErrorCode.tierNotRevealed) {
@@ -247,7 +255,7 @@ class RevelationNotifier extends Notifier<RevelationState> {
         failure: failure,
       );
     } on AppFailure catch (failure) {
-      if (generation != _loadGeneration) {
+      if (_disposed || generation != _loadGeneration) {
         return;
       }
       state = state.copyWith(
@@ -260,13 +268,19 @@ class RevelationNotifier extends Notifier<RevelationState> {
   Future<void> refreshSummary() async {
     final targetJourneyId = state.journeyId;
     final targetTierNumber = state.tierNumber;
-    if (targetJourneyId.isEmpty ||
-        state.status != RevelationLoadStatus.ready ||
-        state.isRefreshingSummary) {
+    if (_disposed ||
+        targetJourneyId.isEmpty ||
+        state.status != RevelationLoadStatus.ready) {
+      return;
+    }
+
+    if (state.isRefreshingSummary) {
+      _queuedSummaryRefresh = true;
       return;
     }
 
     final generation = _loadGeneration;
+    _queuedSummaryRefresh = false;
     state = state.copyWith(
       isRefreshingSummary: true,
       clearSummaryFailure: true,
@@ -277,9 +291,11 @@ class RevelationNotifier extends Notifier<RevelationState> {
         journeyId: targetJourneyId,
         tierNumber: targetTierNumber,
       );
-      if (generation != _loadGeneration ||
+      if (_disposed ||
+          generation != _loadGeneration ||
           state.journeyId != targetJourneyId ||
           state.tierNumber != targetTierNumber) {
+        _queuedSummaryRefresh = false;
         return;
       }
 
@@ -289,16 +305,31 @@ class RevelationNotifier extends Notifier<RevelationState> {
         clearSummaryFailure: true,
       );
 
+      if (_queuedSummaryRefresh) {
+        _queuedSummaryRefresh = false;
+        await refreshSummary();
+        return;
+      }
+
       if (!RevelationPolicy.isSummaryPending(summary)) {
         _stopPolling();
+      } else if (_enableSummaryPolling && _summaryPollTimer == null) {
+        _startPolling(
+          journeyId: targetJourneyId,
+          tierNumber: targetTierNumber,
+          generation: generation,
+        );
       }
     } on ApiFailure catch (failure) {
-      if (generation != _loadGeneration ||
+      if (_disposed ||
+          generation != _loadGeneration ||
           state.journeyId != targetJourneyId ||
           state.tierNumber != targetTierNumber) {
+        _queuedSummaryRefresh = false;
         return;
       }
       if (failure.code == ApiErrorCode.tierNotRevealed) {
+        _queuedSummaryRefresh = false;
         _stopPolling();
         state = state.copyWith(
           status: RevelationLoadStatus.notRevealed,
@@ -314,16 +345,26 @@ class RevelationNotifier extends Notifier<RevelationState> {
         isRefreshingSummary: false,
         summaryFailure: failure,
       );
+      if (_queuedSummaryRefresh) {
+        _queuedSummaryRefresh = false;
+        await refreshSummary();
+      }
     } on AppFailure catch (failure) {
-      if (generation != _loadGeneration ||
+      if (_disposed ||
+          generation != _loadGeneration ||
           state.journeyId != targetJourneyId ||
           state.tierNumber != targetTierNumber) {
+        _queuedSummaryRefresh = false;
         return;
       }
       state = state.copyWith(
         isRefreshingSummary: false,
         summaryFailure: failure,
       );
+      if (_queuedSummaryRefresh) {
+        _queuedSummaryRefresh = false;
+        await refreshSummary();
+      }
     }
   }
 
@@ -345,7 +386,8 @@ class RevelationNotifier extends Notifier<RevelationState> {
     _stopPolling();
     _pollCount = 0;
     _summaryPollTimer = Timer.periodic(summaryPollInterval, (Timer timer) {
-      if (generation != _loadGeneration ||
+      if (_disposed ||
+          generation != _loadGeneration ||
           state.journeyId != journeyId ||
           state.tierNumber != tierNumber ||
           !RevelationPolicy.isSummaryPending(state.summary) ||
@@ -365,11 +407,17 @@ class RevelationNotifier extends Notifier<RevelationState> {
   }
 
   Future<void> _attachRealtime(String journeyId) async {
+    if (_disposed) {
+      return;
+    }
     if (_subscribedJourneyId == journeyId && _realtimeSubscription != null) {
       return;
     }
     if (_subscribedJourneyId != null && _subscribedJourneyId != journeyId) {
       await _teardownRealtime();
+    }
+    if (_disposed) {
+      return;
     }
     _subscribedJourneyId = journeyId;
     await _realtimeSubscription?.cancel();
@@ -379,10 +427,19 @@ class RevelationNotifier extends Notifier<RevelationState> {
     await _repository.subscribeToJourney(journeyId);
   }
 
+  /// Stops active summary polling and unsubscribes from journey WebSocket
+  /// events immediately when the owning page is disposed.
+  void stopSession() {
+    _loadGeneration++;
+    _queuedSummaryRefresh = false;
+    _stopPolling();
+    unawaited(_teardownRealtime());
+  }
+
   Future<void> _teardownRealtime() async {
     final activeId = _subscribedJourneyId;
     _subscribedJourneyId = null;
-    await _realtimeSubscription?.cancel();
+    final sub = _realtimeSubscription;
     _realtimeSubscription = null;
     if (activeId != null) {
       try {
@@ -391,17 +448,19 @@ class RevelationNotifier extends Notifier<RevelationState> {
         // Ignore cleanup errors during dispose or switch.
       }
     }
+    await sub?.cancel();
   }
 
   void _onRealtimeEvent(RevelationRealtimeEvent event) {
-    if (event.journeyId != state.journeyId || state.journeyId.isEmpty) {
+    if (_disposed ||
+        event.journeyId != state.journeyId ||
+        state.journeyId.isEmpty) {
       return;
     }
 
     switch (event) {
       case SummaryReadyRealtimeEvent():
         if (event.tierNumber == state.tierNumber) {
-          _stopPolling();
           unawaited(refreshSummary());
         }
       case RevelationStatusChangedRealtimeEvent():
@@ -411,6 +470,6 @@ class RevelationNotifier extends Notifier<RevelationState> {
 }
 
 final revelationNotifierProvider =
-    NotifierProvider<RevelationNotifier, RevelationState>(
+    NotifierProvider.autoDispose<RevelationNotifier, RevelationState>(
   RevelationNotifier.new,
 );

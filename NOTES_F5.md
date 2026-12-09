@@ -15,7 +15,7 @@ Implémentation stricte en couches feature-first sous `lib/features/revelation/`
   - `repositories/revelation_repository_impl.dart`
   - `revelation_data_providers.dart`
 - **`presentation/`** (zéro import `Dio`, `oanyeh_api` ou `socket_io_client`) :
-  - `providers/revelation_notifier.dart` (`RevelationNotifier` + `RevelationState` avec garde de génération `_loadGeneration`, isolation d'état au changement de `journeyId`/`tierNumber`, gestion `403 TIER_NOT_REVEALED`, transition `PENDING -> READY` via WS `journey.summary_ready` et polling doux de secours, gestion `FAILED`)
+  - `providers/revelation_notifier.dart` (`AutoDisposeNotifier` `RevelationNotifier` + `RevelationState` avec garde de génération `_loadGeneration`, file de rafraîchissement `_queuedSummaryRefresh` contre les courses WS/polling, isolation d'état au changement de `journeyId`/`tierNumber`, gestion `403 TIER_NOT_REVEALED`, transition `PENDING -> READY` via WS `journey.summary_ready` et polling doux de secours, gestion `FAILED`)
   - `widgets/revelation_answer_card.dart` (cartes crème `#F7EEE6` vs bordeaux `#800020` avec retournement 3D décalé `Matrix4` + retournement interactif au toucher)
   - `widgets/convergence_ring_card.dart` (anneau doré `#D8B16A` animé `0 -> convergencePercentage%` systématiquement affiché dès `status == READY`, titre chaleureux, texte descriptif non moralisateur R5, états `PENDING` et `FAILED` avec bouton `Actualiser`)
   - `widgets/explore_topics_section.dart` (chips `"À EXPLORER ENSEMBLE"` et amorces de conversation)

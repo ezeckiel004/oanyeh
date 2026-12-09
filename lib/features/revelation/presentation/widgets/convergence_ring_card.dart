@@ -65,7 +65,7 @@ class ConvergenceRingCard extends StatelessWidget {
     AppLocalizations l10n,
     ThemeData theme,
   ) {
-    if (summaryFailure != null && summary == null) {
+    if (summaryFailure != null) {
       return _SummaryStateMessage(
         icon: Icons.refresh_rounded,
         title: l10n.revelationSummaryFailedTitle,
@@ -127,7 +127,8 @@ class ConvergenceRingCard extends StatelessWidget {
       );
     }
 
-    if (currentSummary.status == RevelationSummaryStatus.failed) {
+    if (currentSummary.status == RevelationSummaryStatus.failed ||
+        currentSummary.status == RevelationSummaryStatus.unknown) {
       return _SummaryStateMessage(
         icon: Icons.info_outline_rounded,
         title: l10n.revelationSummaryFailedTitle,

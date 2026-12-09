@@ -207,7 +207,9 @@ void main() {
         expect(find.text('Passer au palier 4'), findsOneWidget);
         await tester.tap(find.byKey(RevelationPage.nextTierButtonKey));
         await tester.pumpAndSettle();
+        await tester.pump(Duration.zero);
         expect(find.text('TIER_TARGET:journey-1:4'), findsOneWidget);
+        expect(fakeRepo.unsubscribedJourneys, contains('journey-1'));
       },
     );
 
@@ -312,17 +314,22 @@ void main() {
           findsOneWidget,
         );
 
-        // Tier 5 completed shows celebration + "Revoir le parcours"
+        // Tier 5 completed shows celebration + "Revoir le parcours" via route navigation
         fakeRepo.revelationResult = makeTierRevelation(
           tierNumber: 5,
           totalTiers: 5,
           nextTierUnlocked: false,
         );
-        await container.read(revelationNotifierProvider.notifier).loadRevelation(
-              journeyId: 'journey-1',
-              tierNumber: 5,
-              enableSummaryPolling: false,
-            );
+        final router = GoRouter.of(
+          tester.element(find.byType(RevelationPage)),
+        );
+        router.go(AppRoutes.revelationPath('journey-1', 5));
+        await tester.pump();
+        // First frame during context mismatch shows loader instead of stale tier 3 data
+        expect(
+          find.byKey(RevelationPage.journeyCompletedCardKey),
+          findsNothing,
+        );
         await tester.pumpAndSettle();
 
         expect(
@@ -470,6 +477,66 @@ void main() {
         expect(find.text('SARAH'), findsOneWidget);
         expect(find.text('« Respect »'), findsOneWidget);
         expect(find.text('75%'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'ConvergenceRingCard shows summaryFailure even when summary is PENDING and handles unknown status safely',
+      (WidgetTester tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: OanyehTheme.dark,
+            locale: const Locale('fr'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            home: Scaffold(
+              body: Column(
+                children: <Widget>[
+                  ConvergenceRingCard(
+                    summary: makeTierSummary(
+                      status: RevelationSummaryStatus.pending,
+                    ),
+                    summaryFailure: const AppFailure.timeout(),
+                    isRefreshing: false,
+                    onRefresh: () {},
+                    animateRing: false,
+                  ),
+                  ConvergenceRingCard(
+                    summary: makeTierSummary(
+                      status: RevelationSummaryStatus.unknown,
+                    ),
+                    isRefreshing: false,
+                    onRefresh: () {},
+                    animateRing: false,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+
+        await tester.pumpAndSettle();
+        expect(
+          find.text(
+            'Le serveur met trop de temps à répondre. Veuillez réessayer.',
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.text(
+            'Vos réponses révélées restent consultables ci-dessus. Vous pouvez actualiser pour réessayer.',
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(ConvergenceRingCard.convergencePercentTextKey),
+          findsNothing,
+        );
       },
     );
   });
