@@ -658,6 +658,246 @@ abstract class AppLocalizations {
   /// **'Vérifier mon adresse e-mail'**
   String get authLoginVerifyEmailAction;
 
+  /// No description provided for @chatConversationsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Discussions'**
+  String get chatConversationsTitle;
+
+  /// No description provided for @chatConversationsSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos échanges privés, ouverts dès le match mutuel.'**
+  String get chatConversationsSubtitle;
+
+  /// No description provided for @chatConversationsEmptyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune discussion pour le moment'**
+  String get chatConversationsEmptyTitle;
+
+  /// No description provided for @chatConversationsEmptyBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dès qu\'un match mutuel est créé, votre conversation s\'ouvre ici automatiquement.'**
+  String get chatConversationsEmptyBody;
+
+  /// No description provided for @chatConversationsDiscoverAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Découvrir les suggestions'**
+  String get chatConversationsDiscoverAction;
+
+  /// No description provided for @chatConversationsLoadErrorTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de charger vos discussions'**
+  String get chatConversationsLoadErrorTitle;
+
+  /// No description provided for @chatConversationsUnreadCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 message non lu} other{{count} messages non lus}}'**
+  String chatConversationsUnreadCount(int count);
+
+  /// No description provided for @chatConversationsReadOnlyBadge.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lecture seule'**
+  String get chatConversationsReadOnlyBadge;
+
+  /// No description provided for @chatConversationsNoMessageYet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau match — lancez la conversation'**
+  String get chatConversationsNoMessageYet;
+
+  /// No description provided for @chatConversationsYouPrefix.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous : {body}'**
+  String chatConversationsYouPrefix(String body);
+
+  /// No description provided for @chatConversationsLoadMore.
+  ///
+  /// In fr, this message translates to:
+  /// **'Charger plus de discussions'**
+  String get chatConversationsLoadMore;
+
+  /// No description provided for @chatNavBackToDiscoveryTooltip.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retour à la découverte'**
+  String get chatNavBackToDiscoveryTooltip;
+
+  /// No description provided for @chatNavMatchesTooltip.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes matchs'**
+  String get chatNavMatchesTooltip;
+
+  /// No description provided for @chatNavSafetyTooltip.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sécurité'**
+  String get chatNavSafetyTooltip;
+
+  /// No description provided for @chatThreadDefaultTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Discussion'**
+  String get chatThreadDefaultTitle;
+
+  /// No description provided for @chatThreadEmptyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre espace de dialogue est ouvert'**
+  String get chatThreadEmptyTitle;
+
+  /// No description provided for @chatThreadEmptyBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prenez le temps d\'échanger avec bienveillance et authenticité.'**
+  String get chatThreadEmptyBody;
+
+  /// No description provided for @chatThreadLoadOlder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Charger les messages précédents'**
+  String get chatThreadLoadOlder;
+
+  /// No description provided for @chatThreadLoadingOlder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chargement de l\'historique…'**
+  String get chatThreadLoadingOlder;
+
+  /// No description provided for @chatThreadLoadErrorTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de charger les messages'**
+  String get chatThreadLoadErrorTitle;
+
+  /// No description provided for @chatThreadReadOnlyBannerTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Conversation en lecture seule'**
+  String get chatThreadReadOnlyBannerTitle;
+
+  /// No description provided for @chatThreadReadOnlyBannerBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce match a été clôturé ou bloqué. Vous ne pouvez plus envoyer de messages.'**
+  String get chatThreadReadOnlyBannerBody;
+
+  /// No description provided for @chatThreadReadOnlyInputHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoi désactivé (conversation clôturée)'**
+  String get chatThreadReadOnlyInputHint;
+
+  /// No description provided for @chatThreadInputHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrire un message…'**
+  String get chatThreadInputHint;
+
+  /// No description provided for @chatThreadSendTooltip.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer le message'**
+  String get chatThreadSendTooltip;
+
+  /// No description provided for @chatThreadTypingIndicator.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} est en train d\'écrire…'**
+  String chatThreadTypingIndicator(String name);
+
+  /// No description provided for @chatThreadStatusConnected.
+  ///
+  /// In fr, this message translates to:
+  /// **'En ligne'**
+  String get chatThreadStatusConnected;
+
+  /// No description provided for @chatThreadStatusConnecting.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connexion…'**
+  String get chatThreadStatusConnecting;
+
+  /// No description provided for @chatThreadStatusReconnecting.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mode hors ligne — envoi REST actif'**
+  String get chatThreadStatusReconnecting;
+
+  /// No description provided for @chatThreadMessageSending.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoi…'**
+  String get chatThreadMessageSending;
+
+  /// No description provided for @chatThreadMessageSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyé'**
+  String get chatThreadMessageSent;
+
+  /// No description provided for @chatThreadMessageRead.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lu'**
+  String get chatThreadMessageRead;
+
+  /// No description provided for @chatThreadMessageFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Échec d\'envoi'**
+  String get chatThreadMessageFailed;
+
+  /// No description provided for @chatThreadRetrySend.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réessayer'**
+  String get chatThreadRetrySend;
+
+  /// No description provided for @chatThreadMessageTooLong.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le message ne doit pas dépasser {max} caractères.'**
+  String chatThreadMessageTooLong(int max);
+
+  /// No description provided for @chatThreadReportAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signaler'**
+  String get chatThreadReportAction;
+
+  /// No description provided for @chatThreadTimeNow.
+  ///
+  /// In fr, this message translates to:
+  /// **'À l\'instant'**
+  String get chatThreadTimeNow;
+
+  /// No description provided for @chatThreadTimeMinutes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il y a {minutes} min'**
+  String chatThreadTimeMinutes(int minutes);
+
+  /// No description provided for @chatThreadTodayLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aujourd\'hui'**
+  String get chatThreadTodayLabel;
+
+  /// No description provided for @chatThreadYesterdayLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Hier'**
+  String get chatThreadYesterdayLabel;
+
   /// No description provided for @discoveryTitle.
   ///
   /// In fr, this message translates to:

@@ -101,6 +101,81 @@
   "authLoginInvalidCredentials": "Adresse e-mail ou mot de passe incorrect.",
   "authLoginNoAccount": "Pas encore de compte ? Commencer",
   "authLoginVerifyEmailAction": "Vérifier mon adresse e-mail",
+  "chatConversationsTitle": "Discussions",
+  "chatConversationsSubtitle": "Vos échanges privés, ouverts dès le match mutuel.",
+  "chatConversationsEmptyTitle": "Aucune discussion pour le moment",
+  "chatConversationsEmptyBody": "Dès qu'un match mutuel est créé, votre conversation s'ouvre ici automatiquement.",
+  "chatConversationsDiscoverAction": "Découvrir les suggestions",
+  "chatConversationsLoadErrorTitle": "Impossible de charger vos discussions",
+  "chatConversationsUnreadCount": "{count, plural, =1{1 message non lu} other{{count} messages non lus}}",
+  "@chatConversationsUnreadCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatConversationsReadOnlyBadge": "Lecture seule",
+  "chatConversationsNoMessageYet": "Nouveau match — lancez la conversation",
+  "chatConversationsYouPrefix": "Vous : {body}",
+  "@chatConversationsYouPrefix": {
+    "placeholders": {
+      "body": {
+        "type": "String"
+      }
+    }
+  },
+  "chatConversationsLoadMore": "Charger plus de discussions",
+  "chatNavBackToDiscoveryTooltip": "Retour à la découverte",
+  "chatNavMatchesTooltip": "Mes matchs",
+  "chatNavSafetyTooltip": "Sécurité",
+  "chatThreadDefaultTitle": "Discussion",
+  "chatThreadEmptyTitle": "Votre espace de dialogue est ouvert",
+  "chatThreadEmptyBody": "Prenez le temps d'échanger avec bienveillance et authenticité.",
+  "chatThreadLoadOlder": "Charger les messages précédents",
+  "chatThreadLoadingOlder": "Chargement de l'historique…",
+  "chatThreadLoadErrorTitle": "Impossible de charger les messages",
+  "chatThreadReadOnlyBannerTitle": "Conversation en lecture seule",
+  "chatThreadReadOnlyBannerBody": "Ce match a été clôturé ou bloqué. Vous ne pouvez plus envoyer de messages.",
+  "chatThreadReadOnlyInputHint": "Envoi désactivé (conversation clôturée)",
+  "chatThreadInputHint": "Écrire un message…",
+  "chatThreadSendTooltip": "Envoyer le message",
+  "chatThreadTypingIndicator": "{name} est en train d'écrire…",
+  "@chatThreadTypingIndicator": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatThreadStatusConnected": "En ligne",
+  "chatThreadStatusConnecting": "Connexion…",
+  "chatThreadStatusReconnecting": "Mode hors ligne — envoi REST actif",
+  "chatThreadMessageSending": "Envoi…",
+  "chatThreadMessageSent": "Envoyé",
+  "chatThreadMessageRead": "Lu",
+  "chatThreadMessageFailed": "Échec d'envoi",
+  "chatThreadRetrySend": "Réessayer",
+  "chatThreadMessageTooLong": "Le message ne doit pas dépasser {max} caractères.",
+  "@chatThreadMessageTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "chatThreadReportAction": "Signaler",
+  "chatThreadTimeNow": "À l'instant",
+  "chatThreadTimeMinutes": "Il y a {minutes} min",
+  "@chatThreadTimeMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "chatThreadTodayLabel": "Aujourd'hui",
+  "chatThreadYesterdayLabel": "Hier",
   "discoveryTitle": "Découverte",
   "discoverySubtitle": "Des rencontres choisies, sans précipitation.",
   "discoveryMatchesNavLabel": "Mes matchs",

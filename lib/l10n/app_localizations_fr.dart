@@ -336,6 +336,150 @@ class AppLocalizationsFr extends AppLocalizations {
   String get authLoginVerifyEmailAction => 'Vérifier mon adresse e-mail';
 
   @override
+  String get chatConversationsTitle => 'Discussions';
+
+  @override
+  String get chatConversationsSubtitle =>
+      'Vos échanges privés, ouverts dès le match mutuel.';
+
+  @override
+  String get chatConversationsEmptyTitle => 'Aucune discussion pour le moment';
+
+  @override
+  String get chatConversationsEmptyBody =>
+      'Dès qu\'un match mutuel est créé, votre conversation s\'ouvre ici automatiquement.';
+
+  @override
+  String get chatConversationsDiscoverAction => 'Découvrir les suggestions';
+
+  @override
+  String get chatConversationsLoadErrorTitle =>
+      'Impossible de charger vos discussions';
+
+  @override
+  String chatConversationsUnreadCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count messages non lus',
+      one: '1 message non lu',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chatConversationsReadOnlyBadge => 'Lecture seule';
+
+  @override
+  String get chatConversationsNoMessageYet =>
+      'Nouveau match — lancez la conversation';
+
+  @override
+  String chatConversationsYouPrefix(String body) {
+    return 'Vous : $body';
+  }
+
+  @override
+  String get chatConversationsLoadMore => 'Charger plus de discussions';
+
+  @override
+  String get chatNavBackToDiscoveryTooltip => 'Retour à la découverte';
+
+  @override
+  String get chatNavMatchesTooltip => 'Mes matchs';
+
+  @override
+  String get chatNavSafetyTooltip => 'Sécurité';
+
+  @override
+  String get chatThreadDefaultTitle => 'Discussion';
+
+  @override
+  String get chatThreadEmptyTitle => 'Votre espace de dialogue est ouvert';
+
+  @override
+  String get chatThreadEmptyBody =>
+      'Prenez le temps d\'échanger avec bienveillance et authenticité.';
+
+  @override
+  String get chatThreadLoadOlder => 'Charger les messages précédents';
+
+  @override
+  String get chatThreadLoadingOlder => 'Chargement de l\'historique…';
+
+  @override
+  String get chatThreadLoadErrorTitle => 'Impossible de charger les messages';
+
+  @override
+  String get chatThreadReadOnlyBannerTitle => 'Conversation en lecture seule';
+
+  @override
+  String get chatThreadReadOnlyBannerBody =>
+      'Ce match a été clôturé ou bloqué. Vous ne pouvez plus envoyer de messages.';
+
+  @override
+  String get chatThreadReadOnlyInputHint =>
+      'Envoi désactivé (conversation clôturée)';
+
+  @override
+  String get chatThreadInputHint => 'Écrire un message…';
+
+  @override
+  String get chatThreadSendTooltip => 'Envoyer le message';
+
+  @override
+  String chatThreadTypingIndicator(String name) {
+    return '$name est en train d\'écrire…';
+  }
+
+  @override
+  String get chatThreadStatusConnected => 'En ligne';
+
+  @override
+  String get chatThreadStatusConnecting => 'Connexion…';
+
+  @override
+  String get chatThreadStatusReconnecting =>
+      'Mode hors ligne — envoi REST actif';
+
+  @override
+  String get chatThreadMessageSending => 'Envoi…';
+
+  @override
+  String get chatThreadMessageSent => 'Envoyé';
+
+  @override
+  String get chatThreadMessageRead => 'Lu';
+
+  @override
+  String get chatThreadMessageFailed => 'Échec d\'envoi';
+
+  @override
+  String get chatThreadRetrySend => 'Réessayer';
+
+  @override
+  String chatThreadMessageTooLong(int max) {
+    return 'Le message ne doit pas dépasser $max caractères.';
+  }
+
+  @override
+  String get chatThreadReportAction => 'Signaler';
+
+  @override
+  String get chatThreadTimeNow => 'À l\'instant';
+
+  @override
+  String chatThreadTimeMinutes(int minutes) {
+    return 'Il y a $minutes min';
+  }
+
+  @override
+  String get chatThreadTodayLabel => 'Aujourd\'hui';
+
+  @override
+  String get chatThreadYesterdayLabel => 'Hier';
+
+  @override
   String get discoveryTitle => 'Découverte';
 
   @override
