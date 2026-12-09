@@ -719,6 +719,164 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible de charger vos matchs';
 
   @override
+  String journeyTierCounter(int current, int total) {
+    return 'Palier $current sur $total';
+  }
+
+  @override
+  String journeyDuoNames(String me, String partner) {
+    return '$me & $partner';
+  }
+
+  @override
+  String get journeyMySelfFallbackName => 'Vous';
+
+  @override
+  String get journeyModeDatingLabel => 'Rencontre sérieuse';
+
+  @override
+  String get journeyModeFriendshipLabel => 'Amitié durable';
+
+  @override
+  String get journeyFaithWithLabel => 'Avec foi';
+
+  @override
+  String get journeyFaithWithoutLabel => 'Sans foi';
+
+  @override
+  String journeyTierNodeTooltipUnlocked(int tierNumber) {
+    return 'Palier $tierNumber';
+  }
+
+  @override
+  String journeyTierNodeTooltipCompleted(int tierNumber) {
+    return 'Palier $tierNumber complété';
+  }
+
+  @override
+  String journeyTierNodeTooltipLocked(int tierNumber) {
+    return 'Palier $tierNumber verrouillé';
+  }
+
+  @override
+  String journeyTierLockedBanner(int tierNumber) {
+    return 'Le palier $tierNumber est encore verrouillé. Complétez d\'abord le palier précédent ensemble.';
+  }
+
+  @override
+  String get journeyCategoryDailyLife => 'VIE QUOTIDIENNE';
+
+  @override
+  String get journeyCategoryValues => 'VALEURS';
+
+  @override
+  String get journeyCategoryCommunication => 'COMMUNICATION';
+
+  @override
+  String get journeyCategoryRelationshipVision => 'VISION DU LIEN';
+
+  @override
+  String get journeyCategoryFaithAndMeaning => 'FOI & SENS';
+
+  @override
+  String get journeyCategoryFuturePlans => 'PROJETS D\'AVENIR';
+
+  @override
+  String get journeyCategoryGeneral => 'PARCOURS';
+
+  @override
+  String journeyQuestionCounter(int current, int total) {
+    return 'Question $current sur $total';
+  }
+
+  @override
+  String get journeyPreviousQuestionTooltip => 'Question précédente';
+
+  @override
+  String get journeyNextQuestionTooltip => 'Question suivante';
+
+  @override
+  String get journeyQuestionAnsweredBadge => 'Répondu';
+
+  @override
+  String get journeyNoteLabelOptional => 'Note personnelle (facultatif)';
+
+  @override
+  String get journeyNoteHintOptional =>
+      'Ajoutez une nuance ou un exemple personnel…';
+
+  @override
+  String get journeyOpenTextLabel => 'Votre réponse';
+
+  @override
+  String get journeyOpenTextHint =>
+      'Prenez un moment pour répondre avec sincérité…';
+
+  @override
+  String journeyCharactersCount(int count, int max) {
+    return '$count / $max';
+  }
+
+  @override
+  String get journeySubmitAnswerAction => 'Valider ma réponse';
+
+  @override
+  String get journeyAnswerSavedBanner =>
+      'Votre réponse a bien été enregistrée.';
+
+  @override
+  String get journeyNextUnansweredAction => 'Question suivante';
+
+  @override
+  String get journeyMySavedAnswerTitle => 'Votre réponse enregistrée';
+
+  @override
+  String journeyWaitingPartnerTitle(String name) {
+    return 'En attente de la réponse de $name…';
+  }
+
+  @override
+  String journeyWaitingPartnerProgress(int answered, int total, String name) {
+    return '$answered / $total questions complétées par $name';
+  }
+
+  @override
+  String journeyWaitingAfterMyAllTitle(String name) {
+    return 'Vous avez terminé ce palier. En attente de $name…';
+  }
+
+  @override
+  String journeyPartnerFinishedPrompt(String name) {
+    return '$name a terminé ce palier. À votre tour pour révéler vos réponses !';
+  }
+
+  @override
+  String get journeyTierCompletedBanner =>
+      'Palier complété ! Vos réponses sont prêtes à être découvertes.';
+
+  @override
+  String get journeyViewRevelationAction => 'Découvrir la révélation';
+
+  @override
+  String get journeyLoadErrorTitle => 'Impossible de charger ce parcours';
+
+  @override
+  String get journeyEmptyQuestionsTitle =>
+      'Aucune question disponible pour ce palier';
+
+  @override
+  String get journeyClosedUnmatchedBanner =>
+      'Ce parcours a été clôturé suite à la fin du match.';
+
+  @override
+  String get journeyClosedBlockedBanner =>
+      'Ce parcours n\'est plus accessible.';
+
+  @override
+  String get journeyCompletedAllTiersBanner =>
+      'Félicitations ! Vous avez complété les 5 paliers de ce parcours.';
+
+  @override
   String get profileSetupTitle => 'Créer votre profil';
 
   @override

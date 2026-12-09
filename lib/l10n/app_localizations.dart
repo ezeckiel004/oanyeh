@@ -1288,6 +1288,258 @@ abstract class AppLocalizations {
   /// **'Impossible de charger vos matchs'**
   String get discoveryMatchesLoadErrorTitle;
 
+  /// No description provided for @journeyTierCounter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Palier {current} sur {total}'**
+  String journeyTierCounter(int current, int total);
+
+  /// No description provided for @journeyDuoNames.
+  ///
+  /// In fr, this message translates to:
+  /// **'{me} & {partner}'**
+  String journeyDuoNames(String me, String partner);
+
+  /// No description provided for @journeyMySelfFallbackName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous'**
+  String get journeyMySelfFallbackName;
+
+  /// No description provided for @journeyModeDatingLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rencontre sérieuse'**
+  String get journeyModeDatingLabel;
+
+  /// No description provided for @journeyModeFriendshipLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Amitié durable'**
+  String get journeyModeFriendshipLabel;
+
+  /// No description provided for @journeyFaithWithLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avec foi'**
+  String get journeyFaithWithLabel;
+
+  /// No description provided for @journeyFaithWithoutLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sans foi'**
+  String get journeyFaithWithoutLabel;
+
+  /// No description provided for @journeyTierNodeTooltipUnlocked.
+  ///
+  /// In fr, this message translates to:
+  /// **'Palier {tierNumber}'**
+  String journeyTierNodeTooltipUnlocked(int tierNumber);
+
+  /// No description provided for @journeyTierNodeTooltipCompleted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Palier {tierNumber} complété'**
+  String journeyTierNodeTooltipCompleted(int tierNumber);
+
+  /// No description provided for @journeyTierNodeTooltipLocked.
+  ///
+  /// In fr, this message translates to:
+  /// **'Palier {tierNumber} verrouillé'**
+  String journeyTierNodeTooltipLocked(int tierNumber);
+
+  /// No description provided for @journeyTierLockedBanner.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le palier {tierNumber} est encore verrouillé. Complétez d\'abord le palier précédent ensemble.'**
+  String journeyTierLockedBanner(int tierNumber);
+
+  /// No description provided for @journeyCategoryDailyLife.
+  ///
+  /// In fr, this message translates to:
+  /// **'VIE QUOTIDIENNE'**
+  String get journeyCategoryDailyLife;
+
+  /// No description provided for @journeyCategoryValues.
+  ///
+  /// In fr, this message translates to:
+  /// **'VALEURS'**
+  String get journeyCategoryValues;
+
+  /// No description provided for @journeyCategoryCommunication.
+  ///
+  /// In fr, this message translates to:
+  /// **'COMMUNICATION'**
+  String get journeyCategoryCommunication;
+
+  /// No description provided for @journeyCategoryRelationshipVision.
+  ///
+  /// In fr, this message translates to:
+  /// **'VISION DU LIEN'**
+  String get journeyCategoryRelationshipVision;
+
+  /// No description provided for @journeyCategoryFaithAndMeaning.
+  ///
+  /// In fr, this message translates to:
+  /// **'FOI & SENS'**
+  String get journeyCategoryFaithAndMeaning;
+
+  /// No description provided for @journeyCategoryFuturePlans.
+  ///
+  /// In fr, this message translates to:
+  /// **'PROJETS D\'AVENIR'**
+  String get journeyCategoryFuturePlans;
+
+  /// No description provided for @journeyCategoryGeneral.
+  ///
+  /// In fr, this message translates to:
+  /// **'PARCOURS'**
+  String get journeyCategoryGeneral;
+
+  /// No description provided for @journeyQuestionCounter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Question {current} sur {total}'**
+  String journeyQuestionCounter(int current, int total);
+
+  /// No description provided for @journeyPreviousQuestionTooltip.
+  ///
+  /// In fr, this message translates to:
+  /// **'Question précédente'**
+  String get journeyPreviousQuestionTooltip;
+
+  /// No description provided for @journeyNextQuestionTooltip.
+  ///
+  /// In fr, this message translates to:
+  /// **'Question suivante'**
+  String get journeyNextQuestionTooltip;
+
+  /// No description provided for @journeyQuestionAnsweredBadge.
+  ///
+  /// In fr, this message translates to:
+  /// **'Répondu'**
+  String get journeyQuestionAnsweredBadge;
+
+  /// No description provided for @journeyNoteLabelOptional.
+  ///
+  /// In fr, this message translates to:
+  /// **'Note personnelle (facultatif)'**
+  String get journeyNoteLabelOptional;
+
+  /// No description provided for @journeyNoteHintOptional.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez une nuance ou un exemple personnel…'**
+  String get journeyNoteHintOptional;
+
+  /// No description provided for @journeyOpenTextLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre réponse'**
+  String get journeyOpenTextLabel;
+
+  /// No description provided for @journeyOpenTextHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prenez un moment pour répondre avec sincérité…'**
+  String get journeyOpenTextHint;
+
+  /// No description provided for @journeyCharactersCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} / {max}'**
+  String journeyCharactersCount(int count, int max);
+
+  /// No description provided for @journeySubmitAnswerAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Valider ma réponse'**
+  String get journeySubmitAnswerAction;
+
+  /// No description provided for @journeyAnswerSavedBanner.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre réponse a bien été enregistrée.'**
+  String get journeyAnswerSavedBanner;
+
+  /// No description provided for @journeyNextUnansweredAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Question suivante'**
+  String get journeyNextUnansweredAction;
+
+  /// No description provided for @journeyMySavedAnswerTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre réponse enregistrée'**
+  String get journeyMySavedAnswerTitle;
+
+  /// No description provided for @journeyWaitingPartnerTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente de la réponse de {name}…'**
+  String journeyWaitingPartnerTitle(String name);
+
+  /// No description provided for @journeyWaitingPartnerProgress.
+  ///
+  /// In fr, this message translates to:
+  /// **'{answered} / {total} questions complétées par {name}'**
+  String journeyWaitingPartnerProgress(int answered, int total, String name);
+
+  /// No description provided for @journeyWaitingAfterMyAllTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez terminé ce palier. En attente de {name}…'**
+  String journeyWaitingAfterMyAllTitle(String name);
+
+  /// No description provided for @journeyPartnerFinishedPrompt.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} a terminé ce palier. À votre tour pour révéler vos réponses !'**
+  String journeyPartnerFinishedPrompt(String name);
+
+  /// No description provided for @journeyTierCompletedBanner.
+  ///
+  /// In fr, this message translates to:
+  /// **'Palier complété ! Vos réponses sont prêtes à être découvertes.'**
+  String get journeyTierCompletedBanner;
+
+  /// No description provided for @journeyViewRevelationAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Découvrir la révélation'**
+  String get journeyViewRevelationAction;
+
+  /// No description provided for @journeyLoadErrorTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de charger ce parcours'**
+  String get journeyLoadErrorTitle;
+
+  /// No description provided for @journeyEmptyQuestionsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune question disponible pour ce palier'**
+  String get journeyEmptyQuestionsTitle;
+
+  /// No description provided for @journeyClosedUnmatchedBanner.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce parcours a été clôturé suite à la fin du match.'**
+  String get journeyClosedUnmatchedBanner;
+
+  /// No description provided for @journeyClosedBlockedBanner.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce parcours n\'est plus accessible.'**
+  String get journeyClosedBlockedBanner;
+
+  /// No description provided for @journeyCompletedAllTiersBanner.
+  ///
+  /// In fr, this message translates to:
+  /// **'Félicitations ! Vous avez complété les 5 paliers de ce parcours.'**
+  String get journeyCompletedAllTiersBanner;
+
   /// No description provided for @profileSetupTitle.
   ///
   /// In fr, this message translates to:
