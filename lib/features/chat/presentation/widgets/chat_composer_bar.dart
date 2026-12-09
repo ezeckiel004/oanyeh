@@ -34,7 +34,8 @@ class ChatComposerBar extends StatelessWidget {
       builder: (BuildContext context, TextEditingValue value, _) {
         final trimmed = value.text.trim();
         final isTooLong = ChatPolicy.isTooLong(value.text);
-        final canSend = !isReadOnly && trimmed.isNotEmpty && !isTooLong;
+        final canSend =
+            !isReadOnly && !isSending && trimmed.isNotEmpty && !isTooLong;
 
         return Container(
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),

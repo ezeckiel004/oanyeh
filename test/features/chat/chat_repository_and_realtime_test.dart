@@ -318,6 +318,22 @@ void main() {
       });
       expect(await fallbackRepo.getCurrentUserId(), 'user-jwt-1');
 
+      // Token change invalidates cached userId automatically
+      await tokenStorage.saveTokens(
+        accessToken: _makeJwtWithSub('user-jwt-2'),
+        refreshToken: 'jwt-refresh-2',
+      );
+      expect(await fallbackRepo.getCurrentUserId(), 'user-jwt-2');
+
+      // Explicit clearUserCache + cleared storage returns null
+      await tokenStorage.clear();
+      fallbackRepo.clearUserCache();
+      expect(await fallbackRepo.getCurrentUserId(), isNull);
+      await tokenStorage.saveTokens(
+        accessToken: _makeJwtWithSub('user-jwt-1'),
+        refreshToken: 'jwt-refresh',
+      );
+
       // Empty response error checks
       emptyConversations = true;
       await expectLater(

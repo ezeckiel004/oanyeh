@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oanyeh/app/router/app_router.dart';
 import 'package:oanyeh/core/error/app_failure.dart';
 import 'package:oanyeh/features/chat/data/chat_data_providers.dart';
 import 'package:oanyeh/features/chat/domain/entities/chat_enums.dart';
@@ -30,6 +31,7 @@ class FakeChatRepository implements ChatRepository {
   int listMessagesCalls = 0;
   int sendMessageRestCalls = 0;
   int markReadRestCalls = 0;
+  int clearUserCacheCalls = 0;
 
   String? lastMessagesCursor;
   String? lastRestSentBody;
@@ -124,6 +126,11 @@ class FakeChatRepository implements ChatRepository {
 
   @override
   Future<String?> getCurrentUserId() async => currentUserId;
+
+  @override
+  void clearUserCache() {
+    clearUserCacheCalls++;
+  }
 }
 
 class FakeChatRealtimeRepository implements ChatRealtimeRepository {
@@ -141,6 +148,7 @@ class FakeChatRealtimeRepository implements ChatRealtimeRepository {
   })? customSendMessage;
 
   int connectCalls = 0;
+  int disconnectCalls = 0;
   int joinCalls = 0;
   int leaveCalls = 0;
   int sendMessageCalls = 0;
@@ -222,6 +230,7 @@ class FakeChatRealtimeRepository implements ChatRealtimeRepository {
 
   @override
   void disconnect() {
+    disconnectCalls++;
     setStatus(ChatConnectionStatus.disconnected);
   }
 
@@ -677,6 +686,103 @@ void main() {
 
       notifier.closeConversation();
       expect(container.read(chatNotifierProvider).activeConversationId, isNull);
+    });
+
+    test('authSessionProvider transition to false disconnects socket, clears user cache, and resets ChatState', () async {
+      container.read(authSessionProvider.notifier).setAuthenticated(true);
+      fakeRealtime.setStatus(ChatConnectionStatus.connected);
+      fakeRepo.conversationsPage1 = ConversationListPage(
+        items: <ConversationItem>[
+          makeConversation(conversationId: 'conv-1', unreadCount: 2),
+        ],
+        pagination: const ChatPagePagination(
+          page: 1,
+          limit: 20,
+          total: 1,
+          totalPages: 1,
+        ),
+      );
+      fakeRepo.initialMessagesPage = MessageCursorPage(
+        items: <ChatMessage>[
+          makeMessage(messageId: 'm-1', senderId: 'partner-1'),
+        ],
+        hasMore: false,
+      );
+
+      final notifier = container.read(chatNotifierProvider.notifier);
+      await notifier.loadConversations();
+      await notifier.openConversation('conv-1');
+      expect(container.read(chatNotifierProvider).messages.length, 1);
+
+      // Logout / session revocation -> purges ChatState, socket & user cache
+      container.read(authSessionProvider.notifier).setAuthenticated(false);
+      await Future<void>.delayed(Duration.zero);
+
+      final purged = container.read(chatNotifierProvider);
+      expect(purged.conversations, isEmpty);
+      expect(purged.messages, isEmpty);
+      expect(purged.activeConversationId, isNull);
+      expect(purged.currentUserId, isNull);
+      expect(purged.conversationsStatus, ChatLoadStatus.initial);
+      expect(fakeRealtime.disconnectCalls, 1);
+      expect(fakeRepo.clearUserCacheCalls, 1);
+    });
+
+    test('openConversation refreshes conversations when active id is absent and preserves unreadCount = 0', () async {
+      fakeRepo.conversationsPage1 = ConversationListPage(
+        items: <ConversationItem>[
+          makeConversation(conversationId: 'conv-1', unreadCount: 1),
+        ],
+        pagination: const ChatPagePagination(
+          page: 1,
+          limit: 20,
+          total: 1,
+          totalPages: 1,
+        ),
+      );
+
+      final notifier = container.read(chatNotifierProvider.notifier);
+      await notifier.loadConversations();
+      expect(fakeRepo.listConversationsCalls, 1);
+
+      // New match created -> conv-2 is not in state.conversations yet
+      fakeRepo.conversationsPage1 = ConversationListPage(
+        items: <ConversationItem>[
+          makeConversation(conversationId: 'conv-1', unreadCount: 1),
+          makeConversation(
+            conversationId: 'conv-2',
+            partnerId: 'partner-2',
+            partnerName: 'David',
+            unreadCount: 3,
+          ),
+        ],
+        pagination: const ChatPagePagination(
+          page: 1,
+          limit: 20,
+          total: 2,
+          totalPages: 1,
+        ),
+      );
+      fakeRepo.initialMessagesPage = MessageCursorPage(
+        items: <ChatMessage>[
+          makeMessage(
+            messageId: 'm-20',
+            conversationId: 'conv-2',
+            senderId: 'partner-2',
+            body: 'Enchanté !',
+          ),
+        ],
+        hasMore: false,
+      );
+
+      await notifier.openConversation('conv-2');
+      await Future<void>.delayed(Duration.zero);
+
+      expect(fakeRepo.listConversationsCalls, 2);
+      final state = container.read(chatNotifierProvider);
+      expect(state.activeConversation?.conversationId, 'conv-2');
+      expect(state.activeConversation?.partner.displayName, 'David');
+      expect(state.activeConversation?.unreadCount, 0);
     });
   });
 }

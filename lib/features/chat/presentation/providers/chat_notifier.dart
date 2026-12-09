@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../../app/router/app_router.dart';
 import '../../../../core/error/app_failure.dart';
 import '../../data/chat_data_providers.dart';
 import '../../domain/entities/chat_enums.dart';
@@ -175,8 +176,24 @@ class ChatNotifier extends Notifier<ChatState> {
 
   @override
   ChatState build() {
+    ref.listen<bool>(authSessionProvider, (bool? previous, bool next) {
+      if (!next) {
+        _handleSessionEnded();
+      }
+    });
     ref.onDispose(_disposeResources);
     return const ChatState();
+  }
+
+  void _handleSessionEnded() {
+    _conversationsGeneration++;
+    _threadGeneration++;
+    _lastMarkedReadByConv.clear();
+    _isLocalTyping = false;
+    _disposeResources();
+    _realtime.disconnect();
+    _repository.clearUserCache();
+    state = const ChatState();
   }
 
   void _disposeResources() {
@@ -259,13 +276,18 @@ class ChatNotifier extends Notifier<ChatState> {
       }
 
       final activeId = state.activeConversationId;
+      final normalizedItems = (activeId != null &&
+              (state.threadStatus == ChatLoadStatus.ready ||
+                  _lastMarkedReadByConv.containsKey(activeId)))
+          ? _resetConversationUnreadCount(page.items, activeId)
+          : page.items;
       final activeItem = activeId == null
           ? null
-          : _findConversation(page.items, activeId);
+          : _findConversation(normalizedItems, activeId);
 
       state = state.copyWith(
         conversationsStatus: ChatLoadStatus.ready,
-        conversations: page.items,
+        conversations: normalizedItems,
         conversationsPagination: page.pagination,
         isLoadingMoreConversations: false,
         clearConversationsFailure: true,
@@ -400,9 +422,9 @@ class ChatNotifier extends Notifier<ChatState> {
         clearThreadFailure: true,
       );
 
-      // If opened via deep link without conversation list loaded yet, load metadata silently.
-      if (_findConversation(state.conversations, conversationId) == null &&
-          state.conversationsStatus == ChatLoadStatus.initial) {
+      // If opened via deep link or after a new match without metadata in cache,
+      // refresh conversations silently while preserving unreadCount = 0 on active thread.
+      if (_findConversation(state.conversations, conversationId) == null) {
         unawaited(loadConversations(silent: true));
       }
 

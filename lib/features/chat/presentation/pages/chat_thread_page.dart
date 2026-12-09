@@ -87,7 +87,9 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage> {
     final position = _scrollController.position;
     if (position.pixels >= position.maxScrollExtent - 120) {
       final state = ref.read(chatNotifierProvider);
-      if (state.hasMoreMessages && !state.isLoadingOlderMessages) {
+      if (state.hasMoreMessages &&
+          !state.isLoadingOlderMessages &&
+          state.threadFailure == null) {
         unawaited(ref.read(chatNotifierProvider.notifier).loadOlderMessages());
       }
     }
@@ -156,16 +158,24 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage> {
                 key: ChatThreadPage.reportButtonKey,
                 tooltip: l10n.chatThreadReportAction,
                 onPressed: () {
+                  final latestPartnerMsg = ChatPolicy.latestPartnerMessage(
+                    state.messages,
+                    currentUserId: state.currentUserId,
+                    partnerUserId: partner.userId,
+                  );
+                  final queryParameters = <String, String>{
+                    'reportedUserId': partner.userId,
+                    'contextType':
+                        latestPartnerMsg != null ? 'CHAT_MESSAGE' : 'PROFILE',
+                    if (latestPartnerMsg != null)
+                      'contextId': latestPartnerMsg.messageId,
+                    'displayName': partner.displayName,
+                  };
                   final target = Uri(
                     path: AppRoutes.report,
-                    queryParameters: <String, String>{
-                      'reportedUserId': partner.userId,
-                      'contextType': 'CHAT_MESSAGE',
-                      'contextId': widget.conversationId,
-                      'displayName': partner.displayName,
-                    },
+                    queryParameters: queryParameters,
                   ).toString();
-                  context.go(target);
+                  unawaited(context.push(target));
                 },
                 icon: const Icon(Icons.flag_outlined),
               ),
@@ -174,9 +184,12 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage> {
         body: Column(
           children: <Widget>[
             if (state.isReadOnly) const _ReadOnlyBanner(),
-            if (state.sendFailure != null)
+            if ((state.sendFailure ??
+                    (state.messages.isNotEmpty ? state.threadFailure : null)) !=
+                null)
               _ThreadInlineErrorBanner(
-                message: state.sendFailure!.toLocalizedMessage(l10n),
+                message: (state.sendFailure ?? state.threadFailure)!
+                    .toLocalizedMessage(l10n),
                 onDismiss: notifier.clearFeedback,
               ),
             Expanded(

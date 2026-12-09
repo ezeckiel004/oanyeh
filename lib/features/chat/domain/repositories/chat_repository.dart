@@ -26,4 +26,6 @@ abstract interface class ChatRepository {
   });
 
   Future<String?> getCurrentUserId();
+
+  void clearUserCache();
 }

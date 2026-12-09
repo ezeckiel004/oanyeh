@@ -21,6 +21,12 @@ class ChatRemoteDataSource {
   final TokenStorage tokenStorage;
 
   String? _cachedUserId;
+  String? _cachedAccessToken;
+
+  void clearUserCache() {
+    _cachedUserId = null;
+    _cachedAccessToken = null;
+  }
 
   Future<ConversationListResponse> listConversations({
     int page = 1,
@@ -95,7 +101,19 @@ class ChatRemoteDataSource {
 
   /// Resolves current user ID via `/api/v1/auth/me` or safe JWT `sub` claim
   /// fallback without logging any credentials (R7).
+  ///
+  /// Invalidates the cached user ID automatically if the stored access token
+  /// has changed or been cleared.
   Future<String?> getCurrentUserId() async {
+    final currentToken = await tokenStorage.readAccessToken();
+    if (currentToken == null || currentToken.isEmpty) {
+      clearUserCache();
+      return null;
+    }
+    if (_cachedAccessToken != currentToken) {
+      _cachedUserId = null;
+      _cachedAccessToken = currentToken;
+    }
     if (_cachedUserId != null && _cachedUserId!.isNotEmpty) {
       return _cachedUserId;
     }
@@ -107,16 +125,17 @@ class ChatRemoteDataSource {
       });
       if (me != null && me.id.isNotEmpty) {
         _cachedUserId = me.id;
+        _cachedAccessToken = currentToken;
         return _cachedUserId;
       }
     } on AppFailure {
       // Fallback to local JWT subject claim when `/auth/me` is unreachable.
     }
 
-    final token = await tokenStorage.readAccessToken();
-    final sub = _extractJwtSubject(token);
+    final sub = _extractJwtSubject(currentToken);
     if (sub != null && sub.isNotEmpty) {
       _cachedUserId = sub;
+      _cachedAccessToken = currentToken;
     }
     return _cachedUserId;
   }

@@ -43,9 +43,19 @@ Widget _buildChatTestApp({
       ),
       GoRoute(
         path: AppRoutes.report,
-        builder: (_, GoRouterState state) => Scaffold(
+        builder: (BuildContext context, GoRouterState state) => Scaffold(
+          appBar: AppBar(
+            leading: IconButton(
+              key: const Key('test_report_back'),
+              onPressed: () => context.pop(),
+              icon: const Icon(Icons.arrow_back),
+            ),
+            title: const Text('Report'),
+          ),
           body: Text(
-            'REPORT_TARGET:${state.uri.queryParameters['reportedUserId']}',
+            'REPORT_TARGET:${state.uri.queryParameters['reportedUserId']}:'
+            '${state.uri.queryParameters['contextType']}:'
+            '${state.uri.queryParameters['contextId'] ?? ''}',
           ),
         ),
       ),
@@ -336,6 +346,18 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Message plus ancien'), findsOneWidget);
 
+        // Report button pushes /safety/report with latest partner messageId
+        await tester.tap(find.byKey(ChatThreadPage.reportButtonKey));
+        await tester.pumpAndSettle();
+        expect(
+          find.text('REPORT_TARGET:partner-1:CHAT_MESSAGE:m-2'),
+          findsOneWidget,
+        );
+        // Pop back to thread cleanly via context.push stack
+        await tester.tap(find.byKey(const Key('test_report_back')));
+        await tester.pumpAndSettle();
+        expect(find.text('Message récent'), findsOneWidget);
+
         // Send message via composer
         await tester.enterText(
           find.byKey(ChatComposerBar.inputFieldKey),
@@ -356,7 +378,7 @@ void main() {
     );
 
     testWidgets(
-      'ChatThreadPage handles error retry, offline REST fallback retry, and report navigation',
+      'ChatThreadPage handles error retry, offline REST fallback retry, pagination error banner, and PROFILE report fallback',
       (WidgetTester tester) async {
         final fakeRepo = FakeChatRepository()
           ..conversationsPage1 = ConversationListPage(
@@ -405,6 +427,13 @@ void main() {
         expect(find.text('Mode hors ligne — envoi REST actif'), findsOneWidget);
         expect(find.text('Votre espace de dialogue est ouvert'), findsOneWidget);
 
+        // Report button with no partner messages falls back to PROFILE without contextId
+        await tester.tap(find.byKey(ChatThreadPage.reportButtonKey));
+        await tester.pumpAndSettle();
+        expect(find.text('REPORT_TARGET:partner-1:PROFILE:'), findsOneWidget);
+        await tester.tap(find.byKey(const Key('test_report_back')));
+        await tester.pumpAndSettle();
+
         // Fail first REST send, then tap retry on bubble
         fakeRepo.nextSendError = const AppFailure.network();
         await tester.enterText(
@@ -422,11 +451,102 @@ void main() {
         await tester.tap(find.byKey(const Key('message_retry_retry-cid-1')));
         await tester.pumpAndSettle();
         expect(find.text('Envoyé'), findsOneWidget);
+      },
+    );
 
-        // Tap report button in AppBar
-        await tester.tap(find.byKey(ChatThreadPage.reportButtonKey));
+    testWidgets(
+      'ChatComposerBar disables send button while isSending is true and ChatThreadPage shows pagination threadFailure banner',
+      (WidgetTester tester) async {
+        var isSending = true;
+        final controller = TextEditingController(text: 'Bonjour');
+        addTearDown(controller.dispose);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: OanyehTheme.light,
+            locale: const Locale('fr'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            home: StatefulBuilder(
+              builder: (BuildContext context, StateSetter setState) {
+                return Scaffold(
+                  body: ChatComposerBar(
+                    controller: controller,
+                    isReadOnly: false,
+                    isSending: isSending,
+                    onChanged: (_) {},
+                    onSend: () {},
+                  ),
+                );
+              },
+            ),
+          ),
+        );
+
+        final disabledBtn = tester.widget<IconButton>(
+          find.byKey(ChatComposerBar.sendButtonKey),
+        );
+        expect(disabledBtn.onPressed, isNull);
+
+        // Verify pagination threadFailure banner appears when messages are non-empty
+        final fakeRepo = FakeChatRepository()
+          ..conversationsPage1 = ConversationListPage(
+            items: <ConversationItem>[
+              makeConversation(conversationId: 'conv-1', partnerName: 'Sarah'),
+            ],
+            pagination: const ChatPagePagination(
+              page: 1,
+              limit: 20,
+              total: 1,
+              totalPages: 1,
+            ),
+          )
+          ..initialMessagesPage = MessageCursorPage(
+            items: <ChatMessage>[
+              makeMessage(
+                messageId: 'm-10',
+                senderId: 'partner-1',
+                body: 'Premier message',
+              ),
+            ],
+            nextCursor: 'cur-err',
+            hasMore: true,
+          );
+        final fakeRealtime = FakeChatRealtimeRepository();
+        final container = ProviderContainer(
+          overrides: <Override>[
+            chatRepositoryProvider.overrideWithValue(fakeRepo),
+            chatRealtimeRepositoryProvider.overrideWithValue(fakeRealtime),
+          ],
+        );
+        addTearDown(() async {
+          container.dispose();
+          await fakeRealtime.dispose();
+        });
+
+        await tester.pumpWidget(
+          _buildChatTestApp(
+            container: container,
+            initialLocation: AppRoutes.chatThreadPath('conv-1'),
+          ),
+        );
         await tester.pumpAndSettle();
-        expect(find.text('REPORT_TARGET:partner-1'), findsOneWidget);
+
+        fakeRepo.nextMessagesError = const AppFailure.timeout();
+        await tester.tap(find.byKey(ChatThreadPage.loadOlderButtonKey));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text(
+            'Le serveur met trop de temps à répondre. Veuillez réessayer.',
+          ),
+          findsOneWidget,
+        );
       },
     );
 

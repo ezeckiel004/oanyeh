@@ -64,4 +64,9 @@ class ChatRepositoryImpl implements ChatRepository {
   Future<String?> getCurrentUserId() {
     return remoteDataSource.getCurrentUserId();
   }
+
+  @override
+  void clearUserCache() {
+    remoteDataSource.clearUserCache();
+  }
 }

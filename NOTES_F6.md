@@ -33,7 +33,13 @@
 - **R6** : Tous les textes utilisateur sont externalisés dans `lib/features/chat/l10n/chat_fr.arb` et fusionnés via `tool/merge_arb.dart`.
 - **R7** : Aucun secret, token JWT, email ou contenu de message (`body`) n'est journalisé ; le token Socket.IO reste transmis uniquement via `SocketClient` (`socket.handshake.auth.token`).
 
+## Corrections Phase 3
+- Bouton « Signaler » (`chat_thread_page.dart`) : cible `CHAT_MESSAGE` avec le dernier `messageId` partenaire (`ChatPolicy.latestPartnerMessage`), ou repli `PROFILE` sans `contextId` si aucun message partenaire n'est présent, via `context.push(target)`.
+- Purge à la déconnexion (`chat_remote_datasource.dart`, `chat_notifier.dart`) : invalidation automatique de `_cachedUserId` lorsque le jeton d'accès change ou est effacé, et écoute de `authSessionProvider` pour déconnecter le socket temps réel, purger le cache utilisateur et réinitialiser `ChatState`.
+- Robustesse UI/pagination : bouton d'envoi désactivé pendant `isSending` (`ChatComposerBar`), bannière d'erreur `threadFailure` affichée même sur fil non vide avec garde anti-boucle dans `_onScroll`, rafraîchissement silencieux de la liste des conversations à l'ouverture d'un fil absent du cache en préservant `unreadCount = 0`.
+
 ## Tests
+
 - `test/features/chat/chat_policy_and_entities_test.dart`
 - `test/features/chat/chat_repository_and_realtime_test.dart`
 - `test/features/chat/chat_notifier_test.dart`
