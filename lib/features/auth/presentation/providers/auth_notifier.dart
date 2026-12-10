@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/router/app_router.dart';
 import '../../../../core/error/app_failure.dart';
+import '../../../../core/notifications/push_notification_providers.dart';
 import '../../data/auth_data_providers.dart';
 import '../../domain/entities/auth_onboarding_selection.dart';
 import '../../domain/entities/auth_session.dart';
@@ -264,6 +265,11 @@ class AuthNotifier extends Notifier<AuthState> {
   Future<void> logout() async {
     state = state.copyWith(status: AuthFlowStatus.loading, clearFailure: true);
     try {
+      await ref.read(pushNotificationServiceProvider).unregisterCurrentDevice();
+    } catch (_) {
+      // Best-effort push token cleanup must never block logout.
+    }
+    try {
       await _repository.logout();
     } finally {
       state = state.copyWith(
@@ -277,6 +283,11 @@ class AuthNotifier extends Notifier<AuthState> {
 
   Future<void> logoutAll() async {
     state = state.copyWith(status: AuthFlowStatus.loading, clearFailure: true);
+    try {
+      await ref.read(pushNotificationServiceProvider).unregisterCurrentDevice();
+    } catch (_) {
+      // Best-effort push token cleanup must never block logoutAll.
+    }
     try {
       await _repository.logoutAll();
     } finally {

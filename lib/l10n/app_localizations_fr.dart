@@ -120,6 +120,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'Une erreur inattendue est survenue. Veuillez réessayer.';
 
   @override
+  String get notificationOpenAction => 'Ouvrir';
+
+  @override
   String get authWelcomeHeadline =>
       'Des relations qui durent,\npas juste qui matchent.';
 

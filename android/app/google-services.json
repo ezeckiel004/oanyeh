@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1068407220986",
+    "project_id": "oanyeh-1c283",
+    "storage_bucket": "oanyeh-1c283.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1068407220986:android:da1d6763e9037f4b27b743",
+        "android_client_info": {
+          "package_name": "com.oanyeh.oanyeh"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAggYUpJx3gq8uQ51I6meHlcUkabfdgthU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

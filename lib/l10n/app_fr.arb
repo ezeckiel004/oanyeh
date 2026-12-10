@@ -31,6 +31,7 @@
   "errorDailyTierLimit": "Vous avez complété vos 2 paliers du jour ensemble. Prochain palier disponible après minuit UTC.",
   "errorAiCompanionUnavailable": "Le compagnon IA Oanyeh est momentanément indisponible.",
   "errorInternal": "Une erreur inattendue est survenue. Veuillez réessayer.",
+  "notificationOpenAction": "Ouvrir",
   "authWelcomeHeadline": "Des relations qui durent,\npas juste qui matchent.",
   "authWelcomeOptionSeriousDating": "Rencontre sérieuse",
   "authWelcomeOptionLastingFriendship": "Amitié durable",

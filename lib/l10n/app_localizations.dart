@@ -280,6 +280,12 @@ abstract class AppLocalizations {
   /// **'Une erreur inattendue est survenue. Veuillez réessayer.'**
   String get errorInternal;
 
+  /// No description provided for @notificationOpenAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir'**
+  String get notificationOpenAction;
+
   /// No description provided for @authWelcomeHeadline.
   ///
   /// In fr, this message translates to:
