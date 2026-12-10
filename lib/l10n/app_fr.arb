@@ -505,10 +505,26 @@
   "profileGenderPreferNotToSay": "Je préfère ne pas répondre",
   "profileSectionLocation": "Localisation",
   "profileLocationDefaultNote": "Par défaut, les suggestions sont filtrées par pays. Vos coordonnées GPS ne sont jamais partagées aux autres membres.",
-  "profileCountryCodeLabel": "Pays (code ISO à 2 lettres)",
-  "profileCountryCodeHint": "FR",
+  "profileCountryCodeLabel": "Pays",
+  "profileCountryCodeHint": "Choisir un pays",
+  "profileCountryPickerTitle": "Choisir votre pays",
+  "profileCountrySearchHint": "Rechercher un pays (ex. France, Côte d'Ivoire…)",
+  "profileCountryEmptyResult": "Aucun pays trouvé pour cette recherche.",
   "profileCityLabel": "Ville (facultatif)",
-  "profileCityHint": "Lyon",
+  "profileCityHint": "Choisir ou rechercher une ville",
+  "profileCityPickerTitle": "Choisir votre ville",
+  "profileCitySearchHint": "Tapez au moins 2 lettres (ex. Lyon, Abidjan…)",
+  "profileCitySearchHelper": "Recherche en direct selon le pays sélectionné.",
+  "profileCityEmptyResult": "Aucune ville trouvée dans l'annuaire.",
+  "profileCityUseCustom": "Utiliser « {city} »",
+  "@profileCityUseCustom": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "profileCityClearAction": "Effacer la ville",
   "profileRadiusToggleTitle": "Filtrer par rayon géographique (optionnel)",
   "profileRadiusToggleSubtitle": "Remplace le filtrage par pays par une distance maximale en km.",
   "profileSearchRadiusLabel": "Rayon de recherche : {km} km",

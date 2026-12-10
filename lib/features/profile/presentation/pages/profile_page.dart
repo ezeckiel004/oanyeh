@@ -9,12 +9,14 @@ import '../../../../core/theme/oanyeh_colors.dart';
 import '../../../../core/widgets/loading_dots.dart';
 import '../../../../core/widgets/oanyeh_button.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../domain/entities/country_option.dart';
 import '../../domain/entities/profile_enums.dart';
 import '../../domain/entities/profile_policy.dart';
 import '../../domain/entities/upsert_profile_input.dart';
 import '../../domain/entities/user_profile.dart';
 import '../providers/profile_notifier.dart';
 import '../widgets/faith_consent_dialog.dart';
+import '../widgets/location_picker_sheets.dart';
 import '../widgets/profile_chip_selector.dart';
 import '../widgets/profile_feedback_banner.dart';
 import '../widgets/profile_section_card.dart';
@@ -120,11 +122,16 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     _bioController.text = profile.bio ?? '';
     _countryCodeController.text = profile.countryCode;
     _cityController.text = profile.city ?? '';
-    _gender = profile.gender == ProfileGender.unknown
-        ? ProfileGender.preferNotToSay
-        : profile.gender;
+    _gender =
+        profile.gender == ProfileGender.man ||
+            profile.gender == ProfileGender.woman
+        ? profile.gender
+        : ProfileGender.woman;
     _seekingGenders = profile.seekingGenders
-        .where((ProfileGender g) => g != ProfileGender.unknown)
+        .where(
+          (ProfileGender g) =>
+              g == ProfileGender.woman || g == ProfileGender.man,
+        )
         .toList();
     _relationshipMode =
         profile.relationshipMode == ProfileRelationshipMode.unknown
@@ -585,50 +592,104 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Row(
-            children: <Widget>[
-              SizedBox(
-                width: 112,
-                child: TextFormField(
-                  key: ProfilePage.countryCodeFieldKey,
-                  controller: _countryCodeController,
-                  textCapitalization: TextCapitalization.characters,
-                  maxLength: 2,
+          FormField<String>(
+            key: ProfilePage.countryCodeFieldKey,
+            initialValue: _countryCodeController.text,
+            validator: (String? _) {
+              if (ProfilePolicy.validateCountryCode(_countryCodeController.text) ==
+                  ProfileValidationIssue.countryCodeInvalid) {
+                return l10n.profileValidationCountryInvalid;
+              }
+              return null;
+            },
+            builder: (FormFieldState<String> field) {
+              final selectedCountry = CountryOption.findByCode(
+                _countryCodeController.text,
+              );
+              final displayCountry =
+                  selectedCountry?.displayLabel ??
+                  _countryCodeController.text.trim().toUpperCase();
+              return InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () async {
+                  final picked = await showCountryPickerSheet(
+                    context: context,
+                    selectedCode: _countryCodeController.text,
+                  );
+                  if (picked == null || !mounted) {
+                    return;
+                  }
+                  setState(() {
+                    if (_countryCodeController.text.trim().toUpperCase() !=
+                        picked.code) {
+                      _cityController.clear();
+                    }
+                    _countryCodeController.text = picked.code;
+                  });
+                  field.didChange(picked.code);
+                },
+                child: InputDecorator(
                   decoration: InputDecoration(
                     labelText: l10n.profileCountryCodeLabel,
                     hintText: l10n.profileCountryCodeHint,
-                    counterText: '',
+                    errorText: field.errorText,
+                    prefixIcon: const Icon(Icons.public),
+                    suffixIcon: const Icon(Icons.keyboard_arrow_down),
                   ),
-                  validator: (String? value) {
-                    if (ProfilePolicy.validateCountryCode(value ?? '') ==
-                        ProfileValidationIssue.countryCodeInvalid) {
-                      return l10n.profileValidationCountryInvalid;
-                    }
-                    return null;
-                  },
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: TextFormField(
-                  key: ProfilePage.cityFieldKey,
-                  controller: _cityController,
-                  maxLength: ProfilePolicy.maxCityLength,
-                  decoration: InputDecoration(
-                    labelText: l10n.profileCityLabel,
-                    hintText: l10n.profileCityHint,
-                    counterText: '',
+                  child: Text(
+                    displayCountry.isEmpty
+                        ? l10n.profileCountryCodeHint
+                        : displayCountry,
+                    style: theme.textTheme.bodyLarge,
                   ),
-                  validator: (String? value) {
-                    if (ProfilePolicy.validateCity(value) ==
-                        ProfileValidationIssue.cityTooLong) {
-                      return l10n.profileValidationCityTooLong;
-                    }
-                    return null;
-                  },
                 ),
-              ),
-            ],
+              );
+            },
+          ),
+          const SizedBox(height: 12),
+          TextFormField(
+            key: ProfilePage.cityFieldKey,
+            controller: _cityController,
+            readOnly: true,
+            maxLength: ProfilePolicy.maxCityLength,
+            decoration: InputDecoration(
+              labelText: l10n.profileCityLabel,
+              hintText: l10n.profileCityHint,
+              counterText: '',
+              prefixIcon: const Icon(Icons.location_city_outlined),
+              suffixIcon: _cityController.text.trim().isNotEmpty
+                  ? IconButton(
+                      icon: const Icon(Icons.clear),
+                      onPressed: () {
+                        setState(() => _cityController.clear());
+                      },
+                    )
+                  : const Icon(Icons.search),
+            ),
+            onTap: () async {
+              final picked = await showCityPickerSheet(
+                context: context,
+                countryCode: _countryCodeController.text,
+                initialCity: _cityController.text,
+              );
+              if (picked == null || !mounted) {
+                return;
+              }
+              setState(() {
+                _cityController.text = picked.name;
+                if (picked.latitude != null && picked.longitude != null) {
+                  _latitudeController.text = picked.latitude!.toStringAsFixed(4);
+                  _longitudeController.text = picked.longitude!.toStringAsFixed(4);
+                }
+              });
+            },
+            validator: (String? value) {
+              if (ProfilePolicy.validateCity(value) ==
+                  ProfileValidationIssue.cityTooLong) {
+                return l10n.profileValidationCityTooLong;
+              }
+              return null;
+            },
           ),
           const SizedBox(height: 12),
           SwitchListTile.adaptive(
@@ -970,8 +1031,6 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
   static const List<ProfileGender> _selectableGenders = <ProfileGender>[
     ProfileGender.woman,
     ProfileGender.man,
-    ProfileGender.nonBinary,
-    ProfileGender.preferNotToSay,
   ];
 
   String _genderLabel(AppLocalizations l10n, ProfileGender gender) {

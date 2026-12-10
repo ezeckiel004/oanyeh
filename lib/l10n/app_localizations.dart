@@ -1699,14 +1699,32 @@ abstract class AppLocalizations {
   /// No description provided for @profileCountryCodeLabel.
   ///
   /// In fr, this message translates to:
-  /// **'Pays (code ISO à 2 lettres)'**
+  /// **'Pays'**
   String get profileCountryCodeLabel;
 
   /// No description provided for @profileCountryCodeHint.
   ///
   /// In fr, this message translates to:
-  /// **'FR'**
+  /// **'Choisir un pays'**
   String get profileCountryCodeHint;
+
+  /// No description provided for @profileCountryPickerTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir votre pays'**
+  String get profileCountryPickerTitle;
+
+  /// No description provided for @profileCountrySearchHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher un pays (ex. France, Côte d\'Ivoire…)'**
+  String get profileCountrySearchHint;
+
+  /// No description provided for @profileCountryEmptyResult.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun pays trouvé pour cette recherche.'**
+  String get profileCountryEmptyResult;
 
   /// No description provided for @profileCityLabel.
   ///
@@ -1717,8 +1735,44 @@ abstract class AppLocalizations {
   /// No description provided for @profileCityHint.
   ///
   /// In fr, this message translates to:
-  /// **'Lyon'**
+  /// **'Choisir ou rechercher une ville'**
   String get profileCityHint;
+
+  /// No description provided for @profileCityPickerTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir votre ville'**
+  String get profileCityPickerTitle;
+
+  /// No description provided for @profileCitySearchHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tapez au moins 2 lettres (ex. Lyon, Abidjan…)'**
+  String get profileCitySearchHint;
+
+  /// No description provided for @profileCitySearchHelper.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recherche en direct selon le pays sélectionné.'**
+  String get profileCitySearchHelper;
+
+  /// No description provided for @profileCityEmptyResult.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune ville trouvée dans l\'annuaire.'**
+  String get profileCityEmptyResult;
+
+  /// No description provided for @profileCityUseCustom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Utiliser « {city} »'**
+  String profileCityUseCustom(String city);
+
+  /// No description provided for @profileCityClearAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Effacer la ville'**
+  String get profileCityClearAction;
 
   /// No description provided for @profileRadiusToggleTitle.
   ///

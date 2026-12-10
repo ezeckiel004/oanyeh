@@ -60,6 +60,9 @@ void main() {
         final container = ProviderContainer(
           overrides: <Override>[
             profileRepositoryProvider.overrideWithValue(fakeRepo),
+            locationLookupServiceProvider.overrideWithValue(
+              const _FakeLocationLookupService(results: <CitySuggestion>[]),
+            ),
           ],
         );
         addTearDown(container.dispose);
@@ -105,10 +108,17 @@ void main() {
           find.byKey(ProfilePage.bioFieldKey),
           'À la recherche de profondeur.',
         );
+        await tester.ensureVisible(find.byKey(ProfilePage.cityFieldKey));
+        await tester.tap(find.byKey(ProfilePage.cityFieldKey));
+        await tester.pumpAndSettle();
         await tester.enterText(
-          find.byKey(ProfilePage.cityFieldKey),
+          find.byKey(const Key('profile_city_search_field')),
           'Lyon',
         );
+        await tester.pump(const Duration(milliseconds: 350));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('profile_city_use_custom_tile')));
+        await tester.pumpAndSettle();
 
         // Enable optional geographic radius & coordinates (D7).
         await tester.ensureVisible(find.byKey(ProfilePage.radiusToggleKey));
@@ -667,5 +677,106 @@ void main() {
         expect(fakeRepo.upsertMyProfileCalls, 1);
       },
     );
+
+    testWidgets(
+      'displays only Femme/Homme and supports interactive Country & City pickers',
+      (WidgetTester tester) async {
+        final fakeRepo = FakeProfileRepository();
+        final fakeLocationLookup = _FakeLocationLookupService(
+          results: const <CitySuggestion>[
+            CitySuggestion(
+              name: 'Abidjan',
+              countryCode: 'CI',
+              region: 'Lagunes',
+              latitude: 5.3599,
+              longitude: -4.0083,
+            ),
+          ],
+        );
+        final container = ProviderContainer(
+          overrides: [
+            profileRepositoryProvider.overrideWithValue(fakeRepo),
+            locationLookupServiceProvider.overrideWithValue(fakeLocationLookup),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        await tester.pumpWidget(_buildTestRouterApp(container: container));
+        await tester.pumpAndSettle();
+
+        // Only Femme & Homme should be selectable.
+        expect(find.text('Femme'), findsWidgets);
+        expect(find.text('Homme'), findsWidgets);
+        expect(find.text('Non-binaire'), findsNothing);
+        expect(find.text('Je préfère ne pas répondre'), findsNothing);
+
+        // Open Country Picker and choose Côte d'Ivoire (CI).
+        await tester.ensureVisible(find.byKey(ProfilePage.countryCodeFieldKey));
+        await tester.tap(find.byKey(ProfilePage.countryCodeFieldKey));
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byKey(const Key('profile_country_search_field')),
+          'Ivoire',
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text("Côte d'Ivoire"));
+        await tester.pumpAndSettle();
+
+        // Open City Picker, search Abidjan via API, and select it.
+        await tester.ensureVisible(find.byKey(ProfilePage.cityFieldKey));
+        await tester.tap(find.byKey(ProfilePage.cityFieldKey));
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byKey(const Key('profile_city_search_field')),
+          'Abidjan',
+        );
+        await tester.pump(const Duration(milliseconds: 350));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Lagunes'));
+        await tester.pumpAndSettle();
+
+        // Fill required fields & save.
+        await tester.ensureVisible(find.byKey(ProfilePage.displayNameFieldKey));
+        await tester.enterText(
+          find.byKey(ProfilePage.displayNameFieldKey),
+          'Ezeckiel',
+        );
+        final intentionChip = find.byKey(
+          const Key('profile_intention_serious_relationship'),
+        );
+        await tester.ensureVisible(intentionChip);
+        await tester.tap(intentionChip);
+        final valueChip = find.byKey(const Key('profile_value_honesty'));
+        await tester.ensureVisible(valueChip);
+        await tester.tap(valueChip);
+
+        await tester.ensureVisible(find.byKey(ProfilePage.saveButtonKey));
+        await tester.tap(find.byKey(ProfilePage.saveButtonKey));
+        await tester.pumpAndSettle();
+
+        expect(fakeRepo.lastUpsertInput?.countryCode, 'CI');
+        expect(fakeRepo.lastUpsertInput?.city, 'Abidjan');
+      },
+    );
   });
+}
+
+class _FakeLocationLookupService implements LocationLookupService {
+  const _FakeLocationLookupService({required this.results});
+
+  final List<CitySuggestion> results;
+
+  @override
+  Future<List<CitySuggestion>> searchCities({
+    required String query,
+    required String countryCode,
+  }) async {
+    return results
+        .where(
+          (CitySuggestion c) =>
+              c.countryCode == countryCode &&
+              c.name.toLowerCase().contains(query.toLowerCase()),
+        )
+        .toList();
+  }
 }

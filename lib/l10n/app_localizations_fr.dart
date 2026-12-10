@@ -962,16 +962,49 @@ class AppLocalizationsFr extends AppLocalizations {
       'Par défaut, les suggestions sont filtrées par pays. Vos coordonnées GPS ne sont jamais partagées aux autres membres.';
 
   @override
-  String get profileCountryCodeLabel => 'Pays (code ISO à 2 lettres)';
+  String get profileCountryCodeLabel => 'Pays';
 
   @override
-  String get profileCountryCodeHint => 'FR';
+  String get profileCountryCodeHint => 'Choisir un pays';
+
+  @override
+  String get profileCountryPickerTitle => 'Choisir votre pays';
+
+  @override
+  String get profileCountrySearchHint =>
+      'Rechercher un pays (ex. France, Côte d\'Ivoire…)';
+
+  @override
+  String get profileCountryEmptyResult =>
+      'Aucun pays trouvé pour cette recherche.';
 
   @override
   String get profileCityLabel => 'Ville (facultatif)';
 
   @override
-  String get profileCityHint => 'Lyon';
+  String get profileCityHint => 'Choisir ou rechercher une ville';
+
+  @override
+  String get profileCityPickerTitle => 'Choisir votre ville';
+
+  @override
+  String get profileCitySearchHint =>
+      'Tapez au moins 2 lettres (ex. Lyon, Abidjan…)';
+
+  @override
+  String get profileCitySearchHelper =>
+      'Recherche en direct selon le pays sélectionné.';
+
+  @override
+  String get profileCityEmptyResult => 'Aucune ville trouvée dans l\'annuaire.';
+
+  @override
+  String profileCityUseCustom(String city) {
+    return 'Utiliser « $city »';
+  }
+
+  @override
+  String get profileCityClearAction => 'Effacer la ville';
 
   @override
   String get profileRadiusToggleTitle =>
