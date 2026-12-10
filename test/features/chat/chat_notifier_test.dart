@@ -26,10 +26,14 @@ class FakeChatRepository implements ChatRepository {
   AppFailure? nextConversationsError;
   AppFailure? nextMessagesError;
   AppFailure? nextSendError;
+  AppFailure? nextAiPromptError;
+  AppFailure? nextToggleAiError;
 
   int listConversationsCalls = 0;
   int listMessagesCalls = 0;
   int sendMessageRestCalls = 0;
+  int triggerAiPromptCalls = 0;
+  int toggleAiCompanionCalls = 0;
   int markReadRestCalls = 0;
   int clearUserCacheCalls = 0;
 
@@ -37,6 +41,9 @@ class FakeChatRepository implements ChatRepository {
   String? lastRestSentBody;
   String? lastRestSentClientId;
   String? lastMarkedReadRestId;
+  AiChatPromptType? lastAiPromptType;
+  String? lastAiUserPrompt;
+  bool? lastToggledAiEnabled;
 
   Future<ChatMessage> Function({
     required String conversationId,
@@ -113,6 +120,41 @@ class FakeChatRepository implements ChatRepository {
       createdAt: DateTime.utc(2026, 11, 28, 12, 0),
       clientMessageId: clientMessageId,
     );
+  }
+
+  @override
+  Future<ChatMessage> triggerAiPrompt({
+    required String conversationId,
+    required AiChatPromptType promptType,
+    String? userPrompt,
+  }) async {
+    triggerAiPromptCalls++;
+    lastAiPromptType = promptType;
+    lastAiUserPrompt = userPrompt;
+    if (nextAiPromptError != null) {
+      throw nextAiPromptError!;
+    }
+    return ChatMessage(
+      messageId: 'ai-msg-$triggerAiPromptCalls',
+      conversationId: conversationId,
+      senderId: ChatMessage.aiCompanionSentinelId,
+      senderType: MessageSenderType.aiCompanion,
+      body: 'Oanyeh suggestion (${promptType.wireName})',
+      createdAt: DateTime.utc(2026, 11, 28, 12, 5),
+    );
+  }
+
+  @override
+  Future<bool> toggleAiCompanion({
+    required String conversationId,
+    required bool enabled,
+  }) async {
+    toggleAiCompanionCalls++;
+    lastToggledAiEnabled = enabled;
+    if (nextToggleAiError != null) {
+      throw nextToggleAiError!;
+    }
+    return enabled;
   }
 
   @override

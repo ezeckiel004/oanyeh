@@ -185,6 +185,64 @@ abstract final class RevelationMapper {
     return null;
   }
 
+  static TierRevelation tierRevelationFromJson(Map<String, Object?> json) {
+    final rawItems = (json['items'] as List<Object?>?) ?? const <Object?>[];
+    final parsedItems = rawItems
+        .map(_asStringMap)
+        .whereType<Map<String, Object?>>()
+        .map(_questionPairFromMap)
+        .toList()
+      ..sort(
+        (RevealedQuestionPair a, RevealedQuestionPair b) =>
+            a.orderIndex.compareTo(b.orderIndex),
+      );
+    return TierRevelation(
+      journeyId: json['journeyId']?.toString() ?? '',
+      tierNumber: _asInt(json['tierNumber']) ?? 1,
+      totalTiers: _asInt(json['totalTiers']) ?? 30,
+      revealedAt: _asDateTime(json['revealedAt']) ?? DateTime.now().toUtc(),
+      nextTierUnlocked: (json['nextTierUnlocked'] as bool?) ?? false,
+      nextTierNumber: _asInt(json['nextTierNumber']),
+      items: List<RevealedQuestionPair>.unmodifiable(parsedItems),
+    );
+  }
+
+  static RevealedQuestionPair _questionPairFromMap(Map<String, Object?> map) {
+    return RevealedQuestionPair(
+      journeyQuestionId: map['journeyQuestionId']?.toString() ?? '',
+      orderIndex: _asInt(map['orderIndex']) ?? 1,
+      category: _parseWireCategory(map['category']?.toString()),
+      promptText: map['promptText']?.toString() ?? '',
+      myAnswer: _revealedAnswerFromMap(_asStringMap(map['myAnswer'])),
+      partnerAnswer: _revealedAnswerFromMap(_asStringMap(map['partnerAnswer'])),
+    );
+  }
+
+  static RevealedAnswer _revealedAnswerFromMap(Map<String, Object?>? map) {
+    return RevealedAnswer(
+      answerId: map?['answerId']?.toString() ?? '',
+      selectedOptionKey: map?['selectedOptionKey']?.toString(),
+      selectedOptionLabel: map?['selectedOptionLabel']?.toString(),
+      textResponse: map?['textResponse']?.toString(),
+      submittedAt: _asDateTime(map?['submittedAt']) ?? DateTime.now().toUtc(),
+    );
+  }
+
+  static RevelationQuestionCategory _parseWireCategory(String? raw) {
+    return switch (raw?.trim().toUpperCase()) {
+      'DAILY_LIFE' => RevelationQuestionCategory.dailyLife,
+      'VALUES' => RevelationQuestionCategory.coreValues,
+      'COMMUNICATION' => RevelationQuestionCategory.communication,
+      'RELATIONSHIP_VISION' => RevelationQuestionCategory.relationshipVision,
+      'FAITH_AND_MEANING' => RevelationQuestionCategory.faithAndMeaning,
+      'FUTURE_PLANS' => RevelationQuestionCategory.futurePlans,
+      'HUMOR_AND_FUN' => RevelationQuestionCategory.humorAndFun,
+      'SCENARIOS_AND_DILEMMAS' =>
+        RevelationQuestionCategory.scenariosAndDilemmas,
+      _ => RevelationQuestionCategory.unknown,
+    };
+  }
+
   static RevelationSummaryStatus _parseWireSummaryStatus(String? raw) {
     return switch (raw?.trim().toUpperCase()) {
       'PENDING' => RevelationSummaryStatus.pending,

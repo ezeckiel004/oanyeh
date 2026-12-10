@@ -392,7 +392,9 @@ void main() {
           '/api/v1/journeys/j-1/tiers/3/questions/q-1/answer',
         );
         expect(options.method, 'POST');
-        sentBody = jsonDecode(options.data as String) as Map<String, dynamic>;
+        sentBody = options.data is Map<String, dynamic>
+            ? options.data as Map<String, dynamic>
+            : jsonDecode(options.data as String) as Map<String, dynamic>;
 
         if (mode == 409) {
           return MockDioHttpClientAdapter.jsonResponse(

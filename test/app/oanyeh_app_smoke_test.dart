@@ -64,6 +64,14 @@ void main() {
           AppRoutes.discovery,
         );
 
+        // Authenticated visit to welcome ('/') redirects automatically to /discovery.
+        router.go(AppRoutes.welcome);
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(
+          router.routerDelegate.currentConfiguration.uri.path,
+          AppRoutes.discovery,
+        );
+
         // Unmount widget tree before test end so repeating animation timers dispose cleanly.
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pump(const Duration(seconds: 1));

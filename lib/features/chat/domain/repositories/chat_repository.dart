@@ -1,3 +1,4 @@
+import '../entities/chat_enums.dart';
 import '../entities/chat_message.dart';
 import '../entities/conversation_item.dart';
 
@@ -18,6 +19,17 @@ abstract interface class ChatRepository {
     required String conversationId,
     required String body,
     String? clientMessageId,
+  });
+
+  Future<ChatMessage> triggerAiPrompt({
+    required String conversationId,
+    required AiChatPromptType promptType,
+    String? userPrompt,
+  });
+
+  Future<bool> toggleAiCompanion({
+    required String conversationId,
+    required bool enabled,
   });
 
   Future<void> markReadRest({

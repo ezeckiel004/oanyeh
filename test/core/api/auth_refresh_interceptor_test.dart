@@ -226,5 +226,49 @@ void main() {
       expect(refreshCalls, 1);
       expect(mainCalls, 2);
     });
+
+    test(
+      'preserves tokens and skips onSessionExpired when refresh fails on timeout',
+      () async {
+        final storage = InMemoryTokenStorage(
+          accessToken: 'expired-access',
+          refreshToken: 'refresh-1',
+        );
+        final mainDio = Dio(BaseOptions(baseUrl: 'https://api.test'));
+        final refreshDio = Dio(BaseOptions(baseUrl: 'https://api.test'));
+        var sessionExpiredCalls = 0;
+
+        mainDio.httpClientAdapter = MockDioHttpClientAdapter((_, _) async {
+          return MockDioHttpClientAdapter.jsonResponse(
+            <String, dynamic>{'errorCode': 'TOKEN_EXPIRED'},
+            statusCode: 401,
+          );
+        });
+
+        refreshDio.httpClientAdapter = MockDioHttpClientAdapter((options, _) {
+          throw DioException.receiveTimeout(
+            timeout: const Duration(seconds: 45),
+            requestOptions: options,
+          );
+        });
+
+        final client = DioClient(
+          tokenStorage: storage,
+          dio: mainDio,
+          refreshDio: refreshDio,
+          onSessionExpired: () => sessionExpiredCalls++,
+        );
+
+        await expectLater(
+          client.dio.get<Map<String, dynamic>>('/api/v1/auth/me'),
+          throwsA(isA<DioException>()),
+        );
+
+        expect(sessionExpiredCalls, 0);
+        expect(storage.clearCallCount, 0);
+        expect(await storage.readAccessToken(), 'expired-access');
+        expect(await storage.readRefreshToken(), 'refresh-1');
+      },
+    );
   });
 }

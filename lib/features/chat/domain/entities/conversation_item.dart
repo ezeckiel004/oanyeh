@@ -39,6 +39,7 @@ class ConversationItem {
     required this.isReadOnly,
     required this.unreadCount,
     required this.partner,
+    this.aiCompanionEnabled = true,
     this.lastMessage,
     this.lastMessageAt,
   });
@@ -46,6 +47,7 @@ class ConversationItem {
   final String conversationId;
   final String matchId;
   final bool isReadOnly;
+  final bool aiCompanionEnabled;
   final int unreadCount;
   final ChatMessage? lastMessage;
   final DateTime? lastMessageAt;
@@ -55,6 +57,7 @@ class ConversationItem {
     String? conversationId,
     String? matchId,
     bool? isReadOnly,
+    bool? aiCompanionEnabled,
     int? unreadCount,
     ChatMessage? lastMessage,
     bool clearLastMessage = false,
@@ -66,6 +69,7 @@ class ConversationItem {
       conversationId: conversationId ?? this.conversationId,
       matchId: matchId ?? this.matchId,
       isReadOnly: isReadOnly ?? this.isReadOnly,
+      aiCompanionEnabled: aiCompanionEnabled ?? this.aiCompanionEnabled,
       unreadCount: unreadCount ?? this.unreadCount,
       lastMessage:
           clearLastMessage ? null : (lastMessage ?? this.lastMessage),
@@ -82,6 +86,7 @@ class ConversationItem {
             other.conversationId == conversationId &&
             other.matchId == matchId &&
             other.isReadOnly == isReadOnly &&
+            other.aiCompanionEnabled == aiCompanionEnabled &&
             other.unreadCount == unreadCount &&
             other.lastMessage == lastMessage &&
             other.lastMessageAt == lastMessageAt &&
@@ -93,6 +98,7 @@ class ConversationItem {
         conversationId,
         matchId,
         isReadOnly,
+        aiCompanionEnabled,
         unreadCount,
         lastMessage,
         lastMessageAt,
@@ -128,11 +134,13 @@ class MessageCursorPage {
     required this.items,
     required this.hasMore,
     this.nextCursor,
+    this.aiCompanionEnabled,
   });
 
   final List<ChatMessage> items;
   final String? nextCursor;
   final bool hasMore;
+  final bool? aiCompanionEnabled;
 
   @override
   bool operator ==(Object other) {
@@ -140,11 +148,13 @@ class MessageCursorPage {
         other is MessageCursorPage &&
             _messageListEquals(other.items, items) &&
             other.nextCursor == nextCursor &&
-            other.hasMore == hasMore;
+            other.hasMore == hasMore &&
+            other.aiCompanionEnabled == aiCompanionEnabled;
   }
 
   @override
-  int get hashCode => Object.hash(Object.hashAll(items), nextCursor, hasMore);
+  int get hashCode =>
+      Object.hash(Object.hashAll(items), nextCursor, hasMore, aiCompanionEnabled);
 }
 
 bool _conversationListEquals(

@@ -28,5 +28,7 @@
   "errorValidation": "Certains champs sont invalides. Vérifiez votre saisie.",
   "errorRateLimit": "Trop de tentatives. Patientez quelques instants avant de réessayer.",
   "errorDailySuggestionLimit": "Vous avez atteint la limite quotidienne de suggestions. Revenez demain.",
+  "errorDailyTierLimit": "Vous avez complété vos 2 paliers du jour ensemble. Prochain palier disponible après minuit UTC.",
+  "errorAiCompanionUnavailable": "Le compagnon IA Oanyeh est momentanément indisponible.",
   "errorInternal": "Une erreur inattendue est survenue. Veuillez réessayer."
 }

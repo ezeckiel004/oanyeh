@@ -99,6 +99,114 @@ class ChatRemoteDataSource {
     });
   }
 
+  Future<Map<String, dynamic>> listConversationsRaw({
+    int page = 1,
+    int limit = 20,
+  }) {
+    return dioClient.runGuarded((dio) async {
+      final response = await dio.get<Map<String, dynamic>>(
+        '/api/v1/conversations',
+        queryParameters: <String, dynamic>{
+          'page': page,
+          'limit': limit,
+        },
+      );
+      final data = response.data;
+      if (data == null) {
+        throw const AppFailure.unexpected(
+          detail: 'Empty conversations response',
+        );
+      }
+      return data;
+    });
+  }
+
+  Future<Map<String, dynamic>> listMessagesRaw({
+    required String conversationId,
+    String? cursor,
+    int limit = 30,
+  }) {
+    return dioClient.runGuarded((dio) async {
+      final response = await dio.get<Map<String, dynamic>>(
+        '/api/v1/conversations/$conversationId/messages',
+        queryParameters: <String, dynamic>{
+          if (cursor != null && cursor.isNotEmpty) 'cursor': cursor,
+          'limit': limit,
+        },
+      );
+      final data = response.data;
+      if (data == null) {
+        throw const AppFailure.unexpected(
+          detail: 'Empty conversation messages response',
+        );
+      }
+      return data;
+    });
+  }
+
+  Future<Map<String, dynamic>> sendMessageRaw({
+    required String conversationId,
+    required String body,
+  }) {
+    return dioClient.runGuarded((dio) async {
+      final response = await dio.post<Map<String, dynamic>>(
+        '/api/v1/conversations/$conversationId/messages',
+        data: <String, dynamic>{'body': body},
+      );
+      final data = response.data;
+      if (data == null) {
+        throw const AppFailure.unexpected(
+          detail: 'Empty send message response',
+        );
+      }
+      return data;
+    });
+  }
+
+  Future<Map<String, dynamic>> triggerAiPromptRaw({
+    required String conversationId,
+    required String promptKind,
+    String? userPrompt,
+  }) {
+    return dioClient.runGuarded((dio) async {
+      final trimmedPrompt = userPrompt?.trim();
+      final response = await dio.post<Map<String, dynamic>>(
+        '/api/v1/conversations/$conversationId/ai-prompt',
+        data: <String, dynamic>{
+          'promptKind': promptKind,
+          if (trimmedPrompt != null && trimmedPrompt.isNotEmpty)
+            'userPrompt': trimmedPrompt,
+        },
+      );
+      final data = response.data;
+      if (data == null) {
+        throw const AppFailure.unexpected(
+          detail: 'Empty AI prompt response',
+        );
+      }
+      return data;
+    });
+  }
+
+  Future<Map<String, dynamic>> toggleAiCompanionRaw({
+    required String conversationId,
+    required bool enabled,
+  }) {
+    return dioClient.runGuarded((dio) async {
+      final response = await dio.patch<Map<String, dynamic>>(
+        '/api/v1/conversations/$conversationId/ai-companion',
+        data: <String, dynamic>{'enabled': enabled},
+      );
+      final data = response.data;
+      if (data == null) {
+        throw const AppFailure.unexpected(
+          detail: 'Empty AI companion toggle response',
+        );
+      }
+      return data;
+    });
+  }
+
   /// Resolves current user ID via `/api/v1/auth/me` or safe JWT `sub` claim
   /// fallback without logging any credentials (R7).
   ///

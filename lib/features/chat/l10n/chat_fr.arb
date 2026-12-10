@@ -74,5 +74,14 @@
     }
   },
   "chatThreadTodayLabel": "Aujourd'hui",
-  "chatThreadYesterdayLabel": "Hier"
+  "chatThreadYesterdayLabel": "Hier",
+  "chatThreadInputHintWithAi": "Écrire un message ou @Oanyeh…",
+  "chatAiCompanionLabel": "Oanyeh · Compagnon IA",
+  "chatAiPauseTooltip": "Mettre Oanyeh en pause",
+  "chatAiResumeTooltip": "Réactiver Oanyeh",
+  "chatAiThinkingIndicator": "Oanyeh réfléchit…",
+  "chatAiQuickIcebreaker": "Brise-glace",
+  "chatAiQuickFunQuestion": "Question drôle",
+  "chatAiQuickJourneyReflect": "Reflet parcours",
+  "chatAiPausedNotice": "Interventions automatiques d'Oanyeh en pause (vous pouvez toujours l'appeler avec @Oanyeh ou les boutons ci-dessous)."
 }

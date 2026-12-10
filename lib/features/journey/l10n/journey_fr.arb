@@ -143,5 +143,49 @@
   "journeyEmptyQuestionsTitle": "Aucune question disponible pour ce palier",
   "journeyClosedUnmatchedBanner": "Ce parcours a été clôturé suite à la fin du match.",
   "journeyClosedBlockedBanner": "Ce parcours n'est plus accessible.",
-  "journeyCompletedAllTiersBanner": "Félicitations ! Vous avez complété les 5 paliers de ce parcours."
+  "journeyCompletedAllTiersBanner": "Félicitations ! Vous avez complété tous les paliers de ce parcours.",
+  "journeyCategoryHumorAndFun": "Humour & Fun",
+  "journeyCategoryScenariosAndDilemmas": "Scénarios & Dilemmes",
+  "journeyQuestionAiBadge": "Personnalisée par IA",
+  "journeyChapterChipLabel": "Ch. {chapter}",
+  "@journeyChapterChipLabel": {
+    "placeholders": {
+      "chapter": {
+        "type": "int"
+      }
+    }
+  },
+  "journeyChapterHeaderTitle": "Chapitre {chapter} · {title}",
+  "@journeyChapterHeaderTitle": {
+    "placeholders": {
+      "chapter": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "journeyDailyLimitTitle": "Pause quotidienne atteinte",
+  "journeyDailyLimitProgress": "{completed} / {limit} paliers complétés aujourd'hui",
+  "@journeyDailyLimitProgress": {
+    "placeholders": {
+      "completed": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "journeyDailyLimitBodyFallback": "Vous avez atteint le rythme maximum de 2 paliers par jour. Prenez le temps d'échanger dans le chat avant minuit UTC.",
+  "journeyDailyLimitBodyWithTime": "Prochain palier disponible à {time}. D'ici là, discutez ensemble avec Oanyeh dans le chat.",
+  "@journeyDailyLimitBodyWithTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "journeyDailyLimitChatAction": "Continuer dans la discussion"
 }

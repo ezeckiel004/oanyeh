@@ -117,6 +117,10 @@ class _RevelationPageState extends ConsumerState<RevelationPage> {
         l10n.revelationCategoryFaithAndMeaning,
       RevelationQuestionCategory.futurePlans =>
         l10n.revelationCategoryFuturePlans,
+      RevelationQuestionCategory.humorAndFun =>
+        l10n.journeyCategoryHumorAndFun,
+      RevelationQuestionCategory.scenariosAndDilemmas =>
+        l10n.journeyCategoryScenariosAndDilemmas,
       RevelationQuestionCategory.unknown => l10n.revelationCategoryGeneral,
     };
   }
@@ -452,6 +456,12 @@ class _RevelationPageState extends ConsumerState<RevelationPage> {
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: OanyehColors.rose.withValues(alpha: 0.85),
                   ),
+                ),
+                const SizedBox(height: 12),
+                OanyehButton(
+                  label: l10n.revelationOpenChatAction,
+                  variant: OanyehButtonVariant.outlined,
+                  onPressed: () => context.go(AppRoutes.conversations),
                 ),
               ],
             ],

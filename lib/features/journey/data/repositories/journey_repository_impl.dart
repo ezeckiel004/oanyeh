@@ -22,20 +22,21 @@ class JourneyRepositoryImpl implements JourneyRepository {
     int page = 1,
     int limit = 20,
   }) async {
-    final dto = await remoteDataSource.listMyJourneys(page: page, limit: limit);
-    return JourneyMapper.toJourneyListPage(dto);
+    final json =
+        await remoteDataSource.listMyJourneysRaw(page: page, limit: limit);
+    return JourneyMapper.journeyListPageFromJson(json);
   }
 
   @override
   Future<JourneyDetail> getJourneyByMatch(String matchId) async {
-    final dto = await remoteDataSource.getJourneyByMatch(matchId);
-    return JourneyMapper.toJourneyDetail(dto);
+    final json = await remoteDataSource.getJourneyByMatchRaw(matchId);
+    return JourneyMapper.journeyDetailFromJson(json);
   }
 
   @override
   Future<JourneyDetail> getJourneyDetail(String journeyId) async {
-    final dto = await remoteDataSource.getJourneyDetail(journeyId);
-    return JourneyMapper.toJourneyDetail(dto);
+    final json = await remoteDataSource.getJourneyDetailRaw(journeyId);
+    return JourneyMapper.journeyDetailFromJson(json);
   }
 
   @override
@@ -43,22 +44,22 @@ class JourneyRepositoryImpl implements JourneyRepository {
     required String journeyId,
     required int tierNumber,
   }) async {
-    final dto = await remoteDataSource.getTierDetail(
+    final json = await remoteDataSource.getTierDetailRaw(
       journeyId: journeyId,
       tierNumber: tierNumber,
     );
-    return JourneyMapper.toTierDetail(dto);
+    return JourneyMapper.tierDetailFromJson(json);
   }
 
   @override
   Future<SubmitAnswerOutcome> submitAnswer(SubmitAnswerInput input) async {
-    final dto = await remoteDataSource.submitAnswer(
+    final json = await remoteDataSource.submitAnswerRaw(
       journeyId: input.journeyId,
       tierNumber: input.tierNumber,
       journeyQuestionId: input.journeyQuestionId,
-      request: JourneyMapper.toSubmitAnswerRequest(input),
+      payload: JourneyMapper.submitAnswerPayloadFromInput(input),
     );
-    return JourneyMapper.toSubmitAnswerOutcome(dto);
+    return JourneyMapper.submitAnswerOutcomeFromJson(json);
   }
 
   @override

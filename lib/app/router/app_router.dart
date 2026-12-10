@@ -60,7 +60,8 @@ final appRouterProvider = Provider<GoRouter>((Ref ref) {
         return AppRoutes.login;
       }
       if (isAuthenticated &&
-          (location == AppRoutes.login ||
+          (location == AppRoutes.welcome ||
+              location == AppRoutes.login ||
               location == AppRoutes.register ||
               location == AppRoutes.verifyEmail)) {
         return AppRoutes.discovery;

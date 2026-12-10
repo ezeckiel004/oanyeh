@@ -14,6 +14,7 @@ import 'package:oanyeh/features/journey/domain/entities/journey_realtime_event.d
 import 'package:oanyeh/features/journey/presentation/journey_routes.dart';
 import 'package:oanyeh/features/journey/presentation/pages/journey_page.dart';
 import 'package:oanyeh/features/journey/presentation/providers/journey_notifier.dart';
+import 'package:oanyeh/features/journey/presentation/widgets/daily_limit_banner_card.dart';
 import 'package:oanyeh/features/journey/presentation/widgets/journey_question_card.dart';
 import 'package:oanyeh/features/journey/presentation/widgets/partner_waiting_banner.dart';
 import 'package:oanyeh/features/journey/presentation/widgets/question_option_tile.dart';
@@ -62,6 +63,10 @@ Widget _buildTestRouterApp({
       GoRoute(
         path: AppRoutes.matches,
         builder: (_, _) => const Scaffold(body: Text('MATCHES_TARGET')),
+      ),
+      GoRoute(
+        path: AppRoutes.conversations,
+        builder: (_, _) => const Scaffold(body: Text('CHAT_TARGET')),
       ),
     ],
   );
@@ -506,6 +511,118 @@ void main() {
           ),
           findsNothing,
         );
+      },
+    );
+
+    testWidgets(
+      'renders 6 chapter chips for 30 tiers, switches chapters, and shows DailyLimitBannerCard with chat CTA',
+      (WidgetTester tester) async {
+        final thirtyTiers = List<JourneyTierBadge>.generate(30, (int idx) {
+          final tierNumber = idx + 1;
+          final chapterNumber = ((tierNumber - 1) ~/ 5) + 1;
+          return JourneyTierBadge(
+            tierNumber: tierNumber,
+            chapterNumber: chapterNumber,
+            chapterTitle: 'Chapitre $chapterNumber',
+            status: tierNumber <= 6
+                ? (tierNumber < 6 ? TierStatus.completed : TierStatus.inProgress)
+                : TierStatus.locked,
+            questionsCount: 10,
+            myAnsweredCount: tierNumber < 6 ? 10 : 0,
+            partnerAnsweredCount: tierNumber < 6 ? 10 : 0,
+            isRevealed: tierNumber < 6,
+            isAiGenerated: tierNumber > 1,
+          );
+        });
+
+        final fakeRepo = FakeJourneyRepository()
+          ..journeyDetailResult = JourneyDetail(
+            journeyId: 'journey-30',
+            matchId: 'match-30',
+            mode: JourneyMode.dating,
+            faithMode: JourneyFaithMode.withFaith,
+            status: JourneyStatus.active,
+            currentTierNumber: 1,
+            totalTiers: 30,
+            startedAt: DateTime.utc(2026, 12, 10, 8, 0),
+            partner: const JourneyPartnerSummary(
+              userId: 'partner-1',
+              displayName: 'David',
+              age: 31,
+              city: 'Lyon',
+              countryCode: 'FR',
+              faithPreference: JourneyFaithMode.withFaith,
+            ),
+            tiers: thirtyTiers,
+            dailyTiersCompletedCount: 2,
+            dailyTierLimit: 2,
+            dailyLimitReached: true,
+            nextTierAvailableAt: DateTime.utc(2026, 12, 11, 0, 0),
+          )
+          ..tierDetails[1] = makeTierDetail(tierNumber: 1)
+          ..tierDetails[6] = TierDetail(
+            journeyId: 'journey-30',
+            tierNumber: 6,
+            totalTiers: 30,
+            status: TierStatus.inProgress,
+            isRevealed: false,
+            myAnsweredCount: 0,
+            partnerAnsweredCount: 0,
+            totalQuestions: 1,
+            summaryAvailable: false,
+            chapterNumber: 2,
+            chapterTitle: 'Chapitre 2',
+            isAiGenerated: true,
+            questions: <TierQuestion>[
+              const TierQuestion(
+                journeyQuestionId: 'q-ai-6',
+                orderIndex: 1,
+                category: QuestionCategory.humorAndFun,
+                questionType: JourneyQuestionType.openText,
+                promptText: 'Quelle invention du quotidien vous ferait rire ?',
+                options: <QuestionOption>[],
+                partnerHasAnswered: false,
+                isAiGenerated: true,
+              ),
+            ],
+          );
+
+        final container = ProviderContainer(
+          overrides: <Override>[
+            journeyRepositoryProvider.overrideWithValue(fakeRepo),
+          ],
+        );
+        addTearDown(() async {
+          container.dispose();
+          await fakeRepo.dispose();
+        });
+
+        await tester.pumpWidget(
+          _buildTestRouterApp(
+            container: container,
+            initialLocation: '/journeys/journey-30',
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(DailyLimitBannerCard.cardKey), findsOneWidget);
+        expect(find.text('Pause quotidienne atteinte'), findsOneWidget);
+        expect(find.byKey(TierProgressPath.chapterChipKey(1)), findsOneWidget);
+        expect(find.byKey(TierProgressPath.chapterChipKey(6)), findsOneWidget);
+
+        await tester.tap(find.byKey(TierProgressPath.chapterChipKey(2)));
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(TierProgressPath.nodeKey(6)), findsOneWidget);
+        expect(find.text('Personnalisée par IA'), findsOneWidget);
+        expect(find.text('Humour & Fun'), findsOneWidget);
+
+        await tester.ensureVisible(
+          find.byKey(DailyLimitBannerCard.openChatButtonKey),
+        );
+        await tester.tap(find.byKey(DailyLimitBannerCard.openChatButtonKey));
+        await tester.pumpAndSettle();
+        expect(find.text('CHAT_TARGET'), findsOneWidget);
       },
     );
   });

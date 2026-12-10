@@ -180,9 +180,26 @@ void main() {
         isFalse,
       );
 
+      final aiMsg = ChatMessage(
+        messageId: 'm-ai',
+        conversationId: 'c-1',
+        senderId: ChatMessage.aiCompanionSentinelId,
+        senderType: MessageSenderType.aiCompanion,
+        body: 'Et si vous exploriez ce sujet ?',
+        createdAt: DateTime.utc(2026, 11, 28, 12, 3),
+      );
+
+      expect(
+        ChatPolicy.isOwnMessage(
+          message: aiMsg,
+          currentUserId: 'me',
+          partnerUserId: 'partner-1',
+        ),
+        isFalse,
+      );
       expect(
         ChatPolicy.latestPartnerMessage(
-          <ChatMessage>[mine, partnerMsg, local],
+          <ChatMessage>[mine, partnerMsg, local, aiMsg],
           currentUserId: 'me',
           partnerUserId: 'partner-1',
         ),

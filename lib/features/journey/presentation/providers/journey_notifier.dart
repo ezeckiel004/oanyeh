@@ -369,8 +369,12 @@ class JourneyNotifier extends Notifier<JourneyState> {
         return;
       }
       final isLocked = failure.code == ApiErrorCode.tierLocked;
+      final isDailyLimit = failure.code == ApiErrorCode.dailyTierLimitReached;
       state = state.copyWith(
         isLoadingTier: false,
+        journey: isDailyLimit
+            ? currentJourney.copyWith(dailyLimitReached: true)
+            : currentJourney,
         actionFailure: failure,
         lockedTierAttempt: isLocked ? clampedTier : null,
         clearLockedTierAttempt: !isLocked,
@@ -528,6 +532,7 @@ class JourneyNotifier extends Notifier<JourneyState> {
         justRevealed: outcome.justRevealed,
         nextTierUnlocked: outcome.nextTierUnlocked,
         unlockedTierNumber: outcome.unlockedTierNumber,
+        nextTierAvailableAt: outcome.nextTierAvailableAt,
       );
 
       final shouldRedirect = outcome.justRevealed &&
@@ -687,6 +692,7 @@ class JourneyNotifier extends Notifier<JourneyState> {
     bool nextTierUnlocked = false,
     int? unlockedTierNumber,
     bool journeyCompleted = false,
+    DateTime? nextTierAvailableAt,
   }) {
     final updatedTiers = journey.tiers.map((JourneyTierBadge badge) {
       if (badge.tierNumber == tierNumber) {
@@ -718,10 +724,19 @@ class JourneyNotifier extends Notifier<JourneyState> {
         ? JourneyStatus.completed
         : journey.status;
 
+    final nextCompletedToday = justRevealed
+        ? (journey.dailyTiersCompletedCount + 1).clamp(0, journey.dailyTierLimit)
+        : journey.dailyTiersCompletedCount;
+    final limitReached =
+        nextTierAvailableAt != null ? true : journey.dailyLimitReached;
+
     return journey.copyWith(
       tiers: updatedTiers,
       currentTierNumber: nextCurrentTier,
       status: nextJourneyStatus,
+      dailyTiersCompletedCount: nextCompletedToday,
+      dailyLimitReached: limitReached,
+      nextTierAvailableAt: nextTierAvailableAt,
     );
   }
 }

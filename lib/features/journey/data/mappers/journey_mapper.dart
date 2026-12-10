@@ -341,6 +341,240 @@ abstract final class JourneyMapper {
     };
   }
 
+  static Map<String, Object?> submitAnswerPayloadFromInput(
+    SubmitAnswerInput input,
+  ) {
+    return <String, Object?>{
+      if (input.selectedOptionKey != null)
+        'selectedOptionKey': input.selectedOptionKey,
+      if (input.textResponse != null) 'textResponse': input.textResponse,
+    };
+  }
+
+  static JourneyListPage journeyListPageFromJson(Map<String, Object?> json) {
+    final rawItems = (json['items'] as List<Object?>?) ?? const <Object?>[];
+    final paginationMap =
+        _asStringMap(json['pagination']) ?? const <String, Object?>{};
+    return JourneyListPage(
+      items: rawItems
+          .map(_asStringMap)
+          .whereType<Map<String, Object?>>()
+          .map(_journeyListItemFromMap)
+          .toList(growable: false),
+      pagination: JourneyPagination(
+        page: _asInt(paginationMap['page']) ?? 1,
+        limit: _asInt(paginationMap['limit']) ?? 20,
+        total: _asInt(paginationMap['total']) ?? 0,
+        totalPages: _asInt(paginationMap['totalPages']) ?? 1,
+      ),
+    );
+  }
+
+  static JourneyListItem _journeyListItemFromMap(Map<String, Object?> map) {
+    return JourneyListItem(
+      journeyId: map['journeyId']?.toString() ?? '',
+      matchId: map['matchId']?.toString() ?? '',
+      mode: _parseWireMode(map['mode']?.toString()),
+      faithMode: _parseWireFaithMode(map['faithMode']?.toString()),
+      status: _parseWireJourneyStatus(map['status']?.toString() ?? ''),
+      currentTierNumber: _asInt(map['currentTierNumber']) ?? 1,
+      totalTiers: _asInt(map['totalTiers']) ?? 30,
+      partner: _partnerFromMap(_asStringMap(map['partner'])),
+      startedAt: _asDateTime(map['startedAt']) ?? DateTime.now().toUtc(),
+      completedAt: _asDateTime(map['completedAt']),
+    );
+  }
+
+  static JourneyDetail journeyDetailFromJson(Map<String, Object?> json) {
+    final rawTiers = (json['tiers'] as List<Object?>?) ?? const <Object?>[];
+    return JourneyDetail(
+      journeyId: json['journeyId']?.toString() ?? '',
+      matchId: json['matchId']?.toString() ?? '',
+      mode: _parseWireMode(json['mode']?.toString()),
+      faithMode: _parseWireFaithMode(json['faithMode']?.toString()),
+      status: _parseWireJourneyStatus(json['status']?.toString() ?? ''),
+      currentTierNumber: _asInt(json['currentTierNumber']) ?? 1,
+      totalTiers: _asInt(json['totalTiers']) ?? 30,
+      partner: _partnerFromMap(_asStringMap(json['partner'])),
+      tiers: rawTiers
+          .map(_asStringMap)
+          .whereType<Map<String, Object?>>()
+          .map(_tierBadgeFromMap)
+          .toList(growable: false),
+      startedAt: _asDateTime(json['startedAt']) ?? DateTime.now().toUtc(),
+      completedAt: _asDateTime(json['completedAt']),
+      dailyTiersCompletedCount: _asInt(json['dailyTiersCompletedCount']) ?? 0,
+      dailyTierLimit: _asInt(json['dailyTierLimit']) ?? 2,
+      dailyLimitReached: (json['dailyLimitReached'] as bool?) ?? false,
+      nextTierAvailableAt: _asDateTime(json['nextTierAvailableAt']),
+    );
+  }
+
+  static TierDetail tierDetailFromJson(Map<String, Object?> json) {
+    final rawQuestions =
+        (json['questions'] as List<Object?>?) ?? const <Object?>[];
+    final parsedQuestions = rawQuestions
+        .map(_asStringMap)
+        .whereType<Map<String, Object?>>()
+        .map(_tierQuestionFromMap)
+        .toList()
+      ..sort(
+        (TierQuestion a, TierQuestion b) =>
+            a.orderIndex.compareTo(b.orderIndex),
+      );
+
+    return TierDetail(
+      journeyId: json['journeyId']?.toString() ?? '',
+      tierNumber: _asInt(json['tierNumber']) ?? 1,
+      chapterNumber: _asInt(json['chapterNumber']),
+      chapterTitle: json['chapterTitle']?.toString(),
+      isAiGenerated: (json['isAiGenerated'] as bool?) ?? false,
+      totalTiers: _asInt(json['totalTiers']) ?? 30,
+      status: _parseWireTierStatus(json['status']?.toString()),
+      isRevealed: (json['isRevealed'] as bool?) ?? false,
+      myAnsweredCount: _asInt(json['myAnsweredCount']) ?? 0,
+      partnerAnsweredCount: _asInt(json['partnerAnsweredCount']) ?? 0,
+      totalQuestions: _asInt(json['totalQuestions']) ?? parsedQuestions.length,
+      summaryAvailable: (json['summaryAvailable'] as bool?) ?? false,
+      questions: List<TierQuestion>.unmodifiable(parsedQuestions),
+    );
+  }
+
+  static SubmitAnswerOutcome submitAnswerOutcomeFromJson(
+    Map<String, Object?> json,
+  ) {
+    return SubmitAnswerOutcome(
+      myAnswer: _myAnswerFromMap(_asStringMap(json['myAnswer'])),
+      tierNumber: _asInt(json['tierNumber']) ?? 1,
+      tierStatus: _parseWireTierStatus(json['tierStatus']?.toString()),
+      myAnsweredCount: _asInt(json['myAnsweredCount']) ?? 0,
+      totalQuestions: _asInt(json['totalQuestions']) ?? 0,
+      justRevealed: (json['justRevealed'] as bool?) ?? false,
+      nextTierUnlocked: (json['nextTierUnlocked'] as bool?) ?? false,
+      unlockedTierNumber: _asInt(json['unlockedTierNumber']),
+      nextTierAvailableAt: _asDateTime(json['nextTierAvailableAt']),
+    );
+  }
+
+  static JourneyPartnerSummary _partnerFromMap(Map<String, Object?>? map) {
+    return JourneyPartnerSummary(
+      userId: map?['userId']?.toString() ?? '',
+      displayName: map?['displayName']?.toString() ?? '',
+      age: _asInt(map?['age']) ?? 18,
+      city: map?['city']?.toString(),
+      countryCode: map?['countryCode']?.toString() ?? '',
+      avatarUrl: map?['avatarUrl']?.toString(),
+      faithPreference:
+          _parseWireFaithMode(map?['faithPreference']?.toString()),
+    );
+  }
+
+  static JourneyTierBadge _tierBadgeFromMap(Map<String, Object?> map) {
+    return JourneyTierBadge(
+      tierNumber: _asInt(map['tierNumber']) ?? 1,
+      chapterNumber: _asInt(map['chapterNumber']),
+      chapterTitle: map['chapterTitle']?.toString(),
+      isAiGenerated: (map['isAiGenerated'] as bool?) ?? false,
+      status: _parseWireTierStatus(map['status']?.toString()),
+      questionsCount: _asInt(map['questionsCount']) ?? 0,
+      myAnsweredCount: _asInt(map['myAnsweredCount']) ?? 0,
+      partnerAnsweredCount: _asInt(map['partnerAnsweredCount']) ?? 0,
+      isRevealed: (map['isRevealed'] as bool?) ?? false,
+      unlockedAt: _asDateTime(map['unlockedAt']),
+      completedAt: _asDateTime(map['completedAt']),
+    );
+  }
+
+  static TierQuestion _tierQuestionFromMap(Map<String, Object?> map) {
+    final rawOptions = (map['options'] as List<Object?>?) ?? const <Object?>[];
+    final sortedOptions = rawOptions
+        .map(_asStringMap)
+        .whereType<Map<String, Object?>>()
+        .map(
+          (Map<String, Object?> opt) => QuestionOption(
+            optionKey: opt['optionKey']?.toString() ?? '',
+            label: opt['label']?.toString() ?? '',
+            orderIndex: _asInt(opt['orderIndex']) ?? 0,
+          ),
+        )
+        .toList()
+      ..sort(
+        (QuestionOption a, QuestionOption b) =>
+            a.orderIndex.compareTo(b.orderIndex),
+      );
+    final rawMyAnswer = _asStringMap(map['myAnswer']);
+    return TierQuestion(
+      journeyQuestionId: map['journeyQuestionId']?.toString() ?? '',
+      orderIndex: _asInt(map['orderIndex']) ?? 1,
+      category: _parseWireCategory(map['category']?.toString()),
+      questionType: _parseWireQuestionType(map['questionType']?.toString()),
+      promptText: map['promptText']?.toString() ?? '',
+      helperText: map['helperText']?.toString(),
+      options: List<QuestionOption>.unmodifiable(sortedOptions),
+      myAnswer: rawMyAnswer == null ? null : _myAnswerFromMap(rawMyAnswer),
+      partnerHasAnswered: (map['partnerHasAnswered'] as bool?) ?? false,
+      isAiGenerated: (map['isAiGenerated'] as bool?) ?? false,
+    );
+  }
+
+  static MyQuestionAnswer _myAnswerFromMap(Map<String, Object?>? map) {
+    return MyQuestionAnswer(
+      answerId: map?['answerId']?.toString() ?? '',
+      selectedOptionKey: map?['selectedOptionKey']?.toString(),
+      selectedOptionLabel: map?['selectedOptionLabel']?.toString(),
+      textResponse: map?['textResponse']?.toString(),
+      submittedAt: _asDateTime(map?['submittedAt']) ?? DateTime.now().toUtc(),
+    );
+  }
+
+  static JourneyMode _parseWireMode(String? raw) {
+    return switch (raw?.trim().toUpperCase()) {
+      'DATING' => JourneyMode.dating,
+      'FRIENDSHIP' => JourneyMode.friendship,
+      _ => JourneyMode.unknown,
+    };
+  }
+
+  static JourneyFaithMode _parseWireFaithMode(String? raw) {
+    return switch (raw?.trim().toUpperCase()) {
+      'WITH_FAITH' => JourneyFaithMode.withFaith,
+      'WITHOUT_FAITH' => JourneyFaithMode.withoutFaith,
+      _ => JourneyFaithMode.unknown,
+    };
+  }
+
+  static TierStatus _parseWireTierStatus(String? raw) {
+    return switch (raw?.trim().toUpperCase()) {
+      'LOCKED' => TierStatus.locked,
+      'IN_PROGRESS' => TierStatus.inProgress,
+      'COMPLETED' => TierStatus.completed,
+      _ => TierStatus.unknown,
+    };
+  }
+
+  static QuestionCategory _parseWireCategory(String? raw) {
+    return switch (raw?.trim().toUpperCase()) {
+      'DAILY_LIFE' => QuestionCategory.dailyLife,
+      'VALUES' => QuestionCategory.coreValues,
+      'COMMUNICATION' => QuestionCategory.communication,
+      'RELATIONSHIP_VISION' => QuestionCategory.relationshipVision,
+      'FAITH_AND_MEANING' => QuestionCategory.faithAndMeaning,
+      'FUTURE_PLANS' => QuestionCategory.futurePlans,
+      'HUMOR_AND_FUN' => QuestionCategory.humorAndFun,
+      'SCENARIOS_AND_DILEMMAS' => QuestionCategory.scenariosAndDilemmas,
+      _ => QuestionCategory.unknown,
+    };
+  }
+
+  static JourneyQuestionType _parseWireQuestionType(String? raw) {
+    return switch (raw?.trim().toUpperCase()) {
+      'CHOICE_WITH_NOTE' => JourneyQuestionType.choiceWithNote,
+      'SINGLE_CHOICE' => JourneyQuestionType.singleChoice,
+      'OPEN_TEXT' => JourneyQuestionType.openText,
+      _ => JourneyQuestionType.unknown,
+    };
+  }
+
   static JourneyStatus _parseWireJourneyStatus(String raw) {
     return switch (raw.trim().toUpperCase()) {
       'ACTIVE' => JourneyStatus.active,

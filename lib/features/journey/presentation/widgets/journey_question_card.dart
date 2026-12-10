@@ -100,6 +100,9 @@ class _JourneyQuestionCardState extends State<JourneyQuestionCard> {
         l10n.journeyCategoryRelationshipVision,
       QuestionCategory.faithAndMeaning => l10n.journeyCategoryFaithAndMeaning,
       QuestionCategory.futurePlans => l10n.journeyCategoryFuturePlans,
+      QuestionCategory.humorAndFun => l10n.journeyCategoryHumorAndFun,
+      QuestionCategory.scenariosAndDilemmas =>
+        l10n.journeyCategoryScenariosAndDilemmas,
       QuestionCategory.unknown => l10n.journeyCategoryGeneral,
     };
   }
@@ -126,12 +129,48 @@ class _JourneyQuestionCardState extends State<JourneyQuestionCard> {
         Row(
           children: <Widget>[
             Expanded(
-              child: Text(
-                _categoryLabel(l10n, question.category),
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: OanyehColors.bordeaux,
-                  letterSpacing: 1.4,
-                ),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: <Widget>[
+                  Text(
+                    _categoryLabel(l10n, question.category),
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: OanyehColors.bordeaux,
+                      letterSpacing: 1.4,
+                    ),
+                  ),
+                  if (question.isAiGenerated)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: OanyehColors.orDoux.withValues(alpha: 0.2),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          const Icon(
+                            Icons.auto_awesome_rounded,
+                            size: 12,
+                            color: OanyehColors.bordeaux,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            l10n.journeyQuestionAiBadge,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: OanyehColors.nuit,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
               ),
             ),
             if (question.isAnsweredByMe)

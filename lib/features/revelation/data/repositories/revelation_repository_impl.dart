@@ -24,11 +24,11 @@ class RevelationRepositoryImpl implements RevelationRepository {
     required String journeyId,
     required int tierNumber,
   }) async {
-    final dto = await remoteDataSource.getTierRevelation(
+    final json = await remoteDataSource.getTierRevelationRaw(
       journeyId: journeyId,
       tierNumber: tierNumber,
     );
-    return RevelationMapper.toTierRevelation(dto);
+    return RevelationMapper.tierRevelationFromJson(json);
   }
 
   @override

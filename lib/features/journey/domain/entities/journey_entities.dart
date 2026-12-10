@@ -113,7 +113,7 @@ class JourneyPartnerSummary {
       );
 }
 
-/// Summary badge for one tier `1..5` along the journey path (R1, R2).
+/// Summary badge for one tier `1..30` along the journey path (R1, R2).
 class JourneyTierBadge {
   const JourneyTierBadge({
     required this.tierNumber,
@@ -122,11 +122,17 @@ class JourneyTierBadge {
     required this.myAnsweredCount,
     required this.partnerAnsweredCount,
     required this.isRevealed,
+    this.chapterNumber,
+    this.chapterTitle,
+    this.isAiGenerated = false,
     this.unlockedAt,
     this.completedAt,
   });
 
   final int tierNumber;
+  final int? chapterNumber;
+  final String? chapterTitle;
+  final bool isAiGenerated;
   final TierStatus status;
   final int questionsCount;
   final int myAnsweredCount;
@@ -137,6 +143,9 @@ class JourneyTierBadge {
 
   JourneyTierBadge copyWith({
     int? tierNumber,
+    int? chapterNumber,
+    String? chapterTitle,
+    bool? isAiGenerated,
     TierStatus? status,
     int? questionsCount,
     int? myAnsweredCount,
@@ -147,6 +156,9 @@ class JourneyTierBadge {
   }) {
     return JourneyTierBadge(
       tierNumber: tierNumber ?? this.tierNumber,
+      chapterNumber: chapterNumber ?? this.chapterNumber,
+      chapterTitle: chapterTitle ?? this.chapterTitle,
+      isAiGenerated: isAiGenerated ?? this.isAiGenerated,
       status: status ?? this.status,
       questionsCount: questionsCount ?? this.questionsCount,
       myAnsweredCount: myAnsweredCount ?? this.myAnsweredCount,
@@ -162,6 +174,9 @@ class JourneyTierBadge {
     return identical(this, other) ||
         other is JourneyTierBadge &&
             other.tierNumber == tierNumber &&
+            other.chapterNumber == chapterNumber &&
+            other.chapterTitle == chapterTitle &&
+            other.isAiGenerated == isAiGenerated &&
             other.status == status &&
             other.questionsCount == questionsCount &&
             other.myAnsweredCount == myAnsweredCount &&
@@ -174,6 +189,9 @@ class JourneyTierBadge {
   @override
   int get hashCode => Object.hash(
         tierNumber,
+        chapterNumber,
+        chapterTitle,
+        isAiGenerated,
         status,
         questionsCount,
         myAnsweredCount,
@@ -263,7 +281,7 @@ class JourneyListPage {
   int get hashCode => Object.hash(Object.hashAll(items), pagination);
 }
 
-/// Full duo journey overview including the 5 tier badges (R1, R2, R3).
+/// Full duo journey overview including the 30 tier badges & daily limit metadata (R1, R2, R3).
 class JourneyDetail {
   const JourneyDetail({
     required this.journeyId,
@@ -277,6 +295,10 @@ class JourneyDetail {
     required this.tiers,
     required this.startedAt,
     this.completedAt,
+    this.dailyTiersCompletedCount = 0,
+    this.dailyTierLimit = 2,
+    this.dailyLimitReached = false,
+    this.nextTierAvailableAt,
   });
 
   final String journeyId;
@@ -290,12 +312,21 @@ class JourneyDetail {
   final List<JourneyTierBadge> tiers;
   final DateTime startedAt;
   final DateTime? completedAt;
+  final int dailyTiersCompletedCount;
+  final int dailyTierLimit;
+  final bool dailyLimitReached;
+  final DateTime? nextTierAvailableAt;
 
   JourneyDetail copyWith({
     JourneyStatus? status,
     int? currentTierNumber,
     List<JourneyTierBadge>? tiers,
     DateTime? completedAt,
+    int? dailyTiersCompletedCount,
+    int? dailyTierLimit,
+    bool? dailyLimitReached,
+    DateTime? nextTierAvailableAt,
+    bool clearNextTierAvailableAt = false,
   }) {
     return JourneyDetail(
       journeyId: journeyId,
@@ -309,6 +340,13 @@ class JourneyDetail {
       tiers: tiers ?? this.tiers,
       startedAt: startedAt,
       completedAt: completedAt ?? this.completedAt,
+      dailyTiersCompletedCount:
+          dailyTiersCompletedCount ?? this.dailyTiersCompletedCount,
+      dailyTierLimit: dailyTierLimit ?? this.dailyTierLimit,
+      dailyLimitReached: dailyLimitReached ?? this.dailyLimitReached,
+      nextTierAvailableAt: clearNextTierAvailableAt
+          ? null
+          : (nextTierAvailableAt ?? this.nextTierAvailableAt),
     );
   }
 
@@ -326,7 +364,11 @@ class JourneyDetail {
             other.partner == partner &&
             _listEquals(other.tiers, tiers) &&
             other.startedAt == startedAt &&
-            other.completedAt == completedAt;
+            other.completedAt == completedAt &&
+            other.dailyTiersCompletedCount == dailyTiersCompletedCount &&
+            other.dailyTierLimit == dailyTierLimit &&
+            other.dailyLimitReached == dailyLimitReached &&
+            other.nextTierAvailableAt == nextTierAvailableAt;
   }
 
   @override
@@ -342,6 +384,10 @@ class JourneyDetail {
         Object.hashAll(tiers),
         startedAt,
         completedAt,
+        dailyTiersCompletedCount,
+        dailyTierLimit,
+        dailyLimitReached,
+        nextTierAvailableAt,
       );
 }
 
@@ -418,6 +464,7 @@ class TierQuestion {
     required this.promptText,
     required this.options,
     required this.partnerHasAnswered,
+    this.isAiGenerated = false,
     this.helperText,
     this.myAnswer,
   });
@@ -431,12 +478,14 @@ class TierQuestion {
   final List<QuestionOption> options;
   final MyQuestionAnswer? myAnswer;
   final bool partnerHasAnswered;
+  final bool isAiGenerated;
 
   bool get isAnsweredByMe => myAnswer != null;
 
   TierQuestion copyWith({
     MyQuestionAnswer? myAnswer,
     bool? partnerHasAnswered,
+    bool? isAiGenerated,
   }) {
     return TierQuestion(
       journeyQuestionId: journeyQuestionId,
@@ -448,6 +497,7 @@ class TierQuestion {
       options: options,
       myAnswer: myAnswer ?? this.myAnswer,
       partnerHasAnswered: partnerHasAnswered ?? this.partnerHasAnswered,
+      isAiGenerated: isAiGenerated ?? this.isAiGenerated,
     );
   }
 
@@ -463,7 +513,8 @@ class TierQuestion {
             other.helperText == helperText &&
             _listEquals(other.options, options) &&
             other.myAnswer == myAnswer &&
-            other.partnerHasAnswered == partnerHasAnswered;
+            other.partnerHasAnswered == partnerHasAnswered &&
+            other.isAiGenerated == isAiGenerated;
   }
 
   @override
@@ -477,6 +528,7 @@ class TierQuestion {
         Object.hashAll(options),
         myAnswer,
         partnerHasAnswered,
+        isAiGenerated,
       );
 }
 
@@ -493,10 +545,16 @@ class TierDetail {
     required this.totalQuestions,
     required this.summaryAvailable,
     required this.questions,
+    this.chapterNumber,
+    this.chapterTitle,
+    this.isAiGenerated = false,
   });
 
   final String journeyId;
   final int tierNumber;
+  final int? chapterNumber;
+  final String? chapterTitle;
+  final bool isAiGenerated;
   final int totalTiers;
   final TierStatus status;
   final bool isRevealed;
@@ -507,6 +565,9 @@ class TierDetail {
   final List<TierQuestion> questions;
 
   TierDetail copyWith({
+    int? chapterNumber,
+    String? chapterTitle,
+    bool? isAiGenerated,
     TierStatus? status,
     bool? isRevealed,
     int? myAnsweredCount,
@@ -518,6 +579,9 @@ class TierDetail {
     return TierDetail(
       journeyId: journeyId,
       tierNumber: tierNumber,
+      chapterNumber: chapterNumber ?? this.chapterNumber,
+      chapterTitle: chapterTitle ?? this.chapterTitle,
+      isAiGenerated: isAiGenerated ?? this.isAiGenerated,
       totalTiers: totalTiers,
       status: status ?? this.status,
       isRevealed: isRevealed ?? this.isRevealed,
@@ -535,6 +599,9 @@ class TierDetail {
         other is TierDetail &&
             other.journeyId == journeyId &&
             other.tierNumber == tierNumber &&
+            other.chapterNumber == chapterNumber &&
+            other.chapterTitle == chapterTitle &&
+            other.isAiGenerated == isAiGenerated &&
             other.totalTiers == totalTiers &&
             other.status == status &&
             other.isRevealed == isRevealed &&
@@ -549,6 +616,9 @@ class TierDetail {
   int get hashCode => Object.hash(
         journeyId,
         tierNumber,
+        chapterNumber,
+        chapterTitle,
+        isAiGenerated,
         totalTiers,
         status,
         isRevealed,
@@ -608,6 +678,7 @@ class SubmitAnswerOutcome {
     required this.justRevealed,
     required this.nextTierUnlocked,
     this.unlockedTierNumber,
+    this.nextTierAvailableAt,
   });
 
   final MyQuestionAnswer myAnswer;
@@ -618,6 +689,7 @@ class SubmitAnswerOutcome {
   final bool justRevealed;
   final bool nextTierUnlocked;
   final int? unlockedTierNumber;
+  final DateTime? nextTierAvailableAt;
 
   @override
   bool operator ==(Object other) {
@@ -630,7 +702,8 @@ class SubmitAnswerOutcome {
             other.totalQuestions == totalQuestions &&
             other.justRevealed == justRevealed &&
             other.nextTierUnlocked == nextTierUnlocked &&
-            other.unlockedTierNumber == unlockedTierNumber;
+            other.unlockedTierNumber == unlockedTierNumber &&
+            other.nextTierAvailableAt == nextTierAvailableAt;
   }
 
   @override
@@ -643,6 +716,7 @@ class SubmitAnswerOutcome {
         justRevealed,
         nextTierUnlocked,
         unlockedTierNumber,
+        nextTierAvailableAt,
       );
 }
 

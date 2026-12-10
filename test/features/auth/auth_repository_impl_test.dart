@@ -310,6 +310,61 @@ void main() {
       );
     });
 
+    test('restoreSession keeps tokens and uses cached user on transient timeout or network error', () async {
+      var failWithTimeout = false;
+      var returnUnauthorized = false;
+      final repo = createRepo((RequestOptions options, int _) async {
+        if (failWithTimeout) {
+          throw DioException.connectionTimeout(
+            timeout: const Duration(seconds: 5),
+            requestOptions: options,
+          );
+        }
+        if (returnUnauthorized) {
+          return MockDioHttpClientAdapter.jsonResponse(
+            <String, dynamic>{
+              'statusCode': 401,
+              'errorCode': 'UNAUTHORIZED',
+              'message': 'Non autorisé',
+            },
+            statusCode: 401,
+          );
+        }
+        return MockDioHttpClientAdapter.jsonResponse(<String, dynamic>{
+          'id': 'id-cached',
+          'email': 'persisted@exemple.fr',
+          'role': 'USER',
+          'status': 'ACTIVE',
+          'emailVerified': true,
+          'phoneVerified': false,
+          'hasCompletedProfile': true,
+          'createdAt': '2026-11-28T10:00:00.000Z',
+        });
+      });
+
+      await tokenStorage.saveTokens(
+        accessToken: 'acc-cached',
+        refreshToken: 'ref-cached',
+      );
+      final initial = await repo.restoreSession();
+      expect(initial?.user.email, 'persisted@exemple.fr');
+      expect(await tokenStorage.readCachedUserJson(), isNotNull);
+
+      failWithTimeout = true;
+      final fallback = await repo.restoreSession();
+      expect(fallback, isNotNull);
+      expect(fallback!.user.email, 'persisted@exemple.fr');
+      expect(tokenStorage.clearCallCount, 0);
+      expect(await tokenStorage.hasAnyTokens(), isTrue);
+
+      failWithTimeout = false;
+      returnUnauthorized = true;
+      expect(await repo.restoreSession(), isNull);
+      expect(tokenStorage.clearCallCount, greaterThanOrEqualTo(1));
+      expect(await tokenStorage.hasAnyTokens(), isFalse);
+      expect(await tokenStorage.readCachedUserJson(), isNull);
+    });
+
     test('logout sends refreshToken and logoutAll revokes all sessions while clearing storage', () async {
       await tokenStorage.saveTokens(
         accessToken: 'jwt-access-1',

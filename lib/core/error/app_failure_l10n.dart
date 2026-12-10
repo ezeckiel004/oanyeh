@@ -27,6 +27,8 @@ extension AppFailureLocalizationX on AppFailure {
         ApiErrorCode.rateLimitExceeded => l10n.errorRateLimit,
         ApiErrorCode.dailySuggestionLimitReached =>
           l10n.errorDailySuggestionLimit,
+        ApiErrorCode.dailyTierLimitReached => l10n.errorDailyTierLimit,
+        ApiErrorCode.aiCompanionUnavailable => l10n.errorAiCompanionUnavailable,
         ApiErrorCode.internalError => l10n.errorInternal,
       },
       network: (_) => l10n.errorNetwork,

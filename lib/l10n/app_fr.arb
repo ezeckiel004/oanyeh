@@ -28,6 +28,8 @@
   "errorValidation": "Certains champs sont invalides. Vérifiez votre saisie.",
   "errorRateLimit": "Trop de tentatives. Patientez quelques instants avant de réessayer.",
   "errorDailySuggestionLimit": "Vous avez atteint la limite quotidienne de suggestions. Revenez demain.",
+  "errorDailyTierLimit": "Vous avez complété vos 2 paliers du jour ensemble. Prochain palier disponible après minuit UTC.",
+  "errorAiCompanionUnavailable": "Le compagnon IA Oanyeh est momentanément indisponible.",
   "errorInternal": "Une erreur inattendue est survenue. Veuillez réessayer.",
   "authWelcomeHeadline": "Des relations qui durent,\npas juste qui matchent.",
   "authWelcomeOptionSeriousDating": "Rencontre sérieuse",
@@ -176,6 +178,15 @@
   },
   "chatThreadTodayLabel": "Aujourd'hui",
   "chatThreadYesterdayLabel": "Hier",
+  "chatThreadInputHintWithAi": "Écrire un message ou @Oanyeh…",
+  "chatAiCompanionLabel": "Oanyeh · Compagnon IA",
+  "chatAiPauseTooltip": "Mettre Oanyeh en pause",
+  "chatAiResumeTooltip": "Réactiver Oanyeh",
+  "chatAiThinkingIndicator": "Oanyeh réfléchit…",
+  "chatAiQuickIcebreaker": "Brise-glace",
+  "chatAiQuickFunQuestion": "Question drôle",
+  "chatAiQuickJourneyReflect": "Reflet parcours",
+  "chatAiPausedNotice": "Interventions automatiques d'Oanyeh en pause (vous pouvez toujours l'appeler avec @Oanyeh ou les boutons ci-dessous).",
   "discoveryTitle": "Découverte",
   "discoverySubtitle": "Des rencontres choisies, sans précipitation.",
   "discoveryMatchesNavLabel": "Mes matchs",
@@ -478,7 +489,51 @@
   "journeyEmptyQuestionsTitle": "Aucune question disponible pour ce palier",
   "journeyClosedUnmatchedBanner": "Ce parcours a été clôturé suite à la fin du match.",
   "journeyClosedBlockedBanner": "Ce parcours n'est plus accessible.",
-  "journeyCompletedAllTiersBanner": "Félicitations ! Vous avez complété les 5 paliers de ce parcours.",
+  "journeyCompletedAllTiersBanner": "Félicitations ! Vous avez complété tous les paliers de ce parcours.",
+  "journeyCategoryHumorAndFun": "Humour & Fun",
+  "journeyCategoryScenariosAndDilemmas": "Scénarios & Dilemmes",
+  "journeyQuestionAiBadge": "Personnalisée par IA",
+  "journeyChapterChipLabel": "Ch. {chapter}",
+  "@journeyChapterChipLabel": {
+    "placeholders": {
+      "chapter": {
+        "type": "int"
+      }
+    }
+  },
+  "journeyChapterHeaderTitle": "Chapitre {chapter} · {title}",
+  "@journeyChapterHeaderTitle": {
+    "placeholders": {
+      "chapter": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "journeyDailyLimitTitle": "Pause quotidienne atteinte",
+  "journeyDailyLimitProgress": "{completed} / {limit} paliers complétés aujourd'hui",
+  "@journeyDailyLimitProgress": {
+    "placeholders": {
+      "completed": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "journeyDailyLimitBodyFallback": "Vous avez atteint le rythme maximum de 2 paliers par jour. Prenez le temps d'échanger dans le chat avant minuit UTC.",
+  "journeyDailyLimitBodyWithTime": "Prochain palier disponible à {time}. D'ici là, discutez ensemble avec Oanyeh dans le chat.",
+  "@journeyDailyLimitBodyWithTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "journeyDailyLimitChatAction": "Continuer dans la discussion",
   "profileSetupTitle": "Créer votre profil",
   "profileSetupSubtitle": "Prenez un moment pour vous présenter avec authenticité.",
   "profileEditTitle": "Mon profil",
@@ -740,6 +795,7 @@
   "revelationCategoryFaithAndMeaning": "FOI & SENS",
   "revelationCategoryFuturePlans": "PROJETS D'AVENIR",
   "revelationCategoryGeneral": "PARCOURS",
+  "revelationOpenChatAction": "Échanger avec Oanyeh dans le chat",
   "safetyHubTitle": "Sécurité & RGPD",
   "safetyHubSubtitle": "Protégez votre espace d'échange, gérez vos blocages et exercez vos droits sur vos données personnelles.",
   "safetyHubReportTitle": "Signaler un comportement",

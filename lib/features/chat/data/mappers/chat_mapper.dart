@@ -95,6 +95,143 @@ abstract final class ChatMapper {
     );
   }
 
+  static MessageSenderType mapSenderTypeString(
+    String? raw, {
+    String? senderId,
+  }) {
+    final normalized = raw?.trim().toUpperCase();
+    if (normalized == 'AI_COMPANION' ||
+        senderId == ChatMessage.aiCompanionSentinelId) {
+      return MessageSenderType.aiCompanion;
+    }
+    return MessageSenderType.user;
+  }
+
+  static ChatPartnerRelationshipMode mapRelationshipModeString(String? mode) {
+    return switch (mode?.trim().toUpperCase()) {
+      'DATING' => ChatPartnerRelationshipMode.dating,
+      'FRIENDSHIP' => ChatPartnerRelationshipMode.friendship,
+      'BOTH' => ChatPartnerRelationshipMode.both,
+      _ => ChatPartnerRelationshipMode.unknown,
+    };
+  }
+
+  static ChatPartnerFaithPreference mapFaithPreferenceString(String? faith) {
+    return switch (faith?.trim().toUpperCase()) {
+      'WITH_FAITH' => ChatPartnerFaithPreference.withFaith,
+      'WITHOUT_FAITH' => ChatPartnerFaithPreference.withoutFaith,
+      _ => ChatPartnerFaithPreference.unknown,
+    };
+  }
+
+  static ChatPartnerSummary partnerSummaryFromMap(Map<String, dynamic> map) {
+    return ChatPartnerSummary(
+      userId: _readString(map['userId']) ?? '',
+      displayName: _readString(map['displayName']) ?? '',
+      age: _readInt(map['age']) ?? 18,
+      city: _readString(map['city']),
+      countryCode: _readString(map['countryCode']) ?? '',
+      distanceKm: _readInt(map['distanceKm']),
+      bio: _readString(map['bio']),
+      avatarUrl: _readString(map['avatarUrl']),
+      relationshipMode:
+          mapRelationshipModeString(_readString(map['relationshipMode'])),
+      faithPreference:
+          mapFaithPreferenceString(_readString(map['faithPreference'])),
+      intentions: _readStringList(map['intentions']),
+      values: _readStringList(map['values']),
+    );
+  }
+
+  static ChatMessage chatMessageFromMap(
+    Map<String, dynamic> map, {
+    String? clientMessageId,
+  }) {
+    final senderTypeRaw = _readString(map['senderType']);
+    final rawSenderId = _readString(map['senderId']);
+    final senderType = mapSenderTypeString(
+      senderTypeRaw,
+      senderId: rawSenderId,
+    );
+    final resolvedSenderId = rawSenderId ??
+        (senderType == MessageSenderType.aiCompanion
+            ? ChatMessage.aiCompanionSentinelId
+            : '');
+    return ChatMessage(
+      messageId: _readString(map['messageId']) ?? '',
+      conversationId: _readString(map['conversationId']) ?? '',
+      senderId: resolvedSenderId,
+      senderType: senderType,
+      body: _readString(map['body']) ?? '',
+      createdAt: _readDateTime(map['createdAt']) ?? DateTime.now().toUtc(),
+      readAt: _readDateTime(map['readAt']),
+      clientMessageId: clientMessageId ?? _readString(map['clientMessageId']),
+      deliveryStatus: ChatDeliveryStatus.sent,
+    );
+  }
+
+  static ConversationItem conversationItemFromMap(Map<String, dynamic> map) {
+    final lastMessageMap = _asMap(map['lastMessage']);
+    final partnerMap = _asMap(map['partner']) ?? const <String, dynamic>{};
+    return ConversationItem(
+      conversationId: _readString(map['conversationId']) ?? '',
+      matchId: _readString(map['matchId']) ?? '',
+      isReadOnly: _readBool(map['isReadOnly']) ?? false,
+      aiCompanionEnabled: _readBool(map['aiCompanionEnabled']) ?? true,
+      unreadCount: _readInt(map['unreadCount']) ?? 0,
+      lastMessage:
+          lastMessageMap == null ? null : chatMessageFromMap(lastMessageMap),
+      lastMessageAt: _readDateTime(map['lastMessageAt']),
+      partner: partnerSummaryFromMap(partnerMap),
+    );
+  }
+
+  static ChatPagePagination paginationFromMap(Map<String, dynamic> map) {
+    return ChatPagePagination(
+      page: _readInt(map['page']) ?? 1,
+      limit: _readInt(map['limit']) ?? 20,
+      total: _readInt(map['total']) ?? 0,
+      totalPages: _readInt(map['totalPages']) ?? 1,
+    );
+  }
+
+  static ConversationListPage conversationListPageFromJson(
+    Map<String, dynamic> map,
+  ) {
+    final rawItems = map['items'];
+    final items = <ConversationItem>[
+      if (rawItems is List)
+        for (final entry in rawItems)
+          if (_asMap(entry) case final itemMap?)
+            conversationItemFromMap(itemMap),
+    ];
+    final paginationMap =
+        _asMap(map['pagination']) ?? const <String, dynamic>{};
+    return ConversationListPage(
+      items: ChatPolicy.sortConversations(items),
+      pagination: paginationFromMap(paginationMap),
+    );
+  }
+
+  static MessageCursorPage messageCursorPageFromJson(Map<String, dynamic> map) {
+    final rawItems = map['items'];
+    final parsedItems = <ChatMessage>[
+      if (rawItems is List)
+        for (final entry in rawItems)
+          if (_asMap(entry) case final itemMap?) chatMessageFromMap(itemMap),
+    ];
+    final normalized = ChatPolicy.mergeMessagesIdempotently(
+      existing: const <ChatMessage>[],
+      incoming: parsedItems,
+    );
+    return MessageCursorPage(
+      items: normalized,
+      nextCursor: _readString(map['nextCursor']),
+      hasMore: _readBool(map['hasMore']) ?? false,
+      aiCompanionEnabled: _readBool(map['aiCompanionEnabled']),
+    );
+  }
+
   static MessageCursorPage toMessageCursorPage(MessageCursorResponse dto) {
     final normalized = ChatPolicy.mergeMessagesIdempotently(
       existing: const <ChatMessage>[],
@@ -141,7 +278,16 @@ abstract final class ChatMapper {
     }
     final messageId = _readString(map['messageId']);
     final conversationId = _readString(map['conversationId']);
-    final senderId = _readString(map['senderId']);
+    final senderTypeRaw = _readString(map['senderType']);
+    final rawSenderId = _readString(map['senderId']);
+    final senderType = mapSenderTypeString(
+      senderTypeRaw,
+      senderId: rawSenderId,
+    );
+    final senderId = rawSenderId ??
+        (senderType == MessageSenderType.aiCompanion
+            ? ChatMessage.aiCompanionSentinelId
+            : null);
     final body = _readString(map['body']);
     if (messageId == null ||
         conversationId == null ||
@@ -157,6 +303,7 @@ abstract final class ChatMapper {
         messageId: messageId,
         conversationId: conversationId,
         senderId: senderId,
+        senderType: senderType,
         body: body,
         createdAt: createdAt,
         readAt: readAt,
@@ -285,5 +432,44 @@ abstract final class ChatMapper {
       return DateTime.tryParse(value)?.toUtc();
     }
     return null;
+  }
+
+  static int? _readInt(dynamic value) {
+    if (value is int) {
+      return value;
+    }
+    if (value is num) {
+      return value.toInt();
+    }
+    if (value is String) {
+      return int.tryParse(value);
+    }
+    return null;
+  }
+
+  static bool? _readBool(dynamic value) {
+    if (value is bool) {
+      return value;
+    }
+    if (value is String) {
+      if (value.toLowerCase() == 'true') {
+        return true;
+      }
+      if (value.toLowerCase() == 'false') {
+        return false;
+      }
+    }
+    return null;
+  }
+
+  static List<String> _readStringList(dynamic value) {
+    if (value is List) {
+      return List<String>.unmodifiable(
+        value
+            .where((entry) => entry != null && entry.toString().isNotEmpty)
+            .map((entry) => entry.toString()),
+      );
+    }
+    return const <String>[];
   }
 }

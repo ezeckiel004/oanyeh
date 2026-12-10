@@ -6,6 +6,8 @@ enum RevelationQuestionCategory {
   relationshipVision,
   faithAndMeaning,
   futurePlans,
+  humorAndFun,
+  scenariosAndDilemmas,
   unknown,
 }
 

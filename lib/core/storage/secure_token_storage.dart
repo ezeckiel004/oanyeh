@@ -11,9 +11,15 @@ abstract interface class TokenStorage {
     required String refreshToken,
   });
 
+  Future<void> saveCachedUserJson(String userJson);
+
+  Future<String?> readCachedUserJson();
+
   Future<void> clear();
 
   Future<bool> hasTokens();
+
+  Future<bool> hasAnyTokens();
 }
 
 /// Encrypted token storage backed by [FlutterSecureStorage].
@@ -26,6 +32,7 @@ class SecureTokenStorage implements TokenStorage {
 
   static const String _accessTokenKey = 'oanyeh_access_token';
   static const String _refreshTokenKey = 'oanyeh_refresh_token';
+  static const String _cachedUserKey = 'oanyeh_cached_user_json';
 
   final FlutterSecureStorage _storage;
 
@@ -47,10 +54,18 @@ class SecureTokenStorage implements TokenStorage {
   }
 
   @override
+  Future<void> saveCachedUserJson(String userJson) =>
+      _storage.write(key: _cachedUserKey, value: userJson);
+
+  @override
+  Future<String?> readCachedUserJson() => _storage.read(key: _cachedUserKey);
+
+  @override
   Future<void> clear() async {
     await Future.wait<void>(<Future<void>>[
       _storage.delete(key: _accessTokenKey),
       _storage.delete(key: _refreshTokenKey),
+      _storage.delete(key: _cachedUserKey),
     ]);
   }
 
@@ -58,5 +73,14 @@ class SecureTokenStorage implements TokenStorage {
   Future<bool> hasTokens() async {
     final accessToken = await readAccessToken();
     return accessToken != null && accessToken.isNotEmpty;
+  }
+
+  @override
+  Future<bool> hasAnyTokens() async {
+    final results = await Future.wait<String?>(<Future<String?>>[
+      readAccessToken(),
+      readRefreshToken(),
+    ]);
+    return results.any((String? t) => t != null && t.isNotEmpty);
   }
 }

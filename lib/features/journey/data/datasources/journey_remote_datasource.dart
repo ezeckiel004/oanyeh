@@ -8,23 +8,19 @@ class JourneyRemoteDataSource {
   JourneyRemoteDataSource({
     required this.dioClient,
     required OanyehApi api,
-  })  : _journeyApi = api.getJourneyApi(),
-        _answersApi = api.getAnswersApi(),
-        _profileApi = api.getProfileApi();
+  }) : _profileApi = api.getProfileApi();
 
   final DioClient dioClient;
-  final JourneyApi _journeyApi;
-  final AnswersApi _answersApi;
   final ProfileApi _profileApi;
 
-  Future<JourneyListResponse> listMyJourneys({
+  Future<Map<String, dynamic>> listMyJourneysRaw({
     int page = 1,
     int limit = 20,
   }) {
-    return dioClient.runGuarded((_) async {
-      final response = await _journeyApi.journeyListMyJourneys(
-        page: page,
-        limit: limit,
+    return dioClient.runGuarded((dio) async {
+      final response = await dio.get<Map<String, dynamic>>(
+        '/api/v1/journeys',
+        queryParameters: <String, Object?>{'page': page, 'limit': limit},
       );
       final data = response.data;
       if (data == null) {
@@ -36,10 +32,10 @@ class JourneyRemoteDataSource {
     });
   }
 
-  Future<JourneyDetailResponse> getJourneyByMatch(String matchId) {
-    return dioClient.runGuarded((_) async {
-      final response = await _journeyApi.journeyGetJourneyByMatch(
-        matchId: matchId,
+  Future<Map<String, dynamic>> getJourneyByMatchRaw(String matchId) {
+    return dioClient.runGuarded((dio) async {
+      final response = await dio.get<Map<String, dynamic>>(
+        '/api/v1/journeys/by-match/$matchId',
       );
       final data = response.data;
       if (data == null) {
@@ -51,10 +47,10 @@ class JourneyRemoteDataSource {
     });
   }
 
-  Future<JourneyDetailResponse> getJourneyDetail(String journeyId) {
-    return dioClient.runGuarded((_) async {
-      final response = await _journeyApi.journeyGetJourneyDetail(
-        journeyId: journeyId,
+  Future<Map<String, dynamic>> getJourneyDetailRaw(String journeyId) {
+    return dioClient.runGuarded((dio) async {
+      final response = await dio.get<Map<String, dynamic>>(
+        '/api/v1/journeys/$journeyId',
       );
       final data = response.data;
       if (data == null) {
@@ -66,14 +62,13 @@ class JourneyRemoteDataSource {
     });
   }
 
-  Future<TierDetailResponse> getTierDetail({
+  Future<Map<String, dynamic>> getTierDetailRaw({
     required String journeyId,
     required int tierNumber,
   }) {
-    return dioClient.runGuarded((_) async {
-      final response = await _journeyApi.journeyGetTierDetail(
-        journeyId: journeyId,
-        tierNumber: tierNumber,
+    return dioClient.runGuarded((dio) async {
+      final response = await dio.get<Map<String, dynamic>>(
+        '/api/v1/journeys/$journeyId/tiers/$tierNumber',
       );
       final data = response.data;
       if (data == null) {
@@ -85,18 +80,16 @@ class JourneyRemoteDataSource {
     });
   }
 
-  Future<SubmitAnswerResponse> submitAnswer({
+  Future<Map<String, dynamic>> submitAnswerRaw({
     required String journeyId,
     required int tierNumber,
     required String journeyQuestionId,
-    required SubmitAnswerRequest request,
+    required Map<String, Object?> payload,
   }) {
-    return dioClient.runGuarded((_) async {
-      final response = await _answersApi.answersSubmitAnswer(
-        journeyId: journeyId,
-        tierNumber: tierNumber,
-        journeyQuestionId: journeyQuestionId,
-        submitAnswerRequest: request,
+    return dioClient.runGuarded((dio) async {
+      final response = await dio.post<Map<String, dynamic>>(
+        '/api/v1/journeys/$journeyId/tiers/$tierNumber/questions/$journeyQuestionId/answer',
+        data: payload,
       );
       final data = response.data;
       if (data == null) {

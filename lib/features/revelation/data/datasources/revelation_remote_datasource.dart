@@ -20,6 +20,24 @@ class RevelationRemoteDataSource {
   final JourneyApi _journeyApi;
   final ProfileApi _profileApi;
 
+  Future<Map<String, dynamic>> getTierRevelationRaw({
+    required String journeyId,
+    required int tierNumber,
+  }) {
+    return dioClient.runGuarded((dio) async {
+      final response = await dio.get<Map<String, dynamic>>(
+        '/api/v1/journeys/$journeyId/tiers/$tierNumber/revelation',
+      );
+      final data = response.data;
+      if (data == null) {
+        throw const AppFailure.unexpected(
+          detail: 'Empty tier revelation response',
+        );
+      }
+      return data;
+    });
+  }
+
   Future<TierRevelationResponse> getTierRevelation({
     required String journeyId,
     required int tierNumber,

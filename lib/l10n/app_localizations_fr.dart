@@ -108,6 +108,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Vous avez atteint la limite quotidienne de suggestions. Revenez demain.';
 
   @override
+  String get errorDailyTierLimit =>
+      'Vous avez complété vos 2 paliers du jour ensemble. Prochain palier disponible après minuit UTC.';
+
+  @override
+  String get errorAiCompanionUnavailable =>
+      'Le compagnon IA Oanyeh est momentanément indisponible.';
+
+  @override
   String get errorInternal =>
       'Une erreur inattendue est survenue. Veuillez réessayer.';
 
@@ -478,6 +486,34 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get chatThreadYesterdayLabel => 'Hier';
+
+  @override
+  String get chatThreadInputHintWithAi => 'Écrire un message ou @Oanyeh…';
+
+  @override
+  String get chatAiCompanionLabel => 'Oanyeh · Compagnon IA';
+
+  @override
+  String get chatAiPauseTooltip => 'Mettre Oanyeh en pause';
+
+  @override
+  String get chatAiResumeTooltip => 'Réactiver Oanyeh';
+
+  @override
+  String get chatAiThinkingIndicator => 'Oanyeh réfléchit…';
+
+  @override
+  String get chatAiQuickIcebreaker => 'Brise-glace';
+
+  @override
+  String get chatAiQuickFunQuestion => 'Question drôle';
+
+  @override
+  String get chatAiQuickJourneyReflect => 'Reflet parcours';
+
+  @override
+  String get chatAiPausedNotice =>
+      'Interventions automatiques d\'Oanyeh en pause (vous pouvez toujours l\'appeler avec @Oanyeh ou les boutons ci-dessous).';
 
   @override
   String get discoveryTitle => 'Découverte';
@@ -874,7 +910,46 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get journeyCompletedAllTiersBanner =>
-      'Félicitations ! Vous avez complété les 5 paliers de ce parcours.';
+      'Félicitations ! Vous avez complété tous les paliers de ce parcours.';
+
+  @override
+  String get journeyCategoryHumorAndFun => 'Humour & Fun';
+
+  @override
+  String get journeyCategoryScenariosAndDilemmas => 'Scénarios & Dilemmes';
+
+  @override
+  String get journeyQuestionAiBadge => 'Personnalisée par IA';
+
+  @override
+  String journeyChapterChipLabel(int chapter) {
+    return 'Ch. $chapter';
+  }
+
+  @override
+  String journeyChapterHeaderTitle(int chapter, String title) {
+    return 'Chapitre $chapter · $title';
+  }
+
+  @override
+  String get journeyDailyLimitTitle => 'Pause quotidienne atteinte';
+
+  @override
+  String journeyDailyLimitProgress(int completed, int limit) {
+    return '$completed / $limit paliers complétés aujourd\'hui';
+  }
+
+  @override
+  String get journeyDailyLimitBodyFallback =>
+      'Vous avez atteint le rythme maximum de 2 paliers par jour. Prenez le temps d\'échanger dans le chat avant minuit UTC.';
+
+  @override
+  String journeyDailyLimitBodyWithTime(String time) {
+    return 'Prochain palier disponible à $time. D\'ici là, discutez ensemble avec Oanyeh dans le chat.';
+  }
+
+  @override
+  String get journeyDailyLimitChatAction => 'Continuer dans la discussion';
 
   @override
   String get profileSetupTitle => 'Créer votre profil';
@@ -1413,6 +1488,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get revelationCategoryGeneral => 'PARCOURS';
+
+  @override
+  String get revelationOpenChatAction => 'Échanger avec Oanyeh dans le chat';
 
   @override
   String get safetyHubTitle => 'Sécurité & RGPD';

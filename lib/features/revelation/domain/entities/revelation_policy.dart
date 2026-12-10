@@ -5,7 +5,7 @@ import 'revelation_enums.dart';
 /// non-judgmental convergence percentage clamping (R1, R2, R5, D3).
 abstract final class RevelationPolicy {
   static const int minTierNumber = 1;
-  static const int maxTierNumber = 5;
+  static const int maxTierNumber = 30;
 
   /// Clamps a tier number into `1..totalTiers`.
   static int clampTierNumber(

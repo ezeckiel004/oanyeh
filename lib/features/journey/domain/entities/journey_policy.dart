@@ -4,10 +4,18 @@ import 'journey_enums.dart';
 /// Pure domain validation and navigation rules for duo journeys (R1, R2).
 abstract final class JourneyPolicy {
   static const int minTierNumber = 1;
-  static const int maxTierNumber = 5;
+  static const int maxTierNumber = 30;
+  static const int tiersPerChapter = 5;
+  static const int chaptersCount = 6;
+  static const int defaultDailyTierLimit = 2;
   static const int defaultPageSize = 20;
   static const int maxOptionKeyLength = 64;
   static const int maxTextResponseLength = 600;
+
+  static int chapterForTier(int tierNumber) {
+    final safe = tierNumber.clamp(minTierNumber, maxTierNumber);
+    return ((safe - 1) ~/ tiersPerChapter) + 1;
+  }
 
   /// Returns `true` when the note/text input field should be visible for [type].
   static bool shouldShowNoteField(JourneyQuestionType type) {

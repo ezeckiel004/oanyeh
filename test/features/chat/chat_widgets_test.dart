@@ -619,5 +619,84 @@ void main() {
         expect(sendButton.onPressed, isNull);
       },
     );
+
+    testWidgets(
+      'ChatThreadPage renders AI companion bubble, quick prompt chips, and Pause/Resume toggle',
+      (WidgetTester tester) async {
+        final fakeRepo = FakeChatRepository()
+          ..conversationsPage1 = ConversationListPage(
+            items: <ConversationItem>[
+              makeConversation(
+                conversationId: 'conv-ai',
+                isReadOnly: false,
+                partnerName: 'David',
+              ),
+            ],
+            pagination: const ChatPagePagination(
+              page: 1,
+              limit: 20,
+              total: 1,
+              totalPages: 1,
+            ),
+          )
+          ..initialMessagesPage = MessageCursorPage(
+            items: <ChatMessage>[
+              ChatMessage(
+                messageId: 'm-ai-0',
+                conversationId: 'conv-ai',
+                senderId: ChatMessage.aiCompanionSentinelId,
+                senderType: MessageSenderType.aiCompanion,
+                body: 'Votre espace à deux est ouvert.',
+                createdAt: DateTime.utc(2026, 12, 10, 9, 0),
+              ),
+            ],
+            hasMore: false,
+          );
+        final fakeRealtime = FakeChatRealtimeRepository();
+
+        final container = ProviderContainer(
+          overrides: <Override>[
+            chatRepositoryProvider.overrideWithValue(fakeRepo),
+            chatRealtimeRepositoryProvider.overrideWithValue(fakeRealtime),
+          ],
+        );
+        addTearDown(() async {
+          container.dispose();
+          await fakeRealtime.dispose();
+        });
+
+        await tester.pumpWidget(
+          _buildChatTestApp(
+            container: container,
+            initialLocation: AppRoutes.chatThreadPath('conv-ai'),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Oanyeh · Compagnon IA'), findsOneWidget);
+        expect(find.text('Votre espace à deux est ouvert.'), findsOneWidget);
+
+        await tester.tap(
+          find.byKey(
+            ChatThreadPage.aiPromptChipKey(AiChatPromptType.icebreaker),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(fakeRepo.triggerAiPromptCalls, 1);
+        expect(fakeRepo.lastAiPromptType, AiChatPromptType.icebreaker);
+        expect(find.text('Oanyeh suggestion (ICEBREAKER)'), findsOneWidget);
+
+        await tester.tap(find.byKey(ChatThreadPage.aiToggleButtonKey));
+        await tester.pumpAndSettle();
+
+        expect(fakeRepo.toggleAiCompanionCalls, 1);
+        expect(fakeRepo.lastToggledAiEnabled, isFalse);
+        expect(
+          find.textContaining("Interventions automatiques d'Oanyeh en pause"),
+          findsOneWidget,
+        );
+      },
+    );
   });
 }

@@ -26,3 +26,21 @@ enum ChatPartnerFaithPreference {
   withoutFaith,
   unknown,
 }
+
+/// Author role of a chat message.
+enum MessageSenderType {
+  user,
+  aiCompanion,
+}
+
+/// Prompt preset types accepted by `POST /api/v1/conversations/:id/ai-prompt`.
+enum AiChatPromptType {
+  icebreaker('ICEBREAKER'),
+  funQuestion('FUN_QUESTION'),
+  journeyReflect('JOURNEY_REFLECT'),
+  custom('CUSTOM');
+
+  const AiChatPromptType(this.wireName);
+
+  final String wireName;
+}

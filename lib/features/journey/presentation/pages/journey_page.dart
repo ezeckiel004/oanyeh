@@ -11,6 +11,7 @@ import '../../../../core/widgets/oanyeh_button.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/journey_enums.dart';
 import '../providers/journey_notifier.dart';
+import '../widgets/daily_limit_banner_card.dart';
 import '../widgets/journey_duo_header.dart';
 import '../widgets/journey_feedback_banner.dart';
 import '../widgets/journey_question_card.dart';
@@ -247,7 +248,22 @@ class _JourneyPageState extends ConsumerState<JourneyPage> {
               ),
               const SizedBox(height: 14),
             ],
-            if (state.actionFailure != null) ...<Widget>[
+            if (journey.dailyLimitReached ||
+                (state.actionFailure is ApiFailure &&
+                    (state.actionFailure! as ApiFailure).code ==
+                        ApiErrorCode.dailyTierLimitReached)) ...<Widget>[
+              DailyLimitBannerCard(
+                completedTodayCount: journey.dailyTiersCompletedCount,
+                dailyLimit: journey.dailyTierLimit,
+                nextTierAvailableAt: journey.nextTierAvailableAt,
+                onOpenChat: () => context.go(AppRoutes.conversations),
+              ),
+              const SizedBox(height: 14),
+            ],
+            if (state.actionFailure != null &&
+                !(state.actionFailure is ApiFailure &&
+                    (state.actionFailure! as ApiFailure).code ==
+                        ApiErrorCode.dailyTierLimitReached)) ...<Widget>[
               JourneyFeedbackBanner(
                 message: _resolveActionFailureMessage(l10n, state),
                 tone: JourneyBannerTone.error,

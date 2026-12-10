@@ -7,7 +7,7 @@ enum JourneyFaithMode { withFaith, withoutFaith, unknown }
 /// Lifecycle status of a duo journey.
 enum JourneyStatus { active, completed, unmatched, blocked, unknown }
 
-/// Progression status of a single tier `1..5` (R2).
+/// Progression status of a single tier `1..30` (R2).
 enum TierStatus { locked, inProgress, completed, unknown }
 
 /// Thematic category of a journey question.
@@ -18,6 +18,8 @@ enum QuestionCategory {
   relationshipVision,
   faithAndMeaning,
   futurePlans,
+  humorAndFun,
+  scenariosAndDilemmas,
   unknown,
 }
 

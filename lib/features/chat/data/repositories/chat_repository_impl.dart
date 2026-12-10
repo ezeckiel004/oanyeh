@@ -1,3 +1,4 @@
+import '../../domain/entities/chat_enums.dart';
 import '../../domain/entities/chat_message.dart';
 import '../../domain/entities/conversation_item.dart';
 import '../../domain/repositories/chat_repository.dart';
@@ -15,11 +16,11 @@ class ChatRepositoryImpl implements ChatRepository {
     int page = 1,
     int limit = 20,
   }) async {
-    final dto = await remoteDataSource.listConversations(
+    final json = await remoteDataSource.listConversationsRaw(
       page: page,
       limit: limit,
     );
-    return ChatMapper.toConversationListPage(dto);
+    return ChatMapper.conversationListPageFromJson(json);
   }
 
   @override
@@ -28,12 +29,12 @@ class ChatRepositoryImpl implements ChatRepository {
     String? cursor,
     int limit = 30,
   }) async {
-    final dto = await remoteDataSource.listMessages(
+    final json = await remoteDataSource.listMessagesRaw(
       conversationId: conversationId,
       cursor: cursor,
       limit: limit,
     );
-    return ChatMapper.toMessageCursorPage(dto);
+    return ChatMapper.messageCursorPageFromJson(json);
   }
 
   @override
@@ -42,11 +43,37 @@ class ChatRepositoryImpl implements ChatRepository {
     required String body,
     String? clientMessageId,
   }) async {
-    final dto = await remoteDataSource.sendMessage(
+    final json = await remoteDataSource.sendMessageRaw(
       conversationId: conversationId,
       body: body,
     );
-    return ChatMapper.toChatMessage(dto, clientMessageId: clientMessageId);
+    return ChatMapper.chatMessageFromMap(json, clientMessageId: clientMessageId);
+  }
+
+  @override
+  Future<ChatMessage> triggerAiPrompt({
+    required String conversationId,
+    required AiChatPromptType promptType,
+    String? userPrompt,
+  }) async {
+    final json = await remoteDataSource.triggerAiPromptRaw(
+      conversationId: conversationId,
+      promptKind: promptType.wireName,
+      userPrompt: userPrompt,
+    );
+    return ChatMapper.chatMessageFromMap(json);
+  }
+
+  @override
+  Future<bool> toggleAiCompanion({
+    required String conversationId,
+    required bool enabled,
+  }) async {
+    final json = await remoteDataSource.toggleAiCompanionRaw(
+      conversationId: conversationId,
+      enabled: enabled,
+    );
+    return json['aiCompanionEnabled'] as bool? ?? enabled;
   }
 
   @override

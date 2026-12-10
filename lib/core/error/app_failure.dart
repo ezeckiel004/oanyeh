@@ -23,6 +23,8 @@ enum ApiErrorCode {
   emailAlreadyExists('EMAIL_ALREADY_EXISTS'),
   rateLimitExceeded('RATE_LIMIT_EXCEEDED'),
   dailySuggestionLimitReached('DAILY_SUGGESTION_LIMIT_REACHED'),
+  dailyTierLimitReached('DAILY_TIER_LIMIT_REACHED'),
+  aiCompanionUnavailable('AI_COMPANION_UNAVAILABLE'),
   internalError('INTERNAL_ERROR');
 
   const ApiErrorCode(this.wireName);

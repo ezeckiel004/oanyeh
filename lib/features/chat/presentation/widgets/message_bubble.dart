@@ -28,6 +28,77 @@ class MessageBubble extends StatelessWidget {
     final mm = localTime.minute.toString().padLeft(2, '0');
     final timeText = '$hh:$mm';
 
+    if (message.isAiCompanion) {
+      return Align(
+        alignment: Alignment.centerLeft,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: MediaQuery.sizeOf(context).width * 0.84,
+          ),
+          child: Semantics(
+            label: '${l10n.chatAiCompanionLabel}: ${message.body}',
+            child: Container(
+              key: Key('message_bubble_${message.messageId}'),
+              margin: const EdgeInsets.symmetric(vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+              decoration: BoxDecoration(
+                color: OanyehColors.creme,
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(18),
+                  topRight: Radius.circular(18),
+                  bottomLeft: Radius.circular(6),
+                  bottomRight: Radius.circular(18),
+                ),
+                border: Border.all(
+                  color: OanyehColors.orDoux,
+                  width: 1.3,
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      const Icon(
+                        Icons.auto_awesome_rounded,
+                        size: 15,
+                        color: OanyehColors.bordeaux,
+                      ),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          l10n.chatAiCompanionLabel,
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: OanyehColors.bordeaux,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    message.body,
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      color: OanyehColors.nuit,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    timeText,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: OanyehColors.nuit.withValues(alpha: 0.62),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
     final bubbleColor = isMine
         ? (message.isFailed
             ? OanyehColors.nuit.withValues(alpha: 0.85)

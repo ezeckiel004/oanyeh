@@ -262,6 +262,18 @@ abstract class AppLocalizations {
   /// **'Vous avez atteint la limite quotidienne de suggestions. Revenez demain.'**
   String get errorDailySuggestionLimit;
 
+  /// No description provided for @errorDailyTierLimit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez complété vos 2 paliers du jour ensemble. Prochain palier disponible après minuit UTC.'**
+  String get errorDailyTierLimit;
+
+  /// No description provided for @errorAiCompanionUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le compagnon IA Oanyeh est momentanément indisponible.'**
+  String get errorAiCompanionUnavailable;
+
   /// No description provided for @errorInternal.
   ///
   /// In fr, this message translates to:
@@ -897,6 +909,60 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Hier'**
   String get chatThreadYesterdayLabel;
+
+  /// No description provided for @chatThreadInputHintWithAi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrire un message ou @Oanyeh…'**
+  String get chatThreadInputHintWithAi;
+
+  /// No description provided for @chatAiCompanionLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Oanyeh · Compagnon IA'**
+  String get chatAiCompanionLabel;
+
+  /// No description provided for @chatAiPauseTooltip.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mettre Oanyeh en pause'**
+  String get chatAiPauseTooltip;
+
+  /// No description provided for @chatAiResumeTooltip.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réactiver Oanyeh'**
+  String get chatAiResumeTooltip;
+
+  /// No description provided for @chatAiThinkingIndicator.
+  ///
+  /// In fr, this message translates to:
+  /// **'Oanyeh réfléchit…'**
+  String get chatAiThinkingIndicator;
+
+  /// No description provided for @chatAiQuickIcebreaker.
+  ///
+  /// In fr, this message translates to:
+  /// **'Brise-glace'**
+  String get chatAiQuickIcebreaker;
+
+  /// No description provided for @chatAiQuickFunQuestion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Question drôle'**
+  String get chatAiQuickFunQuestion;
+
+  /// No description provided for @chatAiQuickJourneyReflect.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reflet parcours'**
+  String get chatAiQuickJourneyReflect;
+
+  /// No description provided for @chatAiPausedNotice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Interventions automatiques d\'Oanyeh en pause (vous pouvez toujours l\'appeler avec @Oanyeh ou les boutons ci-dessous).'**
+  String get chatAiPausedNotice;
 
   /// No description provided for @discoveryTitle.
   ///
@@ -1537,8 +1603,68 @@ abstract class AppLocalizations {
   /// No description provided for @journeyCompletedAllTiersBanner.
   ///
   /// In fr, this message translates to:
-  /// **'Félicitations ! Vous avez complété les 5 paliers de ce parcours.'**
+  /// **'Félicitations ! Vous avez complété tous les paliers de ce parcours.'**
   String get journeyCompletedAllTiersBanner;
+
+  /// No description provided for @journeyCategoryHumorAndFun.
+  ///
+  /// In fr, this message translates to:
+  /// **'Humour & Fun'**
+  String get journeyCategoryHumorAndFun;
+
+  /// No description provided for @journeyCategoryScenariosAndDilemmas.
+  ///
+  /// In fr, this message translates to:
+  /// **'Scénarios & Dilemmes'**
+  String get journeyCategoryScenariosAndDilemmas;
+
+  /// No description provided for @journeyQuestionAiBadge.
+  ///
+  /// In fr, this message translates to:
+  /// **'Personnalisée par IA'**
+  String get journeyQuestionAiBadge;
+
+  /// No description provided for @journeyChapterChipLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ch. {chapter}'**
+  String journeyChapterChipLabel(int chapter);
+
+  /// No description provided for @journeyChapterHeaderTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chapitre {chapter} · {title}'**
+  String journeyChapterHeaderTitle(int chapter, String title);
+
+  /// No description provided for @journeyDailyLimitTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pause quotidienne atteinte'**
+  String get journeyDailyLimitTitle;
+
+  /// No description provided for @journeyDailyLimitProgress.
+  ///
+  /// In fr, this message translates to:
+  /// **'{completed} / {limit} paliers complétés aujourd\'hui'**
+  String journeyDailyLimitProgress(int completed, int limit);
+
+  /// No description provided for @journeyDailyLimitBodyFallback.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez atteint le rythme maximum de 2 paliers par jour. Prenez le temps d\'échanger dans le chat avant minuit UTC.'**
+  String get journeyDailyLimitBodyFallback;
+
+  /// No description provided for @journeyDailyLimitBodyWithTime.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prochain palier disponible à {time}. D\'ici là, discutez ensemble avec Oanyeh dans le chat.'**
+  String journeyDailyLimitBodyWithTime(String time);
+
+  /// No description provided for @journeyDailyLimitChatAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Continuer dans la discussion'**
+  String get journeyDailyLimitChatAction;
 
   /// No description provided for @profileSetupTitle.
   ///
@@ -2445,6 +2571,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'PARCOURS'**
   String get revelationCategoryGeneral;
+
+  /// No description provided for @revelationOpenChatAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Échanger avec Oanyeh dans le chat'**
+  String get revelationOpenChatAction;
 
   /// No description provided for @safetyHubTitle.
   ///

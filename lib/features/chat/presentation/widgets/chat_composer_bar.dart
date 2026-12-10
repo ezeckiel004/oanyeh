@@ -12,6 +12,7 @@ class ChatComposerBar extends StatelessWidget {
     required this.isSending,
     required this.onChanged,
     required this.onSend,
+    this.aiCompanionEnabled = true,
     super.key,
   });
 
@@ -21,6 +22,7 @@ class ChatComposerBar extends StatelessWidget {
   final TextEditingController controller;
   final bool isReadOnly;
   final bool isSending;
+  final bool aiCompanionEnabled;
   final ValueChanged<String> onChanged;
   final VoidCallback onSend;
 
@@ -76,7 +78,9 @@ class ChatComposerBar extends StatelessWidget {
                         decoration: InputDecoration(
                           hintText: isReadOnly
                               ? l10n.chatThreadReadOnlyInputHint
-                              : l10n.chatThreadInputHint,
+                              : (aiCompanionEnabled
+                                  ? l10n.chatThreadInputHintWithAi
+                                  : l10n.chatThreadInputHint),
                           filled: true,
                           fillColor: isReadOnly
                               ? OanyehColors.rose.withValues(alpha: 0.25)

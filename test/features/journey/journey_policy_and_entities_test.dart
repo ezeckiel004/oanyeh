@@ -244,9 +244,13 @@ void main() {
       );
 
       expect(JourneyPolicy.clampTierNumber(0), 1);
-      expect(JourneyPolicy.clampTierNumber(9), 5);
+      expect(JourneyPolicy.clampTierNumber(9, totalTiers: 5), 5);
+      expect(JourneyPolicy.clampTierNumber(35), 30);
       expect(JourneyPolicy.clampTierNumber(3), 3);
       expect(JourneyPolicy.clampTierNumber(3, totalTiers: 0), 1);
+      expect(JourneyPolicy.chapterForTier(1), 1);
+      expect(JourneyPolicy.chapterForTier(6), 2);
+      expect(JourneyPolicy.chapterForTier(30), 6);
     });
 
     test('Domain entities support initials, copyWith, equality and hashCode', () {

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:oanyeh_api/oanyeh_api.dart';
 
 import '../../../../core/error/app_failure.dart';
@@ -60,6 +62,7 @@ class AuthRepositoryImpl implements AuthRepository {
       accessToken: session.accessToken,
       refreshToken: session.refreshToken,
     );
+    await _cacheUser(session.user);
     return session;
   }
 
@@ -86,12 +89,18 @@ class AuthRepositoryImpl implements AuthRepository {
       accessToken: session.accessToken,
       refreshToken: session.refreshToken,
     );
+    await _cacheUser(session.user);
     return session;
   }
 
   @override
   Future<AuthSession?> restoreSession() async {
-    final hasTokens = await tokenStorage.hasTokens();
+    final bool hasTokens;
+    try {
+      hasTokens = await tokenStorage.hasAnyTokens();
+    } on Exception {
+      return null;
+    }
     if (!hasTokens) {
       return null;
     }
@@ -100,16 +109,14 @@ class AuthRepositoryImpl implements AuthRepository {
       final user = await getMe();
       final accessToken = await tokenStorage.readAccessToken();
       final refreshToken = await tokenStorage.readRefreshToken();
-      if (accessToken == null ||
-          accessToken.isEmpty ||
-          refreshToken == null ||
-          refreshToken.isEmpty) {
+      if ((accessToken == null || accessToken.isEmpty) &&
+          (refreshToken == null || refreshToken.isEmpty)) {
         await tokenStorage.clear();
         return null;
       }
       return AuthSession(
-        accessToken: accessToken,
-        refreshToken: refreshToken,
+        accessToken: accessToken ?? '',
+        refreshToken: refreshToken ?? '',
         expiresInSeconds: 900,
         user: user,
       );
@@ -121,6 +128,16 @@ class AuthRepositoryImpl implements AuthRepository {
         await tokenStorage.clear();
         return null;
       }
+      final fallback = await _restoreCachedSession();
+      if (fallback != null) {
+        return fallback;
+      }
+      rethrow;
+    } on AppFailure {
+      final fallback = await _restoreCachedSession();
+      if (fallback != null) {
+        return fallback;
+      }
       rethrow;
     }
   }
@@ -128,7 +145,71 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<AuthUser> getMe() async {
     final dto = await remoteDataSource.getMe();
-    return AuthMapper.toAuthUser(dto);
+    final user = AuthMapper.toAuthUser(dto);
+    await _cacheUser(user);
+    return user;
+  }
+
+  Future<void> _cacheUser(AuthUser user) async {
+    final encoded = jsonEncode(<String, Object?>{
+      'id': user.id,
+      'email': user.email,
+      'role': user.role.name,
+      'status': user.status.name,
+      'emailVerified': user.emailVerified,
+      'phoneVerified': user.phoneVerified,
+      'hasCompletedProfile': user.hasCompletedProfile,
+      'createdAt': user.createdAt.toUtc().toIso8601String(),
+    });
+    await tokenStorage.saveCachedUserJson(encoded);
+  }
+
+  Future<AuthSession?> _restoreCachedSession() async {
+    final cachedJson = await tokenStorage.readCachedUserJson();
+    if (cachedJson == null || cachedJson.isEmpty) {
+      return null;
+    }
+    try {
+      final raw = jsonDecode(cachedJson);
+      if (raw is! Map<String, dynamic>) {
+        return null;
+      }
+      final accessToken = await tokenStorage.readAccessToken() ?? '';
+      final refreshToken = await tokenStorage.readRefreshToken() ?? '';
+      if (accessToken.isEmpty && refreshToken.isEmpty) {
+        return null;
+      }
+      final roleName = raw['role']?.toString() ?? 'unknown';
+      final statusName = raw['status']?.toString() ?? 'unknown';
+      final user = AuthUser(
+        id: raw['id']?.toString() ?? '',
+        email: raw['email']?.toString() ?? '',
+        role: AuthAccountRole.values.firstWhere(
+          (AuthAccountRole e) => e.name == roleName,
+          orElse: () => AuthAccountRole.unknown,
+        ),
+        status: AuthAccountStatus.values.firstWhere(
+          (AuthAccountStatus e) => e.name == statusName,
+          orElse: () => AuthAccountStatus.unknown,
+        ),
+        emailVerified: raw['emailVerified'] == true,
+        phoneVerified: raw['phoneVerified'] == true,
+        hasCompletedProfile: raw['hasCompletedProfile'] == true,
+        createdAt: DateTime.tryParse(raw['createdAt']?.toString() ?? '') ??
+            DateTime.now().toUtc(),
+      );
+      if (user.id.isEmpty || user.email.isEmpty) {
+        return null;
+      }
+      return AuthSession(
+        accessToken: accessToken,
+        refreshToken: refreshToken,
+        expiresInSeconds: 900,
+        user: user,
+      );
+    } catch (_) {
+      return null;
+    }
   }
 
   @override

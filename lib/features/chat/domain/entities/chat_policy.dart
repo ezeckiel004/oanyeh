@@ -76,6 +76,9 @@ abstract final class ChatPolicy {
         senderId: candidate.senderId.isNotEmpty
             ? candidate.senderId
             : current.senderId,
+        senderType: candidate.isAiCompanion
+            ? MessageSenderType.aiCompanion
+            : current.senderType,
         body: candidate.body.isNotEmpty ? candidate.body : current.body,
         createdAt: resolvedCreatedAt,
         readAt: resolvedReadAt,
@@ -132,6 +135,9 @@ abstract final class ChatPolicy {
     required String? currentUserId,
     String? partnerUserId,
   }) {
+    if (message.isAiCompanion) {
+      return false;
+    }
     if (message.messageId.startsWith('local-')) {
       return true;
     }
@@ -144,7 +150,8 @@ abstract final class ChatPolicy {
     return false;
   }
 
-  /// Finds the latest confirmed partner message to acknowledge via `mark_read`.
+  /// Finds the latest confirmed partner message to acknowledge via `mark_read`
+  /// or report, explicitly ignoring `AI_COMPANION` messages.
   static ChatMessage? latestPartnerMessage(
     List<ChatMessage> messages, {
     required String? currentUserId,
@@ -152,7 +159,8 @@ abstract final class ChatPolicy {
   }) {
     for (var i = messages.length - 1; i >= 0; i--) {
       final msg = messages[i];
-      if (!msg.messageId.startsWith('local-') &&
+      if (!msg.isAiCompanion &&
+          !msg.messageId.startsWith('local-') &&
           !isOwnMessage(
             message: msg,
             currentUserId: currentUserId,

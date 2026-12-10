@@ -12,10 +12,7 @@ final List<RouteBase> revelationRoutes = <RouteBase>[
       final journeyId = state.pathParameters['journeyId'] ?? '';
       final tierNumber =
           int.tryParse(state.pathParameters['tierNumber'] ?? '') ?? 1;
-      return RevelationPage(
-        journeyId: journeyId,
-        tierNumber: tierNumber,
-      );
+      return RevelationPage(journeyId: journeyId, tierNumber: tierNumber);
     },
   ),
 ];

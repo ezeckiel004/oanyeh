@@ -15,6 +15,7 @@ import 'package:oanyeh/features/chat/data/mappers/chat_mapper.dart';
 import 'package:oanyeh/features/chat/data/repositories/chat_realtime_repository_impl.dart';
 import 'package:oanyeh/features/chat/data/repositories/chat_repository_impl.dart';
 import 'package:oanyeh/features/chat/domain/entities/chat_enums.dart';
+import 'package:oanyeh/features/chat/domain/entities/chat_message.dart';
 import 'package:oanyeh/features/chat/domain/entities/chat_realtime_events.dart';
 import 'package:oanyeh_api/oanyeh_api.dart';
 
@@ -222,8 +223,9 @@ void main() {
           if (emptySend) {
             return MockDioHttpClientAdapter.jsonResponse(null, statusCode: 201);
           }
-          final decoded =
-              jsonDecode(options.data as String) as Map<String, dynamic>;
+          final decoded = options.data is Map<String, dynamic>
+              ? options.data as Map<String, dynamic>
+              : jsonDecode(options.data as String) as Map<String, dynamic>;
           return MockDioHttpClientAdapter.jsonResponse(
             <String, dynamic>{
               'messageId': 'msg-3',
@@ -565,5 +567,68 @@ void main() {
         isA<ChatRealtimeRepositoryImpl>(),
       );
     });
+
+    test(
+      'AI companion mapper & repository endpoints (prompt + toggle)',
+      () async {
+        final parsedAiEvent = ChatMapper.tryParseMessageCreated(<String, dynamic>{
+          'messageId': 'ai-rt-1',
+          'conversationId': 'conv-1',
+          'senderId': null,
+          'senderType': 'AI_COMPANION',
+          'body': 'Bienvenue dans votre discussion !',
+          'createdAt': '2026-12-10T10:00:00.000Z',
+        });
+        expect(parsedAiEvent, isNotNull);
+        expect(parsedAiEvent!.message.isAiCompanion, isTrue);
+        expect(
+          parsedAiEvent.message.senderId,
+          ChatMessage.aiCompanionSentinelId,
+        );
+
+        final repo = createRepo((RequestOptions options, int _) async {
+          if (options.path == '/api/v1/conversations/conv-1/ai-prompt') {
+            expect(options.method, 'POST');
+            final payload = options.data as Map<String, dynamic>;
+            expect(payload['promptKind'], 'ICEBREAKER');
+            return MockDioHttpClientAdapter.jsonResponse(
+              <String, dynamic>{
+                'messageId': 'ai-msg-1',
+                'conversationId': 'conv-1',
+                'senderId': ChatMessage.aiCompanionSentinelId,
+                'senderType': 'AI_COMPANION',
+                'body': 'Quel petit bonheur vous a fait sourire cette semaine ?',
+                'readAt': null,
+                'createdAt': '2026-12-10T10:05:00.000Z',
+              },
+              statusCode: 201,
+            );
+          }
+          if (options.path == '/api/v1/conversations/conv-1/ai-companion') {
+            expect(options.method, 'PATCH');
+            final payload = options.data as Map<String, dynamic>;
+            expect(payload['enabled'], isFalse);
+            return MockDioHttpClientAdapter.jsonResponse(<String, dynamic>{
+              'conversationId': 'conv-1',
+              'aiCompanionEnabled': false,
+            });
+          }
+          return MockDioHttpClientAdapter.jsonResponse(null, statusCode: 404);
+        });
+
+        final aiMsg = await repo.triggerAiPrompt(
+          conversationId: 'conv-1',
+          promptType: AiChatPromptType.icebreaker,
+        );
+        expect(aiMsg.isAiCompanion, isTrue);
+        expect(aiMsg.senderType, MessageSenderType.aiCompanion);
+
+        final enabledAfterToggle = await repo.toggleAiCompanion(
+          conversationId: 'conv-1',
+          enabled: false,
+        );
+        expect(enabledAfterToggle, isFalse);
+      },
+    );
   });
 }

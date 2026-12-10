@@ -33,6 +33,12 @@ class ChatThreadPage extends ConsumerStatefulWidget {
   static const Key loadOlderButtonKey = Key('chat_thread_load_older_button');
   static const Key readOnlyBannerKey = Key('chat_thread_readonly_banner');
   static const Key typingIndicatorKey = Key('chat_thread_typing_indicator');
+  static const Key aiToggleButtonKey = Key('chat_thread_ai_toggle_button');
+  static const Key aiThinkingIndicatorKey =
+      Key('chat_thread_ai_thinking_indicator');
+
+  static Key aiPromptChipKey(AiChatPromptType type) =>
+      Key('chat_thread_ai_chip_${type.wireName.toLowerCase()}');
 
   @override
   ConsumerState<ChatThreadPage> createState() => _ChatThreadPageState();
@@ -153,6 +159,25 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage> {
             ],
           ),
           actions: <Widget>[
+            if (!state.isReadOnly && state.activeConversation != null)
+              IconButton(
+                key: ChatThreadPage.aiToggleButtonKey,
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                tooltip: state.aiCompanionEnabled
+                    ? l10n.chatAiPauseTooltip
+                    : l10n.chatAiResumeTooltip,
+                onPressed: state.isTogglingAiCompanion
+                    ? null
+                    : () => unawaited(notifier.toggleAiCompanion()),
+                icon: Icon(
+                  state.aiCompanionEnabled
+                      ? Icons.auto_awesome_rounded
+                      : Icons.pause_circle_outline_rounded,
+                  color: state.aiCompanionEnabled
+                      ? OanyehColors.bordeaux
+                      : OanyehColors.nuit.withValues(alpha: 0.6),
+                ),
+              ),
             if (partner != null)
               IconButton(
                 key: ChatThreadPage.reportButtonKey,
@@ -199,10 +224,20 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage> {
               _TypingIndicatorBar(
                 partnerName: title,
               ),
+            if (state.isAiThinking && !state.isReadOnly)
+              const _AiThinkingIndicatorBar(),
+            if (!state.isReadOnly)
+              _AiCompanionQuickBar(
+                aiCompanionEnabled: state.aiCompanionEnabled,
+                isAiThinking: state.isAiThinking,
+                onPromptSelected: (AiChatPromptType type) =>
+                    unawaited(notifier.triggerAiPrompt(type)),
+              ),
             ChatComposerBar(
               controller: _composerController,
               isReadOnly: state.isReadOnly,
               isSending: state.isSendingMessage,
+              aiCompanionEnabled: state.aiCompanionEnabled,
               onChanged: notifier.onComposerChanged,
               onSend: _handleSend,
             ),
@@ -549,6 +584,170 @@ class _TypingIndicatorBar extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _AiThinkingIndicatorBar extends StatelessWidget {
+  const _AiThinkingIndicatorBar();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+
+    return Container(
+      key: ChatThreadPage.aiThinkingIndicatorKey,
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
+      color: OanyehColors.creme,
+      child: Row(
+        children: <Widget>[
+          const Icon(
+            Icons.auto_awesome_rounded,
+            size: 16,
+            color: OanyehColors.bordeaux,
+          ),
+          const SizedBox(width: 8),
+          const LoadingDots(
+            color: OanyehColors.bordeaux,
+            dotSize: 5,
+            spacing: 4,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              l10n.chatAiThinkingIndicator,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: OanyehColors.bordeaux,
+                fontStyle: FontStyle.italic,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AiCompanionQuickBar extends StatelessWidget {
+  const _AiCompanionQuickBar({
+    required this.aiCompanionEnabled,
+    required this.isAiThinking,
+    required this.onPromptSelected,
+  });
+
+  final bool aiCompanionEnabled;
+  final bool isAiThinking;
+  final ValueChanged<AiChatPromptType> onPromptSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+
+    return Container(
+      width: double.infinity,
+      color: OanyehColors.creme,
+      padding: const EdgeInsets.fromLTRB(12, 6, 12, 2),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          if (!aiCompanionEnabled)
+            Padding(
+              padding: const EdgeInsets.only(left: 4, bottom: 4),
+              child: Text(
+                l10n.chatAiPausedNotice,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: OanyehColors.nuit.withValues(alpha: 0.72),
+                ),
+              ),
+            ),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: <Widget>[
+                _AiPromptChip(
+                  chipKey:
+                      ChatThreadPage.aiPromptChipKey(AiChatPromptType.icebreaker),
+                  label: l10n.chatAiQuickIcebreaker,
+                  icon: Icons.chat_bubble_outline_rounded,
+                  enabled: !isAiThinking,
+                  onPressed: () => onPromptSelected(AiChatPromptType.icebreaker),
+                ),
+                const SizedBox(width: 8),
+                _AiPromptChip(
+                  chipKey: ChatThreadPage.aiPromptChipKey(
+                    AiChatPromptType.funQuestion,
+                  ),
+                  label: l10n.chatAiQuickFunQuestion,
+                  icon: Icons.sentiment_satisfied_alt_rounded,
+                  enabled: !isAiThinking,
+                  onPressed: () =>
+                      onPromptSelected(AiChatPromptType.funQuestion),
+                ),
+                const SizedBox(width: 8),
+                _AiPromptChip(
+                  chipKey: ChatThreadPage.aiPromptChipKey(
+                    AiChatPromptType.journeyReflect,
+                  ),
+                  label: l10n.chatAiQuickJourneyReflect,
+                  icon: Icons.auto_awesome_rounded,
+                  enabled: !isAiThinking,
+                  onPressed: () =>
+                      onPromptSelected(AiChatPromptType.journeyReflect),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AiPromptChip extends StatelessWidget {
+  const _AiPromptChip({
+    required this.chipKey,
+    required this.label,
+    required this.icon,
+    required this.enabled,
+    required this.onPressed,
+  });
+
+  final Key chipKey;
+  final String label;
+  final IconData icon;
+  final bool enabled;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return OutlinedButton.icon(
+      key: chipKey,
+      onPressed: enabled ? onPressed : null,
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(44, 44),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        backgroundColor: OanyehColors.white,
+        foregroundColor: OanyehColors.bordeaux,
+        side: const BorderSide(color: OanyehColors.orDoux),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(22),
+        ),
+      ),
+      icon: Icon(icon, size: 16),
+      label: Text(
+        label,
+        style: theme.textTheme.labelMedium?.copyWith(
+          color: OanyehColors.nuit,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }

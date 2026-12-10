@@ -170,8 +170,11 @@ class AuthRefreshInterceptor extends Interceptor {
         refreshToken: newRefresh,
       );
       return newAccess;
-    } on DioException {
-      await _expireSession();
+    } on DioException catch (e) {
+      final status = e.response?.statusCode;
+      if (status == 401 || status == 403) {
+        await _expireSession();
+      }
       return null;
     }
   }
@@ -211,9 +214,9 @@ class DioClient {
             Dio(
               BaseOptions(
                 baseUrl: baseUrl ?? EnvConfig.apiBaseUrl,
-                connectTimeout: const Duration(seconds: 15),
-                receiveTimeout: const Duration(seconds: 20),
-                sendTimeout: const Duration(seconds: 20),
+                connectTimeout: const Duration(seconds: 45),
+                receiveTimeout: const Duration(seconds: 45),
+                sendTimeout: const Duration(seconds: 45),
                 headers: const <String, Object?>{
                   'Accept': 'application/json',
                   'Content-Type': 'application/json',

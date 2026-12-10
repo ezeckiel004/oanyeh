@@ -37,6 +37,8 @@ class ChatState {
     this.isLoadingOlderMessages = false,
     this.isSendingMessage = false,
     this.isPartnerTyping = false,
+    this.isAiThinking = false,
+    this.isTogglingAiCompanion = false,
     this.activeThreadIsReadOnly = false,
     this.connectionStatus = ChatConnectionStatus.disconnected,
     this.currentUserId,
@@ -58,6 +60,8 @@ class ChatState {
   final bool isLoadingOlderMessages;
   final bool isSendingMessage;
   final bool isPartnerTyping;
+  final bool isAiThinking;
+  final bool isTogglingAiCompanion;
   final bool activeThreadIsReadOnly;
   final ChatConnectionStatus connectionStatus;
   final String? currentUserId;
@@ -93,6 +97,9 @@ class ChatState {
   bool get isReadOnly =>
       activeThreadIsReadOnly || (activeConversation?.isReadOnly ?? false);
 
+  bool get aiCompanionEnabled =>
+      activeConversation?.aiCompanionEnabled ?? true;
+
   ChatState copyWith({
     ChatLoadStatus? conversationsStatus,
     List<ConversationItem>? conversations,
@@ -111,6 +118,8 @@ class ChatState {
     bool? isLoadingOlderMessages,
     bool? isSendingMessage,
     bool? isPartnerTyping,
+    bool? isAiThinking,
+    bool? isTogglingAiCompanion,
     bool? activeThreadIsReadOnly,
     ChatConnectionStatus? connectionStatus,
     String? currentUserId,
@@ -142,6 +151,9 @@ class ChatState {
           isLoadingOlderMessages ?? this.isLoadingOlderMessages,
       isSendingMessage: isSendingMessage ?? this.isSendingMessage,
       isPartnerTyping: isPartnerTyping ?? this.isPartnerTyping,
+      isAiThinking: isAiThinking ?? this.isAiThinking,
+      isTogglingAiCompanion:
+          isTogglingAiCompanion ?? this.isTogglingAiCompanion,
       activeThreadIsReadOnly:
           activeThreadIsReadOnly ?? this.activeThreadIsReadOnly,
       connectionStatus: connectionStatus ?? this.connectionStatus,
@@ -386,6 +398,8 @@ class ChatNotifier extends Notifier<ChatState> {
       isLoadingOlderMessages: false,
       isSendingMessage: false,
       isPartnerTyping: false,
+      isAiThinking: false,
+      isTogglingAiCompanion: false,
       activeThreadIsReadOnly: existingConv?.isReadOnly ?? false,
       clearThreadFailure: true,
       clearSendFailure: true,
@@ -413,7 +427,18 @@ class ChatNotifier extends Notifier<ChatState> {
         incoming: page.items,
       );
 
+      final updatedConversations = page.aiCompanionEnabled == null
+          ? state.conversations
+          : state.conversations
+              .map(
+                (ConversationItem c) => c.conversationId == conversationId
+                    ? c.copyWith(aiCompanionEnabled: page.aiCompanionEnabled)
+                    : c,
+              )
+              .toList(growable: false);
+
       state = state.copyWith(
+        conversations: updatedConversations,
         threadStatus: ChatLoadStatus.ready,
         messages: mergedMessages,
         nextCursor: page.nextCursor,
@@ -717,6 +742,108 @@ class ChatNotifier extends Notifier<ChatState> {
     }
   }
 
+  Future<bool> triggerAiPrompt(
+    AiChatPromptType promptType, {
+    String? customPrompt,
+  }) async {
+    final conversationId = state.activeConversationId;
+    if (conversationId == null || state.isReadOnly || state.isAiThinking) {
+      return false;
+    }
+
+    final generation = _threadGeneration;
+    state = state.copyWith(isAiThinking: true, clearSendFailure: true);
+
+    try {
+      final aiMessage = await _repository.triggerAiPrompt(
+        conversationId: conversationId,
+        promptType: promptType,
+        userPrompt: customPrompt,
+      );
+      if (generation != _threadGeneration ||
+          state.activeConversationId != conversationId) {
+        return true;
+      }
+
+      final updatedMessages = ChatPolicy.mergeMessagesIdempotently(
+        existing: state.messages,
+        incoming: <ChatMessage>[aiMessage],
+      );
+      state = state.copyWith(
+        isAiThinking: false,
+        messages: updatedMessages,
+        conversations: _updateConversationLastMessage(
+          state.conversations,
+          aiMessage,
+          incrementUnread: false,
+        ),
+        clearSendFailure: true,
+      );
+      return true;
+    } on AppFailure catch (failure) {
+      if (generation != _threadGeneration ||
+          state.activeConversationId != conversationId) {
+        return false;
+      }
+      state = state.copyWith(
+        isAiThinking: false,
+        sendFailure: failure,
+      );
+      return false;
+    }
+  }
+
+  Future<bool> toggleAiCompanion() async {
+    final conversationId = state.activeConversationId;
+    if (conversationId == null ||
+        state.isReadOnly ||
+        state.isTogglingAiCompanion) {
+      return false;
+    }
+
+    final generation = _threadGeneration;
+    final nextEnabled = !state.aiCompanionEnabled;
+    state = state.copyWith(
+      isTogglingAiCompanion: true,
+      clearSendFailure: true,
+    );
+
+    try {
+      final resolvedEnabled = await _repository.toggleAiCompanion(
+        conversationId: conversationId,
+        enabled: nextEnabled,
+      );
+      if (generation != _threadGeneration ||
+          state.activeConversationId != conversationId) {
+        return true;
+      }
+
+      final updatedConversations = state.conversations
+          .map(
+            (ConversationItem c) => c.conversationId == conversationId
+                ? c.copyWith(aiCompanionEnabled: resolvedEnabled)
+                : c,
+          )
+          .toList(growable: false);
+      state = state.copyWith(
+        isTogglingAiCompanion: false,
+        conversations: updatedConversations,
+        clearSendFailure: true,
+      );
+      return true;
+    } on AppFailure catch (failure) {
+      if (generation != _threadGeneration ||
+          state.activeConversationId != conversationId) {
+        return false;
+      }
+      state = state.copyWith(
+        isTogglingAiCompanion: false,
+        sendFailure: failure,
+      );
+      return false;
+    }
+  }
+
   Future<void> markLatestAsRead() async {
     final activeId = state.activeConversationId;
     if (activeId == null) {
@@ -854,19 +981,21 @@ class ChatNotifier extends Notifier<ChatState> {
         existing: state.messages,
         incoming: <ChatMessage>[message],
       );
-      if (!isOwn) {
+      final isPartnerMsg = !isOwn && !message.isAiCompanion;
+      if (isPartnerMsg) {
         _remoteTypingExpiryTimer?.cancel();
       }
       state = state.copyWith(
         messages: merged,
-        isPartnerTyping: isOwn ? state.isPartnerTyping : false,
+        isPartnerTyping: isPartnerMsg ? false : state.isPartnerTyping,
+        isAiThinking: message.isAiCompanion ? false : state.isAiThinking,
         conversations: _updateConversationLastMessage(
           state.conversations,
           message,
           incrementUnread: false,
         ),
       );
-      if (!isOwn) {
+      if (isPartnerMsg) {
         unawaited(_markLatestPartnerMessageAsRead(message.conversationId));
       }
     } else {
