@@ -1247,6 +1247,141 @@ class AppLocalizationsFr extends AppLocalizations {
       'Autorise la génération de résumés non moralisateurs à la fin de chaque palier (données anonymisées, sinon mode heuristique local).';
 
   @override
+  String get revelationScreenEyebrow => 'VOS RÉPONSES SONT RÉVÉLÉES';
+
+  @override
+  String revelationTierLabel(int tierNumber, int totalTiers) {
+    return 'Palier $tierNumber sur $totalTiers';
+  }
+
+  @override
+  String revelationQuestionCounter(int current, int total) {
+    return 'Question $current sur $total';
+  }
+
+  @override
+  String get revelationMySelfFallbackName => 'Vous';
+
+  @override
+  String get revelationPartnerFallbackName => 'Partenaire';
+
+  @override
+  String get revelationEmptyAnswerFallback => 'Réponse enregistrée';
+
+  @override
+  String revelationQuotedAnswer(String text) {
+    return '« $text »';
+  }
+
+  @override
+  String get revelationCardBackHint => 'Touchez pour retourner';
+
+  @override
+  String get revelationConvergenceRingLabel =>
+      'Indice thématique de points communs';
+
+  @override
+  String revelationConvergencePercentage(int percentage) {
+    return '$percentage%';
+  }
+
+  @override
+  String get revelationSummaryDefaultHeadline => 'Beaucoup en commun';
+
+  @override
+  String get revelationSummarySharedPointsTitle => 'Points communs observés';
+
+  @override
+  String get revelationTopicsToExploreTitle => 'À EXPLORER ENSEMBLE';
+
+  @override
+  String get revelationIcebreakersTitle => 'Amorces de conversation';
+
+  @override
+  String get revelationSummaryPendingTitle =>
+      'Synthèse en cours de préparation…';
+
+  @override
+  String get revelationSummaryPendingBody =>
+      'Nous mettons en lumière vos points communs et pistes d\'échange, sans aucun jugement.';
+
+  @override
+  String get revelationSummaryRefreshAction => 'Actualiser';
+
+  @override
+  String get revelationSummaryFailedTitle =>
+      'Synthèse momentanément indisponible';
+
+  @override
+  String get revelationSummaryFailedBody =>
+      'Vos réponses révélées restent consultables ci-dessus. Vous pouvez actualiser pour réessayer.';
+
+  @override
+  String revelationNextTierAction(int tierNumber) {
+    return 'Passer au palier $tierNumber';
+  }
+
+  @override
+  String get revelationNextTierGenericAction => 'Passer au palier suivant';
+
+  @override
+  String get revelationNextTierLockedHint =>
+      'Le palier suivant sera accessible dès que le déblocage à deux sera confirmé.';
+
+  @override
+  String get revelationJourneyCompletedTitle => 'Parcours terminé ensemble';
+
+  @override
+  String revelationJourneyCompletedBody(int totalTiers) {
+    return 'Félicitations ! Vous avez complété et révélé les $totalTiers paliers de ce parcours.';
+  }
+
+  @override
+  String get revelationBackToJourneyAction => 'Revoir le parcours';
+
+  @override
+  String get revelationNotRevealedTitle => 'Révélation encore verrouillée';
+
+  @override
+  String get revelationNotRevealedBody =>
+      'Les réponses seront révélées dès que vous aurez tous les deux complété ce palier.';
+
+  @override
+  String get revelationBackToCurrentTierAction => 'Retour au palier en cours';
+
+  @override
+  String get revelationLoadErrorTitle => 'Impossible de charger la révélation';
+
+  @override
+  String get revelationClosedBanner =>
+      'Ce parcours a été clôturé. Les réponses déjà révélées restent consultables en lecture seule.';
+
+  @override
+  String get revelationEmptyItemsMessage =>
+      'Aucune réponse révélée à afficher pour ce palier.';
+
+  @override
+  String get revelationCategoryDailyLife => 'VIE QUOTIDIENNE';
+
+  @override
+  String get revelationCategoryValues => 'VALEURS';
+
+  @override
+  String get revelationCategoryCommunication => 'COMMUNICATION';
+
+  @override
+  String get revelationCategoryRelationshipVision => 'VISION DU LIEN';
+
+  @override
+  String get revelationCategoryFaithAndMeaning => 'FOI & SENS';
+
+  @override
+  String get revelationCategoryFuturePlans => 'PROJETS D\'AVENIR';
+
+  @override
+  String get revelationCategoryGeneral => 'PARCOURS';
+
+  @override
   String get safetyHubTitle => 'Sécurité & RGPD';
 
   @override

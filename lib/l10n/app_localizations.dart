@@ -2164,6 +2164,234 @@ abstract class AppLocalizations {
   /// **'Autorise la génération de résumés non moralisateurs à la fin de chaque palier (données anonymisées, sinon mode heuristique local).'**
   String get profileConsentAiDesc;
 
+  /// No description provided for @revelationScreenEyebrow.
+  ///
+  /// In fr, this message translates to:
+  /// **'VOS RÉPONSES SONT RÉVÉLÉES'**
+  String get revelationScreenEyebrow;
+
+  /// No description provided for @revelationTierLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Palier {tierNumber} sur {totalTiers}'**
+  String revelationTierLabel(int tierNumber, int totalTiers);
+
+  /// No description provided for @revelationQuestionCounter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Question {current} sur {total}'**
+  String revelationQuestionCounter(int current, int total);
+
+  /// No description provided for @revelationMySelfFallbackName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous'**
+  String get revelationMySelfFallbackName;
+
+  /// No description provided for @revelationPartnerFallbackName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partenaire'**
+  String get revelationPartnerFallbackName;
+
+  /// No description provided for @revelationEmptyAnswerFallback.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réponse enregistrée'**
+  String get revelationEmptyAnswerFallback;
+
+  /// No description provided for @revelationQuotedAnswer.
+  ///
+  /// In fr, this message translates to:
+  /// **'« {text} »'**
+  String revelationQuotedAnswer(String text);
+
+  /// No description provided for @revelationCardBackHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Touchez pour retourner'**
+  String get revelationCardBackHint;
+
+  /// No description provided for @revelationConvergenceRingLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indice thématique de points communs'**
+  String get revelationConvergenceRingLabel;
+
+  /// No description provided for @revelationConvergencePercentage.
+  ///
+  /// In fr, this message translates to:
+  /// **'{percentage}%'**
+  String revelationConvergencePercentage(int percentage);
+
+  /// No description provided for @revelationSummaryDefaultHeadline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Beaucoup en commun'**
+  String get revelationSummaryDefaultHeadline;
+
+  /// No description provided for @revelationSummarySharedPointsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Points communs observés'**
+  String get revelationSummarySharedPointsTitle;
+
+  /// No description provided for @revelationTopicsToExploreTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'À EXPLORER ENSEMBLE'**
+  String get revelationTopicsToExploreTitle;
+
+  /// No description provided for @revelationIcebreakersTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Amorces de conversation'**
+  String get revelationIcebreakersTitle;
+
+  /// No description provided for @revelationSummaryPendingTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Synthèse en cours de préparation…'**
+  String get revelationSummaryPendingTitle;
+
+  /// No description provided for @revelationSummaryPendingBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nous mettons en lumière vos points communs et pistes d\'échange, sans aucun jugement.'**
+  String get revelationSummaryPendingBody;
+
+  /// No description provided for @revelationSummaryRefreshAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Actualiser'**
+  String get revelationSummaryRefreshAction;
+
+  /// No description provided for @revelationSummaryFailedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Synthèse momentanément indisponible'**
+  String get revelationSummaryFailedTitle;
+
+  /// No description provided for @revelationSummaryFailedBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos réponses révélées restent consultables ci-dessus. Vous pouvez actualiser pour réessayer.'**
+  String get revelationSummaryFailedBody;
+
+  /// No description provided for @revelationNextTierAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Passer au palier {tierNumber}'**
+  String revelationNextTierAction(int tierNumber);
+
+  /// No description provided for @revelationNextTierGenericAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Passer au palier suivant'**
+  String get revelationNextTierGenericAction;
+
+  /// No description provided for @revelationNextTierLockedHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le palier suivant sera accessible dès que le déblocage à deux sera confirmé.'**
+  String get revelationNextTierLockedHint;
+
+  /// No description provided for @revelationJourneyCompletedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Parcours terminé ensemble'**
+  String get revelationJourneyCompletedTitle;
+
+  /// No description provided for @revelationJourneyCompletedBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Félicitations ! Vous avez complété et révélé les {totalTiers} paliers de ce parcours.'**
+  String revelationJourneyCompletedBody(int totalTiers);
+
+  /// No description provided for @revelationBackToJourneyAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Revoir le parcours'**
+  String get revelationBackToJourneyAction;
+
+  /// No description provided for @revelationNotRevealedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Révélation encore verrouillée'**
+  String get revelationNotRevealedTitle;
+
+  /// No description provided for @revelationNotRevealedBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les réponses seront révélées dès que vous aurez tous les deux complété ce palier.'**
+  String get revelationNotRevealedBody;
+
+  /// No description provided for @revelationBackToCurrentTierAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retour au palier en cours'**
+  String get revelationBackToCurrentTierAction;
+
+  /// No description provided for @revelationLoadErrorTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de charger la révélation'**
+  String get revelationLoadErrorTitle;
+
+  /// No description provided for @revelationClosedBanner.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce parcours a été clôturé. Les réponses déjà révélées restent consultables en lecture seule.'**
+  String get revelationClosedBanner;
+
+  /// No description provided for @revelationEmptyItemsMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune réponse révélée à afficher pour ce palier.'**
+  String get revelationEmptyItemsMessage;
+
+  /// No description provided for @revelationCategoryDailyLife.
+  ///
+  /// In fr, this message translates to:
+  /// **'VIE QUOTIDIENNE'**
+  String get revelationCategoryDailyLife;
+
+  /// No description provided for @revelationCategoryValues.
+  ///
+  /// In fr, this message translates to:
+  /// **'VALEURS'**
+  String get revelationCategoryValues;
+
+  /// No description provided for @revelationCategoryCommunication.
+  ///
+  /// In fr, this message translates to:
+  /// **'COMMUNICATION'**
+  String get revelationCategoryCommunication;
+
+  /// No description provided for @revelationCategoryRelationshipVision.
+  ///
+  /// In fr, this message translates to:
+  /// **'VISION DU LIEN'**
+  String get revelationCategoryRelationshipVision;
+
+  /// No description provided for @revelationCategoryFaithAndMeaning.
+  ///
+  /// In fr, this message translates to:
+  /// **'FOI & SENS'**
+  String get revelationCategoryFaithAndMeaning;
+
+  /// No description provided for @revelationCategoryFuturePlans.
+  ///
+  /// In fr, this message translates to:
+  /// **'PROJETS D\'AVENIR'**
+  String get revelationCategoryFuturePlans;
+
+  /// No description provided for @revelationCategoryGeneral.
+  ///
+  /// In fr, this message translates to:
+  /// **'PARCOURS'**
+  String get revelationCategoryGeneral;
+
   /// No description provided for @safetyHubTitle.
   ///
   /// In fr, this message translates to:
