@@ -216,7 +216,7 @@ class DioClient {
                 baseUrl: baseUrl ?? EnvConfig.apiBaseUrl,
                 connectTimeout: const Duration(seconds: 45),
                 receiveTimeout: const Duration(seconds: 45),
-                sendTimeout: const Duration(seconds: 45),
+                sendTimeout: kIsWeb ? null : const Duration(seconds: 45),
                 headers: const <String, Object?>{
                   'Accept': 'application/json',
                   'Content-Type': 'application/json',
