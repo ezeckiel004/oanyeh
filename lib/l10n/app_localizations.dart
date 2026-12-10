@@ -964,6 +964,36 @@ abstract class AppLocalizations {
   /// **'Interventions automatiques d\'Oanyeh en pause (vous pouvez toujours l\'appeler avec @Oanyeh ou les boutons ci-dessous).'**
   String get chatAiPausedNotice;
 
+  /// No description provided for @chatReplyAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Répondre à ce message'**
+  String get chatReplyAction;
+
+  /// No description provided for @chatReplyingToAuthor.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réponse à {author}'**
+  String chatReplyingToAuthor(String author);
+
+  /// No description provided for @chatReplyAuthorYou.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous'**
+  String get chatReplyAuthorYou;
+
+  /// No description provided for @chatCancelReplyTooltip.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler la réponse'**
+  String get chatCancelReplyTooltip;
+
+  /// No description provided for @chatReplyJumpTooltip.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir le message d\'origine'**
+  String get chatReplyJumpTooltip;
+
   /// No description provided for @discoveryTitle.
   ///
   /// In fr, this message translates to:

@@ -630,5 +630,101 @@ void main() {
         expect(enabledAfterToggle, isFalse);
       },
     );
+
+    test(
+      'quote-reply parsing and transport over REST & Socket.IO',
+      () async {
+        final parsedQuotedEvent =
+            ChatMapper.tryParseMessageCreated(<String, dynamic>{
+          'messageId': 'msg-reply-rt',
+          'conversationId': 'conv-1',
+          'senderId': 'partner-1',
+          'senderType': 'USER',
+          'replyToMessageId': 'msg-orig-1',
+          'replyTo': <String, dynamic>{
+            'messageId': 'msg-orig-1',
+            'senderId': 'user-me',
+            'senderType': 'USER',
+            'body': 'Message original',
+            'createdAt': '2026-12-10T10:00:00.000Z',
+          },
+          'body': 'Bien reçu !',
+          'createdAt': '2026-12-10T10:02:00.000Z',
+        });
+        expect(parsedQuotedEvent, isNotNull);
+        expect(parsedQuotedEvent!.message.replyToMessageId, 'msg-orig-1');
+        expect(parsedQuotedEvent.message.replyTo?.body, 'Message original');
+
+        final repo = createRepo((RequestOptions options, int _) async {
+          if (options.path == '/api/v1/conversations/conv-1/messages' &&
+              options.method == 'POST') {
+            final payload = options.data as Map<String, dynamic>;
+            expect(payload['replyToMessageId'], 'msg-orig-1');
+            return MockDioHttpClientAdapter.jsonResponse(
+              <String, dynamic>{
+                'messageId': 'msg-reply-rest',
+                'conversationId': 'conv-1',
+                'senderId': 'user-me',
+                'senderType': 'USER',
+                'replyToMessageId': 'msg-orig-1',
+                'replyTo': <String, dynamic>{
+                  'messageId': 'msg-orig-1',
+                  'senderId': 'partner-1',
+                  'senderType': 'USER',
+                  'body': 'Question du partenaire',
+                  'createdAt': '2026-12-10T10:00:00.000Z',
+                },
+                'body': payload['body'],
+                'readAt': null,
+                'createdAt': '2026-12-10T10:03:00.000Z',
+              },
+              statusCode: 201,
+            );
+          }
+          return MockDioHttpClientAdapter.jsonResponse(null, statusCode: 404);
+        });
+
+        final sentRest = await repo.sendMessageRest(
+          conversationId: 'conv-1',
+          body: 'Voici ma réponse',
+          replyToMessageId: 'msg-orig-1',
+        );
+        expect(sentRest.replyToMessageId, 'msg-orig-1');
+        expect(sentRest.replyTo?.body, 'Question du partenaire');
+
+        final fakeSocket = FakeSocketClient(tokenStorage: tokenStorage);
+        final rtDataSource = ChatRealtimeDataSource(socketClient: fakeSocket);
+        await rtDataSource.connect();
+        fakeSocket.onEmitWithAck = (String event, dynamic data) async {
+          expect(event, 'chat.send_message');
+          final map = data as Map<Object?, Object?>;
+          expect(map['replyToMessageId'], 'msg-orig-1');
+          return <String, Object?>{
+            'ok': true,
+            'data': <String, Object?>{
+              'messageId': 'msg-reply-ws',
+              'clientMessageId': 'cid-quote',
+              'replyToMessageId': 'msg-orig-1',
+              'replyTo': <String, Object?>{
+                'messageId': 'msg-orig-1',
+                'senderId': 'partner-1',
+                'senderType': 'USER',
+                'body': 'Question du partenaire',
+                'createdAt': '2026-12-10T10:00:00.000Z',
+              },
+              'createdAt': '2026-12-10T10:04:00.000Z',
+            },
+          };
+        };
+        final ack = await rtDataSource.sendMessage(
+          conversationId: 'conv-1',
+          clientMessageId: 'cid-quote',
+          body: 'Réponse WS',
+          replyToMessageId: 'msg-orig-1',
+        );
+        expect(ack.replyToMessageId, 'msg-orig-1');
+        expect(ack.replyTo?.body, 'Question du partenaire');
+      },
+    );
   });
 }

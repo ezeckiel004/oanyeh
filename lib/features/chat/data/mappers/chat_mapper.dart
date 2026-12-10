@@ -143,6 +143,34 @@ abstract final class ChatMapper {
     );
   }
 
+  static ChatReplyPreview? replyPreviewFromMap(Map<String, dynamic>? map) {
+    if (map == null) {
+      return null;
+    }
+    final messageId = _readString(map['messageId']);
+    final body = _readString(map['body']);
+    if (messageId == null || body == null) {
+      return null;
+    }
+    final senderTypeRaw = _readString(map['senderType']);
+    final rawSenderId = _readString(map['senderId']);
+    final senderType = mapSenderTypeString(
+      senderTypeRaw,
+      senderId: rawSenderId,
+    );
+    final senderId = rawSenderId ??
+        (senderType == MessageSenderType.aiCompanion
+            ? ChatMessage.aiCompanionSentinelId
+            : '');
+    return ChatReplyPreview(
+      messageId: messageId,
+      senderId: senderId,
+      senderType: senderType,
+      body: body,
+      createdAt: _readDateTime(map['createdAt']) ?? DateTime.now().toUtc(),
+    );
+  }
+
   static ChatMessage chatMessageFromMap(
     Map<String, dynamic> map, {
     String? clientMessageId,
@@ -157,11 +185,16 @@ abstract final class ChatMapper {
         (senderType == MessageSenderType.aiCompanion
             ? ChatMessage.aiCompanionSentinelId
             : '');
+    final replyTo = replyPreviewFromMap(_asMap(map['replyTo']));
+    final replyToMessageId =
+        _readString(map['replyToMessageId']) ?? replyTo?.messageId;
     return ChatMessage(
       messageId: _readString(map['messageId']) ?? '',
       conversationId: _readString(map['conversationId']) ?? '',
       senderId: resolvedSenderId,
       senderType: senderType,
+      replyToMessageId: replyToMessageId,
+      replyTo: replyTo,
       body: _readString(map['body']) ?? '',
       createdAt: _readDateTime(map['createdAt']) ?? DateTime.now().toUtc(),
       readAt: _readDateTime(map['readAt']),
@@ -298,12 +331,17 @@ abstract final class ChatMapper {
     final createdAt = _readDateTime(map['createdAt']) ?? DateTime.now().toUtc();
     final readAt = _readDateTime(map['readAt']);
     final clientMessageId = _readString(map['clientMessageId']);
+    final replyTo = replyPreviewFromMap(_asMap(map['replyTo']));
+    final replyToMessageId =
+        _readString(map['replyToMessageId']) ?? replyTo?.messageId;
     return ChatMessageCreatedRealtimeEvent(
       message: ChatMessage(
         messageId: messageId,
         conversationId: conversationId,
         senderId: senderId,
         senderType: senderType,
+        replyToMessageId: replyToMessageId,
+        replyTo: replyTo,
         body: body,
         createdAt: createdAt,
         readAt: readAt,

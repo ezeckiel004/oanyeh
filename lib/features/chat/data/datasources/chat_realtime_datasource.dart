@@ -86,11 +86,13 @@ class ChatRealtimeDataSource {
     required String conversationId,
     required String clientMessageId,
     required String body,
+    String? replyToMessageId,
   }) async {
     if (connectionStatus != ChatConnectionStatus.connected) {
       throw const AppFailure.network(detail: 'DISCONNECTED');
     }
 
+    final trimmedReplyId = replyToMessageId?.trim();
     final dynamic rawAck;
     try {
       rawAck = await socketClient
@@ -100,6 +102,8 @@ class ChatRealtimeDataSource {
               'conversationId': conversationId,
               'clientMessageId': clientMessageId,
               'body': body,
+              if (trimmedReplyId != null && trimmedReplyId.isNotEmpty)
+                'replyToMessageId': trimmedReplyId,
             },
           )
           .timeout(ChatPolicy.socketAckTimeout);
@@ -123,10 +127,18 @@ class ChatRealtimeDataSource {
       final createdAt =
           DateTime.tryParse(data['createdAt']?.toString() ?? '')?.toUtc() ??
               DateTime.now().toUtc();
+      final replyTo = ChatMapper.replyPreviewFromMap(_asMap(data['replyTo']));
+      final resolvedReplyId =
+          data['replyToMessageId']?.toString() ?? replyTo?.messageId;
       return ChatSendAck(
         messageId: messageId,
         clientMessageId: ackClientId,
         createdAt: createdAt,
+        replyToMessageId:
+            (resolvedReplyId == null || resolvedReplyId.isEmpty)
+                ? null
+                : resolvedReplyId,
+        replyTo: replyTo,
       );
     }
 

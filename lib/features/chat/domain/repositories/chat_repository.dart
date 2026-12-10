@@ -19,6 +19,7 @@ abstract interface class ChatRepository {
     required String conversationId,
     required String body,
     String? clientMessageId,
+    String? replyToMessageId,
   });
 
   Future<ChatMessage> triggerAiPrompt({

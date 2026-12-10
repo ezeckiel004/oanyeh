@@ -1,5 +1,41 @@
 import 'chat_enums.dart';
 
+/// Compact quoted preview of a tagged message (WhatsApp-style reply).
+class ChatReplyPreview {
+  const ChatReplyPreview({
+    required this.messageId,
+    required this.senderId,
+    required this.senderType,
+    required this.body,
+    required this.createdAt,
+  });
+
+  final String messageId;
+  final String senderId;
+  final MessageSenderType senderType;
+  final String body;
+  final DateTime createdAt;
+
+  bool get isAiCompanion =>
+      senderType == MessageSenderType.aiCompanion ||
+      senderId == ChatMessage.aiCompanionSentinelId;
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        other is ChatReplyPreview &&
+            other.messageId == messageId &&
+            other.senderId == senderId &&
+            other.senderType == senderType &&
+            other.body == body &&
+            other.createdAt == createdAt;
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(messageId, senderId, senderType, body, createdAt);
+}
+
 /// Pure domain chat message entity supporting optimistic & idempotent delivery.
 class ChatMessage {
   const ChatMessage({
@@ -9,6 +45,8 @@ class ChatMessage {
     required this.body,
     required this.createdAt,
     this.senderType = MessageSenderType.user,
+    this.replyToMessageId,
+    this.replyTo,
     this.readAt,
     this.clientMessageId,
     this.deliveryStatus = ChatDeliveryStatus.sent,
@@ -21,6 +59,8 @@ class ChatMessage {
   final String conversationId;
   final String senderId;
   final MessageSenderType senderType;
+  final String? replyToMessageId;
+  final ChatReplyPreview? replyTo;
   final String body;
   final DateTime createdAt;
   final DateTime? readAt;
@@ -34,11 +74,25 @@ class ChatMessage {
       senderType == MessageSenderType.aiCompanion ||
       senderId == aiCompanionSentinelId;
 
+  ChatReplyPreview toReplyPreview() {
+    return ChatReplyPreview(
+      messageId: messageId,
+      senderId: senderId,
+      senderType: senderType,
+      body: body,
+      createdAt: createdAt,
+    );
+  }
+
   ChatMessage copyWith({
     String? messageId,
     String? conversationId,
     String? senderId,
     MessageSenderType? senderType,
+    String? replyToMessageId,
+    bool clearReplyToMessageId = false,
+    ChatReplyPreview? replyTo,
+    bool clearReplyTo = false,
     String? body,
     DateTime? createdAt,
     DateTime? readAt,
@@ -52,6 +106,10 @@ class ChatMessage {
       conversationId: conversationId ?? this.conversationId,
       senderId: senderId ?? this.senderId,
       senderType: senderType ?? this.senderType,
+      replyToMessageId: clearReplyToMessageId
+          ? null
+          : (replyToMessageId ?? this.replyToMessageId),
+      replyTo: clearReplyTo ? null : (replyTo ?? this.replyTo),
       body: body ?? this.body,
       createdAt: createdAt ?? this.createdAt,
       readAt: clearReadAt ? null : (readAt ?? this.readAt),
@@ -70,6 +128,8 @@ class ChatMessage {
             other.conversationId == conversationId &&
             other.senderId == senderId &&
             other.senderType == senderType &&
+            other.replyToMessageId == replyToMessageId &&
+            other.replyTo == replyTo &&
             other.body == body &&
             other.createdAt == createdAt &&
             other.readAt == readAt &&
@@ -83,6 +143,8 @@ class ChatMessage {
         conversationId,
         senderId,
         senderType,
+        replyToMessageId,
+        replyTo,
         body,
         createdAt,
         readAt,

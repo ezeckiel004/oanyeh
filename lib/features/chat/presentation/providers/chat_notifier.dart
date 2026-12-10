@@ -40,6 +40,7 @@ class ChatState {
     this.isAiThinking = false,
     this.isTogglingAiCompanion = false,
     this.activeThreadIsReadOnly = false,
+    this.replyingToMessage,
     this.connectionStatus = ChatConnectionStatus.disconnected,
     this.currentUserId,
     this.threadFailure,
@@ -63,6 +64,7 @@ class ChatState {
   final bool isAiThinking;
   final bool isTogglingAiCompanion;
   final bool activeThreadIsReadOnly;
+  final ChatMessage? replyingToMessage;
   final ChatConnectionStatus connectionStatus;
   final String? currentUserId;
   final AppFailure? threadFailure;
@@ -121,6 +123,8 @@ class ChatState {
     bool? isAiThinking,
     bool? isTogglingAiCompanion,
     bool? activeThreadIsReadOnly,
+    ChatMessage? replyingToMessage,
+    bool clearReplyingToMessage = false,
     ChatConnectionStatus? connectionStatus,
     String? currentUserId,
     bool clearCurrentUserId = false,
@@ -156,6 +160,9 @@ class ChatState {
           isTogglingAiCompanion ?? this.isTogglingAiCompanion,
       activeThreadIsReadOnly:
           activeThreadIsReadOnly ?? this.activeThreadIsReadOnly,
+      replyingToMessage: clearReplyingToMessage
+          ? null
+          : (replyingToMessage ?? this.replyingToMessage),
       connectionStatus: connectionStatus ?? this.connectionStatus,
       currentUserId:
           clearCurrentUserId ? null : (currentUserId ?? this.currentUserId),
@@ -401,6 +408,7 @@ class ChatNotifier extends Notifier<ChatState> {
       isAiThinking: false,
       isTogglingAiCompanion: false,
       activeThreadIsReadOnly: existingConv?.isReadOnly ?? false,
+      clearReplyingToMessage: true,
       clearThreadFailure: true,
       clearSendFailure: true,
     );
@@ -482,6 +490,7 @@ class ChatNotifier extends Notifier<ChatState> {
     _threadGeneration++;
     state = state.copyWith(
       clearActiveConversationId: true,
+      clearReplyingToMessage: true,
       threadStatus: ChatLoadStatus.initial,
       messages: const <ChatMessage>[],
       clearNextCursor: true,
@@ -572,6 +581,23 @@ class ChatNotifier extends Notifier<ChatState> {
     });
   }
 
+  void startReplyTo(ChatMessage message) {
+    if (state.isReadOnly ||
+        message.isPending ||
+        message.isFailed ||
+        message.messageId.startsWith('local-')) {
+      return;
+    }
+    state = state.copyWith(replyingToMessage: message);
+  }
+
+  void cancelReply() {
+    if (state.replyingToMessage == null) {
+      return;
+    }
+    state = state.copyWith(clearReplyingToMessage: true);
+  }
+
   /// Sends a text message over Socket.IO (`chat.send_message`) when connected,
   /// or falls back to REST (`POST /messages`) when disconnected or on socket
   /// transport failure, using `clientMessageId` for idempotent insertion.
@@ -596,11 +622,14 @@ class ChatNotifier extends Notifier<ChatState> {
       return false;
     }
 
+    final replyTarget = state.replyingToMessage;
     final clientMessageId = _nextClientId();
     return _sendWithClientMessageId(
       conversationId: conversationId,
       clientMessageId: clientMessageId,
       body: body,
+      replyToMessageId: replyTarget?.messageId,
+      replyTo: replyTarget?.toReplyPreview(),
     );
   }
 
@@ -626,6 +655,8 @@ class ChatNotifier extends Notifier<ChatState> {
       conversationId: conversationId,
       clientMessageId: clientMessageId,
       body: failed.body,
+      replyToMessageId: failed.replyToMessageId,
+      replyTo: failed.replyTo,
     );
   }
 
@@ -633,6 +664,8 @@ class ChatNotifier extends Notifier<ChatState> {
     required String conversationId,
     required String clientMessageId,
     required String body,
+    String? replyToMessageId,
+    ChatReplyPreview? replyTo,
   }) async {
     _stopLocalTyping(conversationId: conversationId);
 
@@ -640,6 +673,8 @@ class ChatNotifier extends Notifier<ChatState> {
       messageId: 'local-$clientMessageId',
       conversationId: conversationId,
       senderId: state.currentUserId ?? '',
+      replyToMessageId: replyToMessageId,
+      replyTo: replyTo,
       body: body,
       createdAt: DateTime.now().toUtc(),
       clientMessageId: clientMessageId,
@@ -648,6 +683,7 @@ class ChatNotifier extends Notifier<ChatState> {
 
     state = state.copyWith(
       isSendingMessage: true,
+      clearReplyingToMessage: true,
       clearSendFailure: true,
       messages: ChatPolicy.mergeMessagesIdempotently(
         existing: state.messages,
@@ -664,11 +700,14 @@ class ChatNotifier extends Notifier<ChatState> {
             conversationId: conversationId,
             clientMessageId: clientMessageId,
             body: body,
+            replyToMessageId: replyToMessageId,
           );
           confirmed = ChatMessage(
             messageId: ack.messageId,
             conversationId: conversationId,
             senderId: state.currentUserId ?? '',
+            replyToMessageId: ack.replyToMessageId ?? replyToMessageId,
+            replyTo: ack.replyTo ?? replyTo,
             body: body,
             createdAt: ack.createdAt,
             clientMessageId: ack.clientMessageId,
@@ -683,6 +722,7 @@ class ChatNotifier extends Notifier<ChatState> {
             conversationId: conversationId,
             body: body,
             clientMessageId: clientMessageId,
+            replyToMessageId: replyToMessageId,
           );
         }
       } else {
@@ -691,6 +731,7 @@ class ChatNotifier extends Notifier<ChatState> {
           conversationId: conversationId,
           body: body,
           clientMessageId: clientMessageId,
+          replyToMessageId: replyToMessageId,
         );
       }
 

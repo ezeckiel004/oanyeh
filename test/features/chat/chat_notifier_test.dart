@@ -40,6 +40,7 @@ class FakeChatRepository implements ChatRepository {
   String? lastMessagesCursor;
   String? lastRestSentBody;
   String? lastRestSentClientId;
+  String? lastRestReplyToMessageId;
   String? lastMarkedReadRestId;
   AiChatPromptType? lastAiPromptType;
   String? lastAiUserPrompt;
@@ -98,10 +99,12 @@ class FakeChatRepository implements ChatRepository {
     required String conversationId,
     required String body,
     String? clientMessageId,
+    String? replyToMessageId,
   }) async {
     sendMessageRestCalls++;
     lastRestSentBody = body;
     lastRestSentClientId = clientMessageId;
+    lastRestReplyToMessageId = replyToMessageId;
     if (customSendRest != null) {
       return customSendRest!(
         conversationId: conversationId,
@@ -112,10 +115,19 @@ class FakeChatRepository implements ChatRepository {
     if (nextSendError != null) {
       throw nextSendError!;
     }
+    ChatReplyPreview? replyPreview;
+    if (replyToMessageId != null) {
+      final source = initialMessagesPage?.items
+          .where((ChatMessage m) => m.messageId == replyToMessageId)
+          .firstOrNull;
+      replyPreview = source?.toReplyPreview();
+    }
     return ChatMessage(
       messageId: 'rest-msg-$sendMessageRestCalls',
       conversationId: conversationId,
       senderId: currentUserId ?? 'user-me',
+      replyToMessageId: replyToMessageId,
+      replyTo: replyPreview,
       body: body,
       createdAt: DateTime.utc(2026, 11, 28, 12, 0),
       clientMessageId: clientMessageId,
@@ -194,6 +206,7 @@ class FakeChatRealtimeRepository implements ChatRealtimeRepository {
   int joinCalls = 0;
   int leaveCalls = 0;
   int sendMessageCalls = 0;
+  String? lastWsReplyToMessageId;
   final List<bool> typingEvents = <bool>[];
   final List<String> markReadMessageIds = <String>[];
 
@@ -241,8 +254,10 @@ class FakeChatRealtimeRepository implements ChatRealtimeRepository {
     required String conversationId,
     required String clientMessageId,
     required String body,
+    String? replyToMessageId,
   }) async {
     sendMessageCalls++;
+    lastWsReplyToMessageId = replyToMessageId;
     if (customSendMessage != null) {
       return customSendMessage!(
         conversationId: conversationId,
@@ -254,6 +269,7 @@ class FakeChatRealtimeRepository implements ChatRealtimeRepository {
       messageId: 'ws-msg-$sendMessageCalls',
       clientMessageId: clientMessageId,
       createdAt: DateTime.utc(2026, 11, 28, 12, 1),
+      replyToMessageId: replyToMessageId,
     );
   }
 
@@ -825,6 +841,68 @@ void main() {
       expect(state.activeConversation?.conversationId, 'conv-2');
       expect(state.activeConversation?.partner.displayName, 'David');
       expect(state.activeConversation?.unreadCount, 0);
+    });
+
+    test('startReplyTo, cancelReply, and quote-reply send over WS and REST fallback preserve replyTo', () async {
+      final partnerMsg = makeMessage(
+        messageId: 'msg-partner-quote',
+        conversationId: 'conv-1',
+        senderId: 'partner-1',
+        body: 'Tu préfères samedi ou dimanche ?',
+        createdAt: DateTime.utc(2026, 11, 28, 9, 30),
+      );
+      fakeRepo.conversationsPage1 = ConversationListPage(
+        items: <ConversationItem>[makeConversation(conversationId: 'conv-1')],
+        pagination: const ChatPagePagination(
+          page: 1,
+          limit: 20,
+          total: 1,
+          totalPages: 1,
+        ),
+      );
+      fakeRepo.initialMessagesPage = MessageCursorPage(
+        items: <ChatMessage>[partnerMsg],
+        hasMore: false,
+      );
+
+      final notifier = container.read(chatNotifierProvider.notifier);
+      await notifier.openConversation('conv-1');
+
+      notifier.startReplyTo(partnerMsg);
+      expect(container.read(chatNotifierProvider).replyingToMessage, partnerMsg);
+
+      notifier.cancelReply();
+      expect(container.read(chatNotifierProvider).replyingToMessage, isNull);
+
+      // Sending over WS transmits replyToMessageId and attaches ChatReplyPreview
+      fakeRealtime.setStatus(ChatConnectionStatus.connected);
+      notifier.startReplyTo(partnerMsg);
+      final wsSent = await notifier.sendMessage('Samedi vers 15h !');
+      expect(wsSent, isTrue);
+      expect(container.read(chatNotifierProvider).replyingToMessage, isNull);
+      expect(fakeRealtime.lastWsReplyToMessageId, partnerMsg.messageId);
+      final wsMsg = container.read(chatNotifierProvider).messages.last;
+      expect(wsMsg.replyToMessageId, partnerMsg.messageId);
+      expect(wsMsg.replyTo?.body, partnerMsg.body);
+
+      // Disconnected REST send + failure retry also preserve replyToMessageId & replyTo
+      fakeRealtime.setStatus(ChatConnectionStatus.disconnected);
+      notifier.startReplyTo(partnerMsg);
+      fakeRepo.nextSendError = const AppFailure.timeout();
+      final failedRest = await notifier.sendMessage('Disons 16h plutôt');
+      expect(failedRest, isFalse);
+      final failedMsg = container.read(chatNotifierProvider).messages.last;
+      expect(failedMsg.isFailed, isTrue);
+      expect(failedMsg.replyToMessageId, partnerMsg.messageId);
+
+      fakeRepo.nextSendError = null;
+      final retried = await notifier.retryMessage(failedMsg.clientMessageId!);
+      expect(retried, isTrue);
+      expect(fakeRepo.lastRestReplyToMessageId, partnerMsg.messageId);
+      expect(
+        container.read(chatNotifierProvider).messages.last.replyTo?.messageId,
+        partnerMsg.messageId,
+      );
     });
   });
 }

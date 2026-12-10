@@ -16,6 +16,7 @@ import 'package:oanyeh/features/chat/presentation/pages/chat_thread_page.dart';
 import 'package:oanyeh/features/chat/presentation/pages/conversations_page.dart';
 import 'package:oanyeh/features/chat/presentation/providers/chat_notifier.dart';
 import 'package:oanyeh/features/chat/presentation/widgets/chat_composer_bar.dart';
+import 'package:oanyeh/features/chat/presentation/widgets/message_bubble.dart';
 import 'package:oanyeh/l10n/app_localizations.dart';
 
 import 'chat_notifier_test.dart';
@@ -696,6 +697,91 @@ void main() {
           find.textContaining("Interventions automatiques d'Oanyeh en pause"),
           findsOneWidget,
         );
+      },
+    );
+
+    testWidgets(
+      'ChatThreadPage supports WhatsApp-style quote-reply tagging, cancellation, and quoted bubble rendering',
+      (WidgetTester tester) async {
+        final fakeRepo = FakeChatRepository()
+          ..conversationsPage1 = ConversationListPage(
+            items: <ConversationItem>[
+              makeConversation(
+                conversationId: 'conv-reply',
+                isReadOnly: false,
+                partnerName: 'David',
+              ),
+            ],
+            pagination: const ChatPagePagination(
+              page: 1,
+              limit: 20,
+              total: 1,
+              totalPages: 1,
+            ),
+          )
+          ..initialMessagesPage = MessageCursorPage(
+            items: <ChatMessage>[
+              makeMessage(
+                messageId: 'msg-target-1',
+                conversationId: 'conv-reply',
+                senderId: 'partner-1',
+                body: 'Quel est ton film préféré ?',
+              ),
+            ],
+            hasMore: false,
+          );
+        final fakeRealtime = FakeChatRealtimeRepository();
+
+        final container = ProviderContainer(
+          overrides: <Override>[
+            chatRepositoryProvider.overrideWithValue(fakeRepo),
+            chatRealtimeRepositoryProvider.overrideWithValue(fakeRealtime),
+          ],
+        );
+        addTearDown(() async {
+          container.dispose();
+          await fakeRealtime.dispose();
+        });
+
+        await tester.pumpWidget(
+          _buildChatTestApp(
+            container: container,
+            initialLocation: AppRoutes.chatThreadPath('conv-reply'),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Tap reply icon beside partner message
+        await tester.tap(
+          find.byKey(MessageBubble.replyActionKey('msg-target-1')),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(ChatThreadPage.replyPreviewBarKey), findsOneWidget);
+        expect(find.text('Réponse à David'), findsOneWidget);
+
+        // Cancel reply dismisses the bar
+        await tester.tap(find.byKey(ChatThreadPage.cancelReplyButtonKey));
+        await tester.pumpAndSettle();
+        expect(find.byKey(ChatThreadPage.replyPreviewBarKey), findsNothing);
+
+        // Re-select reply, type answer, and send
+        await tester.tap(
+          find.byKey(MessageBubble.replyActionKey('msg-target-1')),
+        );
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byKey(ChatComposerBar.inputFieldKey),
+          'Interstellar sans hésiter !',
+        );
+        await tester.pump();
+        await tester.tap(find.byKey(ChatComposerBar.sendButtonKey));
+        await tester.pumpAndSettle();
+
+        expect(fakeRepo.lastRestReplyToMessageId, 'msg-target-1');
+        expect(find.byKey(ChatThreadPage.replyPreviewBarKey), findsNothing);
+        expect(find.text('Interstellar sans hésiter !'), findsOneWidget);
+        expect(find.text('Quel est ton film préféré ?'), findsNWidgets(2));
       },
     );
   });

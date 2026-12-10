@@ -11,6 +11,7 @@ import '../../../../core/widgets/loading_dots.dart';
 import '../../../../core/widgets/oanyeh_button.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/chat_enums.dart';
+import '../../domain/entities/chat_message.dart';
 import '../../domain/entities/chat_policy.dart';
 import '../providers/chat_notifier.dart';
 import '../widgets/chat_composer_bar.dart';
@@ -36,6 +37,9 @@ class ChatThreadPage extends ConsumerStatefulWidget {
   static const Key aiToggleButtonKey = Key('chat_thread_ai_toggle_button');
   static const Key aiThinkingIndicatorKey =
       Key('chat_thread_ai_thinking_indicator');
+  static const Key replyPreviewBarKey = Key('chat_thread_reply_preview_bar');
+  static const Key cancelReplyButtonKey =
+      Key('chat_thread_cancel_reply_button');
 
   static Key aiPromptChipKey(AiChatPromptType type) =>
       Key('chat_thread_ai_chip_${type.wireName.toLowerCase()}');
@@ -47,6 +51,9 @@ class ChatThreadPage extends ConsumerStatefulWidget {
 class _ChatThreadPageState extends ConsumerState<ChatThreadPage> {
   final TextEditingController _composerController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
+  final Map<String, GlobalKey> _messageKeys = <String, GlobalKey>{};
+  String? _highlightedMessageId;
+  Timer? _highlightTimer;
 
   @override
   void initState() {
@@ -80,10 +87,35 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage> {
 
   @override
   void dispose() {
+    _highlightTimer?.cancel();
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     _composerController.dispose();
     super.dispose();
+  }
+
+  GlobalKey _keyForMessage(String messageId) =>
+      _messageKeys.putIfAbsent(messageId, GlobalKey.new);
+
+  void _jumpToQuotedMessage(String messageId) {
+    final targetContext = _messageKeys[messageId]?.currentContext;
+    if (targetContext != null) {
+      unawaited(
+        Scrollable.ensureVisible(
+          targetContext,
+          duration: const Duration(milliseconds: 280),
+          alignment: 0.45,
+          curve: Curves.easeOutCubic,
+        ),
+      );
+    }
+    _highlightTimer?.cancel();
+    setState(() => _highlightedMessageId = messageId);
+    _highlightTimer = Timer(const Duration(milliseconds: 1200), () {
+      if (mounted) {
+        setState(() => _highlightedMessageId = null);
+      }
+    });
   }
 
   void _onScroll() {
@@ -233,6 +265,13 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage> {
                 onPromptSelected: (AiChatPromptType type) =>
                     unawaited(notifier.triggerAiPrompt(type)),
               ),
+            if (state.replyingToMessage != null && !state.isReadOnly)
+              _ReplyPreviewBar(
+                targetMessage: state.replyingToMessage!,
+                currentUserId: state.currentUserId,
+                partnerName: title,
+                onCancel: notifier.cancelReply,
+              ),
             ChatComposerBar(
               controller: _composerController,
               isReadOnly: state.isReadOnly,
@@ -364,6 +403,8 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage> {
         state.hasMoreMessages || state.isLoadingOlderMessages;
     final itemCount = messages.length + (showTopPaginationItem ? 1 : 0);
     final partnerId = state.activeConversation?.partner.userId;
+    final partnerName =
+        state.activeConversation?.partner.displayName ?? l10n.chatThreadDefaultTitle;
 
     return ListView.builder(
       controller: _scrollController,
@@ -420,18 +461,30 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage> {
             !_isSameLocalDay(previousMessage.createdAt, message.createdAt);
 
         final clientId = message.clientMessageId;
+        final canReply = !state.isReadOnly &&
+            !message.isPending &&
+            !message.isFailed &&
+            !message.messageId.startsWith('local-');
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             if (showDateHeader)
               _DateDivider(timestamp: message.createdAt),
-            MessageBubble(
-              message: message,
-              isMine: isMine,
-              onRetry: (clientId != null && message.isFailed)
-                  ? () => notifier.retryMessage(clientId)
-                  : null,
+            KeyedSubtree(
+              key: _keyForMessage(message.messageId),
+              child: MessageBubble(
+                message: message,
+                isMine: isMine,
+                currentUserId: state.currentUserId,
+                partnerName: partnerName,
+                isHighlighted: _highlightedMessageId == message.messageId,
+                onRetry: (clientId != null && message.isFailed)
+                    ? () => notifier.retryMessage(clientId)
+                    : null,
+                onReply: canReply ? () => notifier.startReplyTo(message) : null,
+                onTapQuotedMessage: _jumpToQuotedMessage,
+              ),
             ),
           ],
         );
@@ -544,6 +597,104 @@ class _ReadOnlyBanner extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _ReplyPreviewBar extends StatelessWidget {
+  const _ReplyPreviewBar({
+    required this.targetMessage,
+    required this.currentUserId,
+    required this.partnerName,
+    required this.onCancel,
+  });
+
+  final ChatMessage targetMessage;
+  final String? currentUserId;
+  final String partnerName;
+  final VoidCallback onCancel;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+
+    final String authorLabel;
+    if (targetMessage.isAiCompanion) {
+      authorLabel = l10n.chatAiCompanionLabel;
+    } else if (currentUserId != null &&
+        currentUserId!.isNotEmpty &&
+        targetMessage.senderId == currentUserId) {
+      authorLabel = l10n.chatReplyAuthorYou;
+    } else {
+      authorLabel = partnerName;
+    }
+
+    return Container(
+      key: ChatThreadPage.replyPreviewBarKey,
+      width: double.infinity,
+      color: OanyehColors.creme,
+      padding: const EdgeInsets.fromLTRB(14, 8, 10, 4),
+      child: Container(
+        decoration: BoxDecoration(
+          color: OanyehColors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: OanyehColors.rose),
+        ),
+        child: Row(
+          children: <Widget>[
+            Container(
+              width: 4,
+              height: 46,
+              decoration: const BoxDecoration(
+                color: OanyehColors.bordeaux,
+                borderRadius: BorderRadius.horizontal(left: Radius.circular(11)),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Text(
+                      l10n.chatReplyingToAuthor(authorLabel),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: OanyehColors.bordeaux,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      targetMessage.body,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: OanyehColors.nuit.withValues(alpha: 0.85),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            IconButton(
+              key: ChatThreadPage.cancelReplyButtonKey,
+              tooltip: l10n.chatCancelReplyTooltip,
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              onPressed: onCancel,
+              icon: Icon(
+                Icons.close_rounded,
+                size: 20,
+                color: OanyehColors.nuit.withValues(alpha: 0.72),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

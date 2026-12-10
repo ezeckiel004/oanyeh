@@ -36,11 +36,13 @@ class ChatRealtimeRepositoryImpl implements ChatRealtimeRepository {
     required String conversationId,
     required String clientMessageId,
     required String body,
+    String? replyToMessageId,
   }) =>
       realtimeDataSource.sendMessage(
         conversationId: conversationId,
         clientMessageId: clientMessageId,
         body: body,
+        replyToMessageId: replyToMessageId,
       );
 
   @override

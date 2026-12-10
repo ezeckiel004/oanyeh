@@ -79,6 +79,8 @@ abstract final class ChatPolicy {
         senderType: candidate.isAiCompanion
             ? MessageSenderType.aiCompanion
             : current.senderType,
+        replyToMessageId: candidate.replyToMessageId ?? current.replyToMessageId,
+        replyTo: candidate.replyTo ?? current.replyTo,
         body: candidate.body.isNotEmpty ? candidate.body : current.body,
         createdAt: resolvedCreatedAt,
         readAt: resolvedReadAt,

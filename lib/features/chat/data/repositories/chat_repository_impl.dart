@@ -42,10 +42,12 @@ class ChatRepositoryImpl implements ChatRepository {
     required String conversationId,
     required String body,
     String? clientMessageId,
+    String? replyToMessageId,
   }) async {
     final json = await remoteDataSource.sendMessageRaw(
       conversationId: conversationId,
       body: body,
+      replyToMessageId: replyToMessageId,
     );
     return ChatMapper.chatMessageFromMap(json, clientMessageId: clientMessageId);
   }

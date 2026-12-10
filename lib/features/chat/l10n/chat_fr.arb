@@ -83,5 +83,17 @@
   "chatAiQuickIcebreaker": "Brise-glace",
   "chatAiQuickFunQuestion": "Question drôle",
   "chatAiQuickJourneyReflect": "Reflet parcours",
-  "chatAiPausedNotice": "Interventions automatiques d'Oanyeh en pause (vous pouvez toujours l'appeler avec @Oanyeh ou les boutons ci-dessous)."
+  "chatAiPausedNotice": "Interventions automatiques d'Oanyeh en pause (vous pouvez toujours l'appeler avec @Oanyeh ou les boutons ci-dessous).",
+  "chatReplyAction": "Répondre à ce message",
+  "chatReplyingToAuthor": "Réponse à {author}",
+  "@chatReplyingToAuthor": {
+    "placeholders": {
+      "author": {
+        "type": "String"
+      }
+    }
+  },
+  "chatReplyAuthorYou": "Vous",
+  "chatCancelReplyTooltip": "Annuler la réponse",
+  "chatReplyJumpTooltip": "Voir le message d'origine"
 }

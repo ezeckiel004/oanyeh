@@ -19,6 +19,7 @@ abstract interface class ChatRealtimeRepository {
     required String conversationId,
     required String clientMessageId,
     required String body,
+    String? replyToMessageId,
   });
 
   void sendTyping({

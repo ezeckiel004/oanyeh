@@ -102,11 +102,15 @@ class ChatSendAck {
     required this.messageId,
     required this.clientMessageId,
     required this.createdAt,
+    this.replyToMessageId,
+    this.replyTo,
   });
 
   final String messageId;
   final String clientMessageId;
   final DateTime createdAt;
+  final String? replyToMessageId;
+  final ChatReplyPreview? replyTo;
 }
 
 /// Acknowledgement returned by `chat.join_conversation`.

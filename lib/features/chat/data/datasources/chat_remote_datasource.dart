@@ -147,11 +147,17 @@ class ChatRemoteDataSource {
   Future<Map<String, dynamic>> sendMessageRaw({
     required String conversationId,
     required String body,
+    String? replyToMessageId,
   }) {
     return dioClient.runGuarded((dio) async {
+      final trimmedReplyId = replyToMessageId?.trim();
       final response = await dio.post<Map<String, dynamic>>(
         '/api/v1/conversations/$conversationId/messages',
-        data: <String, dynamic>{'body': body},
+        data: <String, dynamic>{
+          'body': body,
+          if (trimmedReplyId != null && trimmedReplyId.isNotEmpty)
+            'replyToMessageId': trimmedReplyId,
+        },
       );
       final data = response.data;
       if (data == null) {

@@ -516,6 +516,23 @@ class AppLocalizationsFr extends AppLocalizations {
       'Interventions automatiques d\'Oanyeh en pause (vous pouvez toujours l\'appeler avec @Oanyeh ou les boutons ci-dessous).';
 
   @override
+  String get chatReplyAction => 'Répondre à ce message';
+
+  @override
+  String chatReplyingToAuthor(String author) {
+    return 'Réponse à $author';
+  }
+
+  @override
+  String get chatReplyAuthorYou => 'Vous';
+
+  @override
+  String get chatCancelReplyTooltip => 'Annuler la réponse';
+
+  @override
+  String get chatReplyJumpTooltip => 'Voir le message d\'origine';
+
+  @override
   String get discoveryTitle => 'Découverte';
 
   @override
