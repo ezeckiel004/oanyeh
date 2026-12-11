@@ -25,7 +25,8 @@ abstract interface class TokenStorage {
 /// Encrypted token storage backed by [FlutterSecureStorage].
 class SecureTokenStorage implements TokenStorage {
   SecureTokenStorage({FlutterSecureStorage? storage})
-    : _storage = storage ??
+    : _storage =
+          storage ??
           const FlutterSecureStorage(
             aOptions: AndroidOptions(encryptedSharedPreferences: true),
           );
@@ -35,38 +36,64 @@ class SecureTokenStorage implements TokenStorage {
   static const String _cachedUserKey = 'oanyeh_cached_user_json';
 
   final FlutterSecureStorage _storage;
+  Future<void> _pendingMutation = Future<void>.value();
+
+  Future<void> _enqueueMutation(Future<void> Function() action) {
+    final next = _pendingMutation
+        .catchError((Object _) {})
+        .then((_) => action());
+    _pendingMutation = next.catchError((Object _) {});
+    return next;
+  }
+
+  Future<String?> _safeRead(String key) async {
+    await _pendingMutation.catchError((Object _) {});
+    try {
+      return await _storage.read(key: key);
+    } catch (_) {
+      await _enqueueMutation(() async {
+        try {
+          await _storage.delete(key: key);
+        } catch (_) {}
+      });
+      return null;
+    }
+  }
 
   @override
-  Future<String?> readAccessToken() => _storage.read(key: _accessTokenKey);
+  Future<String?> readAccessToken() => _safeRead(_accessTokenKey);
 
   @override
-  Future<String?> readRefreshToken() => _storage.read(key: _refreshTokenKey);
+  Future<String?> readRefreshToken() => _safeRead(_refreshTokenKey);
 
   @override
   Future<void> saveTokens({
     required String accessToken,
     required String refreshToken,
-  }) async {
-    await Future.wait<void>(<Future<void>>[
-      _storage.write(key: _accessTokenKey, value: accessToken),
-      _storage.write(key: _refreshTokenKey, value: refreshToken),
-    ]);
+  }) {
+    // Write sequentially: flutter_secure_storage_web has a WebCrypto key-init race
+    // condition if multiple writes run concurrently on empty localStorage.
+    return _enqueueMutation(() async {
+      await _storage.write(key: _accessTokenKey, value: accessToken);
+      await _storage.write(key: _refreshTokenKey, value: refreshToken);
+    });
   }
 
   @override
-  Future<void> saveCachedUserJson(String userJson) =>
-      _storage.write(key: _cachedUserKey, value: userJson);
+  Future<void> saveCachedUserJson(String userJson) => _enqueueMutation(
+        () => _storage.write(key: _cachedUserKey, value: userJson),
+      );
 
   @override
-  Future<String?> readCachedUserJson() => _storage.read(key: _cachedUserKey);
+  Future<String?> readCachedUserJson() => _safeRead(_cachedUserKey);
 
   @override
-  Future<void> clear() async {
-    await Future.wait<void>(<Future<void>>[
-      _storage.delete(key: _accessTokenKey),
-      _storage.delete(key: _refreshTokenKey),
-      _storage.delete(key: _cachedUserKey),
-    ]);
+  Future<void> clear() {
+    return _enqueueMutation(() async {
+      await _storage.delete(key: _accessTokenKey);
+      await _storage.delete(key: _refreshTokenKey);
+      await _storage.delete(key: _cachedUserKey);
+    });
   }
 
   @override
@@ -77,10 +104,11 @@ class SecureTokenStorage implements TokenStorage {
 
   @override
   Future<bool> hasAnyTokens() async {
-    final results = await Future.wait<String?>(<Future<String?>>[
-      readAccessToken(),
-      readRefreshToken(),
-    ]);
-    return results.any((String? t) => t != null && t.isNotEmpty);
+    final accessToken = await readAccessToken();
+    if (accessToken != null && accessToken.isNotEmpty) {
+      return true;
+    }
+    final refreshToken = await readRefreshToken();
+    return refreshToken != null && refreshToken.isNotEmpty;
   }
 }
