@@ -73,6 +73,28 @@ class DiscoveryRemoteDataSource {
     });
   }
 
+  Future<List<Map<String, dynamic>>> getIncomingInterests() {
+    return dioClient.runGuarded((_) async {
+      final response = await dioClient.dio.get<Map<String, dynamic>>(
+        '/api/v1/matching/incoming-interests',
+      );
+      final data = response.data;
+      if (data == null) {
+        throw const AppFailure.unexpected(
+          detail: 'Empty matching/incoming-interests response',
+        );
+      }
+      final rawItems = data['items'];
+      if (rawItems is! List) {
+        return const <Map<String, dynamic>>[];
+      }
+      return rawItems
+          .whereType<Map<dynamic, dynamic>>()
+          .map((Map<dynamic, dynamic> item) => Map<String, dynamic>.from(item))
+          .toList(growable: false);
+    });
+  }
+
   Future<void> unmatch(String matchId) {
     return dioClient.runGuarded((_) async {
       await _matchingApi.matchingUnmatch(matchId: matchId);

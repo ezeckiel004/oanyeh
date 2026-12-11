@@ -112,10 +112,12 @@ abstract final class DiscoveryMapper {
   }
 
   static DailySuggestion toDailySuggestion(DailySuggestionItem dto) {
+    final tags = List<String>.unmodifiable(dto.reasonTags);
     return DailySuggestion(
       suggestionId: dto.suggestionId,
       rank: dto.rank,
-      reasonTags: List<String>.unmodifiable(dto.reasonTags),
+      reasonTags: tags,
+      hasIncomingInterest: tags.contains('INCOMING_INTEREST'),
       decided: dto.decided,
       profile: toPartnerSummary(dto.profile),
     );
@@ -169,6 +171,68 @@ abstract final class DiscoveryMapper {
     return MatchListPage(
       items: dto.items.map(toMatchItem).toList(growable: false),
       pagination: toPagination(dto.pagination),
+    );
+  }
+
+  static IncomingInterestItem mapIncomingInterestJson(
+    Map<String, dynamic> json,
+  ) {
+    final profileJson = Map<String, dynamic>.from(
+      (json['profile'] as Map<dynamic, dynamic>?) ?? const <String, dynamic>{},
+    );
+    final rawMode = (json['mode'] as String?)?.toUpperCase();
+    final mode = switch (rawMode) {
+      'DATING' => DiscoveryMatchMode.dating,
+      'FRIENDSHIP' => DiscoveryMatchMode.friendship,
+      _ => DiscoveryMatchMode.unknown,
+    };
+
+    final rawRelMode = (profileJson['relationshipMode'] as String?)?.toUpperCase();
+    final relationshipMode = switch (rawRelMode) {
+      'DATING' => DiscoveryRelationshipMode.dating,
+      'FRIENDSHIP' => DiscoveryRelationshipMode.friendship,
+      'BOTH' => DiscoveryRelationshipMode.both,
+      _ => DiscoveryRelationshipMode.unknown,
+    };
+
+    final rawFaith = (profileJson['faithPreference'] as String?)?.toUpperCase();
+    final faithPreference = switch (rawFaith) {
+      'WITH_FAITH' => DiscoveryFaithPreference.withFaith,
+      'WITHOUT_FAITH' => DiscoveryFaithPreference.withoutFaith,
+      _ => DiscoveryFaithPreference.unknown,
+    };
+
+    final rawDecidedAt = json['decidedAt'] as String?;
+    final decidedAt =
+        rawDecidedAt != null ? DateTime.tryParse(rawDecidedAt) : null;
+
+    return IncomingInterestItem(
+      fromUserId: (json['fromUserId'] as String?) ?? '',
+      mode: mode,
+      decidedAt: decidedAt ?? DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
+      profile: PartnerProfileSummary(
+        userId: (profileJson['userId'] as String?) ?? '',
+        displayName: (profileJson['displayName'] as String?) ?? '',
+        age: (profileJson['age'] as num?)?.toInt() ?? 18,
+        city: profileJson['city'] as String?,
+        countryCode: (profileJson['countryCode'] as String?) ?? '',
+        distanceKm: (profileJson['distanceKm'] as num?)?.toInt(),
+        bio: profileJson['bio'] as String?,
+        avatarUrl: profileJson['avatarUrl'] as String?,
+        relationshipMode: relationshipMode,
+        faithPreference: faithPreference,
+        intentions: _stringListFromJson(profileJson['intentions']),
+        values: _stringListFromJson(profileJson['values']),
+      ),
+    );
+  }
+
+  static List<String> _stringListFromJson(Object? raw) {
+    if (raw is! List) {
+      return const <String>[];
+    }
+    return List<String>.unmodifiable(
+      raw.whereType<String>(),
     );
   }
 

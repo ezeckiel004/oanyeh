@@ -38,18 +38,24 @@ class DailySuggestion {
     required this.reasonTags,
     required this.decided,
     required this.profile,
+    this.hasIncomingInterest = false,
   });
 
   final String suggestionId;
   final int rank;
   final List<String> reasonTags;
+  final bool hasIncomingInterest;
   final bool decided;
   final PartnerProfileSummary profile;
+
+  bool get isIncomingInterest =>
+      hasIncomingInterest || reasonTags.contains('INCOMING_INTEREST');
 
   DailySuggestion copyWith({
     String? suggestionId,
     int? rank,
     List<String>? reasonTags,
+    bool? hasIncomingInterest,
     bool? decided,
     PartnerProfileSummary? profile,
   }) {
@@ -57,6 +63,7 @@ class DailySuggestion {
       suggestionId: suggestionId ?? this.suggestionId,
       rank: rank ?? this.rank,
       reasonTags: reasonTags ?? this.reasonTags,
+      hasIncomingInterest: hasIncomingInterest ?? this.hasIncomingInterest,
       decided: decided ?? this.decided,
       profile: profile ?? this.profile,
     );
@@ -69,6 +76,7 @@ class DailySuggestion {
             other.suggestionId == suggestionId &&
             other.rank == rank &&
             _stringListEquals(other.reasonTags, reasonTags) &&
+            other.hasIncomingInterest == hasIncomingInterest &&
             other.decided == decided &&
             other.profile == profile;
   }
@@ -78,6 +86,7 @@ class DailySuggestion {
         suggestionId,
         rank,
         Object.hashAll(reasonTags),
+        hasIncomingInterest,
         decided,
         profile,
       );

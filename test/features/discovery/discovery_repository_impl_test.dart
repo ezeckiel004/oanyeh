@@ -494,5 +494,43 @@ void main() {
       expect(fallbackLabels.intentions, isEmpty);
       expect(fallbackLabels.values, isEmpty);
     });
+
+    test('getIncomingInterests parses backend incoming-interests payload', () async {
+      final repo = createRepo((RequestOptions options, int _) async {
+        expect(options.method, 'GET');
+        expect(options.path, '/api/v1/matching/incoming-interests');
+        return MockDioHttpClientAdapter.jsonResponse(<String, dynamic>{
+          'total': 1,
+          'items': <Map<String, dynamic>>[
+            <String, dynamic>{
+              'fromUserId': 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+              'mode': 'DATING',
+              'decidedAt': '2026-11-28T11:30:00.000Z',
+              'profile': <String, dynamic>{
+                'userId': 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+                'displayName': 'Claire',
+                'age': 28,
+                'city': 'Paris',
+                'countryCode': 'FR',
+                'distanceKm': 5,
+                'bio': 'Souriante',
+                'avatarUrl': null,
+                'relationshipMode': 'DATING',
+                'faithPreference': 'WITH_FAITH',
+                'intentions': <String>['serious_relationship'],
+                'values': <String>['honesty'],
+              },
+            },
+          ],
+        });
+      });
+
+      final items = await repo.getIncomingInterests();
+      expect(items, hasLength(1));
+      expect(items.single.fromUserId, 'cccccccc-cccc-4ccc-8ccc-cccccccccccc');
+      expect(items.single.mode, DiscoveryMatchMode.dating);
+      expect(items.single.profile.displayName, 'Claire');
+      expect(items.single.profile.city, 'Paris');
+    });
   });
 }

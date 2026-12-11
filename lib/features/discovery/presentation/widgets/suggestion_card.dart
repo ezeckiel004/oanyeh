@@ -53,12 +53,20 @@ class SuggestionCard extends StatelessWidget {
             ? l10n.discoveryFaithWith
             : l10n.discoveryFaithWithout;
 
+    final isIncoming = suggestion.isIncomingInterest;
+    final displayReasonTags = suggestion.reasonTags
+        .where((String tag) => tag != 'INCOMING_INTEREST')
+        .toList(growable: false);
+
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: OanyehColors.white,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: OanyehColors.rose, width: 1.2),
+        border: Border.all(
+          color: isIncoming ? OanyehColors.orDoux : OanyehColors.rose,
+          width: isIncoming ? 1.8 : 1.2,
+        ),
         boxShadow: <BoxShadow>[
           BoxShadow(
             color: OanyehColors.nuit.withValues(alpha: 0.06),
@@ -70,6 +78,39 @@ class SuggestionCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
+          if (isIncoming) ...<Widget>[
+            Container(
+              key: const Key('suggestion_incoming_interest_badge'),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 6,
+              ),
+              decoration: BoxDecoration(
+                color: OanyehColors.orDoux.withValues(alpha: 0.22),
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(color: OanyehColors.orDoux),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  const Icon(
+                    Icons.auto_awesome_rounded,
+                    size: 15,
+                    color: OanyehColors.bordeaux,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    l10n.discoveryIncomingInterestBadge,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: OanyehColors.bordeaux,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
           Row(
             children: <Widget>[
               Container(
@@ -203,11 +244,11 @@ class SuggestionCard extends StatelessWidget {
               ),
             ),
           ],
-          if (suggestion.reasonTags.isNotEmpty) ...<Widget>[
+          if (displayReasonTags.isNotEmpty) ...<Widget>[
             const SizedBox(height: 16),
             _TagGroup(
               title: l10n.discoveryWhySuggestedTitle,
-              tags: suggestion.reasonTags,
+              tags: displayReasonTags,
               highlightGold: true,
             ),
           ],

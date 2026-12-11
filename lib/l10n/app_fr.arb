@@ -359,6 +359,28 @@
   },
   "discoveryErrorLoadTitle": "Impossible de charger les suggestions",
   "discoveryMatchesLoadErrorTitle": "Impossible de charger vos matchs",
+  "discoveryIncomingInterestBadge": "Vous a envoyé un intérêt",
+  "discoveryIncomingInterestBannerTitle": "{count, plural, =1{1 personne s'intéresse à vous} other{{count} personnes s'intéressent à vous}}",
+  "@discoveryIncomingInterestBannerTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "discoveryIncomingInterestBannerSubtitle": "Ouvrez vos matchs pour accepter et démarrer le parcours.",
+  "discoveryIncomingInterestBannerAction": "Voir",
+  "discoveryIncomingInterestsSectionTitle": "Intérêts reçus",
+  "discoveryIncomingInterestsSectionSubtitle": "Ces personnes souhaitent démarrer un parcours OANYEH avec vous.",
+  "discoveryIncomingInterestAcceptAction": "Accepter le parcours",
+  "discoveryIncomingInterestModeLabel": "Propose : {mode}",
+  "@discoveryIncomingInterestModeLabel": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
   "journeyTierCounter": "Palier {current} sur {total}",
   "@journeyTierCounter": {
     "placeholders": {

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/error/app_failure.dart';
@@ -29,6 +31,9 @@ class DiscoveryState {
     this.referenceLabels = const DiscoveryReferenceLabels(),
     this.matches = const <MatchItem>[],
     this.matchesPagination,
+    this.incomingInterests = const <IncomingInterestItem>[],
+    this.isLoadingIncomingInterests = false,
+    this.respondingIncomingUserId,
     this.isSubmittingDecision = false,
     this.isLoadingMoreSuggestions = false,
     this.isLoadingMoreMatches = false,
@@ -53,6 +58,9 @@ class DiscoveryState {
   final DiscoveryReferenceLabels referenceLabels;
   final List<MatchItem> matches;
   final DiscoveryPagination? matchesPagination;
+  final List<IncomingInterestItem> incomingInterests;
+  final bool isLoadingIncomingInterests;
+  final String? respondingIncomingUserId;
   final bool isSubmittingDecision;
   final bool isLoadingMoreSuggestions;
   final bool isLoadingMoreMatches;
@@ -111,6 +119,10 @@ class DiscoveryState {
     List<MatchItem>? matches,
     DiscoveryPagination? matchesPagination,
     bool clearMatchesPagination = false,
+    List<IncomingInterestItem>? incomingInterests,
+    bool? isLoadingIncomingInterests,
+    String? respondingIncomingUserId,
+    bool clearRespondingIncomingUserId = false,
     bool? isSubmittingDecision,
     bool? isLoadingMoreSuggestions,
     bool? isLoadingMoreMatches,
@@ -147,6 +159,12 @@ class DiscoveryState {
       matchesPagination: clearMatchesPagination
           ? null
           : (matchesPagination ?? this.matchesPagination),
+      incomingInterests: incomingInterests ?? this.incomingInterests,
+      isLoadingIncomingInterests:
+          isLoadingIncomingInterests ?? this.isLoadingIncomingInterests,
+      respondingIncomingUserId: clearRespondingIncomingUserId
+          ? null
+          : (respondingIncomingUserId ?? this.respondingIncomingUserId),
       isSubmittingDecision: isSubmittingDecision ?? this.isSubmittingDecision,
       isLoadingMoreSuggestions:
           isLoadingMoreSuggestions ?? this.isLoadingMoreSuggestions,
@@ -176,6 +194,7 @@ class DiscoveryNotifier extends Notifier<DiscoveryState> {
 
   int _suggestionsGeneration = 0;
   int _matchesGeneration = 0;
+  int _incomingInterestsGeneration = 0;
 
   @override
   DiscoveryState build() => const DiscoveryState();
@@ -214,11 +233,32 @@ class DiscoveryNotifier extends Notifier<DiscoveryState> {
     }
   }
 
+  Future<void> loadIncomingInterests() async {
+    final generation = ++_incomingInterestsGeneration;
+    state = state.copyWith(isLoadingIncomingInterests: true);
+    try {
+      final items = await _repository.getIncomingInterests();
+      if (generation != _incomingInterestsGeneration) {
+        return;
+      }
+      state = state.copyWith(
+        incomingInterests: items,
+        isLoadingIncomingInterests: false,
+      );
+    } on AppFailure {
+      if (generation != _incomingInterestsGeneration) {
+        return;
+      }
+      state = state.copyWith(isLoadingIncomingInterests: false);
+    }
+  }
+
   Future<void> loadSuggestions({
     DiscoveryLocationMode? locationMode,
     int? radiusKm,
   }) async {
     final generation = ++_suggestionsGeneration;
+    unawaited(loadIncomingInterests());
     final targetMode = locationMode ?? state.locationMode;
     final targetRadius = DiscoveryPolicy.clampRadiusKm(
       radiusKm ?? state.radiusKm,
@@ -382,6 +422,12 @@ class DiscoveryNotifier extends Notifier<DiscoveryState> {
                     : item,
           )
           .toList(growable: false);
+      final remainingIncoming = state.incomingInterests
+          .where(
+            (IncomingInterestItem item) =>
+                item.fromUserId != suggestion.profile.userId,
+          )
+          .toList(growable: false);
 
       final nextRemaining = (state.remainingQuota - 1).clamp(
         0,
@@ -391,6 +437,7 @@ class DiscoveryNotifier extends Notifier<DiscoveryState> {
       if (outcome.isMutualMatch) {
         state = state.copyWith(
           suggestions: updatedSuggestions,
+          incomingInterests: remainingIncoming,
           remainingQuota: nextRemaining,
           isSubmittingDecision: false,
           mutualMatch: MutualMatchCelebration(
@@ -405,6 +452,7 @@ class DiscoveryNotifier extends Notifier<DiscoveryState> {
       } else {
         state = state.copyWith(
           suggestions: updatedSuggestions,
+          incomingInterests: remainingIncoming,
           remainingQuota: nextRemaining,
           isSubmittingDecision: false,
           decisionFeedback: decision == DiscoveryDecisionType.pass
@@ -449,8 +497,94 @@ class DiscoveryNotifier extends Notifier<DiscoveryState> {
     }
   }
 
+  Future<DecisionOutcome?> respondToIncomingInterest({
+    required IncomingInterestItem interest,
+    required DiscoveryDecisionType decision,
+    required DiscoveryMatchMode mode,
+  }) async {
+    if (state.respondingIncomingUserId != null) {
+      return null;
+    }
+
+    final generation = _matchesGeneration;
+    state = state.copyWith(
+      respondingIncomingUserId: interest.fromUserId,
+      clearMatchesFailure: true,
+      clearDecisionFeedback: true,
+      clearDecisionFeedbackPartnerName: true,
+      clearMutualMatch: true,
+    );
+
+    try {
+      final outcome = await _repository.submitDecision(
+        SubmitDecisionInput(
+          targetUserId: interest.fromUserId,
+          decision: decision,
+          mode: mode,
+        ),
+      );
+      if (generation != _matchesGeneration) {
+        return null;
+      }
+
+      final remainingIncoming = state.incomingInterests
+          .where(
+            (IncomingInterestItem item) =>
+                item.fromUserId != interest.fromUserId,
+          )
+          .toList(growable: false);
+      final updatedSuggestions = state.suggestions
+          .map(
+            (DailySuggestion item) =>
+                item.profile.userId == interest.fromUserId
+                    ? item.copyWith(decided: true)
+                    : item,
+          )
+          .toList(growable: false);
+
+      if (outcome.isMutualMatch) {
+        state = state.copyWith(
+          incomingInterests: remainingIncoming,
+          suggestions: updatedSuggestions,
+          clearRespondingIncomingUserId: true,
+          clearMatchesFailure: true,
+          mutualMatch: MutualMatchCelebration(
+            partner: interest.profile,
+            mode: mode,
+            matchId: outcome.matchId,
+            journeyId: outcome.journeyId,
+            conversationId: outcome.conversationId,
+          ),
+        );
+        unawaited(loadMatches());
+      } else {
+        state = state.copyWith(
+          incomingInterests: remainingIncoming,
+          suggestions: updatedSuggestions,
+          clearRespondingIncomingUserId: true,
+          clearMatchesFailure: true,
+          decisionFeedback: decision == DiscoveryDecisionType.pass
+              ? DiscoveryDecisionFeedbackKind.passed
+              : DiscoveryDecisionFeedbackKind.interested,
+          decisionFeedbackPartnerName: interest.profile.displayName,
+        );
+      }
+      return outcome;
+    } on AppFailure catch (failure) {
+      if (generation != _matchesGeneration) {
+        return null;
+      }
+      state = state.copyWith(
+        clearRespondingIncomingUserId: true,
+        matchesFailure: failure,
+      );
+      return null;
+    }
+  }
+
   Future<void> loadMatches() async {
     final generation = ++_matchesGeneration;
+    unawaited(loadIncomingInterests());
     state = state.copyWith(
       matchesStatus: DiscoveryLoadStatus.loading,
       isLoadingMoreMatches: false,

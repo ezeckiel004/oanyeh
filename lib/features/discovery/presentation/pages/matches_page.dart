@@ -10,10 +10,14 @@ import '../../../../core/theme/oanyeh_colors.dart';
 import '../../../../core/widgets/loading_dots.dart';
 import '../../../../core/widgets/oanyeh_button.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../domain/entities/discovery_enums.dart';
+import '../../domain/entities/discovery_policy.dart';
 import '../../domain/entities/match_entities.dart';
 import '../providers/discovery_notifier.dart';
 import '../widgets/discovery_feedback_banner.dart';
+import '../widgets/incoming_interest_card.dart';
 import '../widgets/match_card.dart';
+import '../widgets/mutual_match_modal.dart';
 
 /// Active matches list with navigation to journey (F4), chat (F6), and unmatch
 /// confirmation dialog.
@@ -36,6 +40,8 @@ class MatchesPage extends ConsumerStatefulWidget {
 }
 
 class _MatchesPageState extends ConsumerState<MatchesPage> {
+  bool _isShowingMatchModal = false;
+
   @override
   void initState() {
     super.initState();
@@ -45,6 +51,76 @@ class _MatchesPageState extends ConsumerState<MatchesPage> {
       }
       return Future<void>.value();
     });
+  }
+
+  Future<void> _showMutualMatchModal(
+    MutualMatchCelebration celebration,
+  ) async {
+    if (_isShowingMatchModal || !mounted) {
+      return;
+    }
+    _isShowingMatchModal = true;
+    try {
+      await showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (BuildContext dialogContext) {
+          return MutualMatchModal(
+            celebration: celebration,
+            animateRings: false,
+            onStartJourney: () {
+              ref
+                  .read(discoveryNotifierProvider.notifier)
+                  .dismissMutualMatch();
+              Navigator.of(dialogContext).pop();
+              final journeyId = celebration.journeyId;
+              context.go(
+                journeyId != null && journeyId.isNotEmpty
+                    ? AppRoutes.journeyPath(journeyId)
+                    : AppRoutes.matches,
+              );
+            },
+            onOpenChat: () {
+              ref
+                  .read(discoveryNotifierProvider.notifier)
+                  .dismissMutualMatch();
+              Navigator.of(dialogContext).pop();
+              final conversationId = celebration.conversationId;
+              context.go(
+                conversationId != null && conversationId.isNotEmpty
+                    ? AppRoutes.chatThreadPath(conversationId)
+                    : AppRoutes.conversations,
+              );
+            },
+            onContinueDiscovery: () {
+              ref
+                  .read(discoveryNotifierProvider.notifier)
+                  .dismissMutualMatch();
+              Navigator.of(dialogContext).pop();
+            },
+          );
+        },
+      );
+    } finally {
+      _isShowingMatchModal = false;
+      if (mounted &&
+          ref.read(discoveryNotifierProvider).mutualMatch == celebration) {
+        ref.read(discoveryNotifierProvider.notifier).dismissMutualMatch();
+      }
+    }
+  }
+
+  DiscoveryMatchMode _resolveIncomingResponseMode(
+    DiscoveryState state,
+    IncomingInterestItem interest,
+  ) {
+    if (interest.mode != DiscoveryMatchMode.unknown) {
+      return interest.mode;
+    }
+    return DiscoveryPolicy.defaultModeForPair(
+      myMode: state.myRelationshipMode,
+      partnerMode: interest.profile.relationshipMode,
+    );
   }
 
   Future<void> _confirmAndUnmatch(MatchItem match) async {
@@ -104,6 +180,15 @@ class _MatchesPageState extends ConsumerState<MatchesPage> {
     final state = ref.watch(discoveryNotifierProvider);
     final notifier = ref.read(discoveryNotifierProvider.notifier);
 
+    ref.listen<MutualMatchCelebration?>(
+      discoveryNotifierProvider.select((DiscoveryState s) => s.mutualMatch),
+      (MutualMatchCelebration? previous, MutualMatchCelebration? next) {
+        if (next != null && next != previous) {
+          unawaited(_showMutualMatchModal(next));
+        }
+      },
+    );
+
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -144,6 +229,69 @@ class _MatchesPageState extends ConsumerState<MatchesPage> {
                     tone: DiscoveryBannerTone.success,
                   ),
                   const SizedBox(height: 14),
+                ],
+                if (state.decisionFeedback != null) ...<Widget>[
+                  DiscoveryFeedbackBanner(
+                    message: state.decisionFeedback ==
+                            DiscoveryDecisionFeedbackKind.passed
+                        ? l10n.discoveryDecisionPassBanner
+                        : l10n.discoveryDecisionInterestedBanner(
+                            state.decisionFeedbackPartnerName ?? '',
+                          ),
+                    tone: state.decisionFeedback ==
+                            DiscoveryDecisionFeedbackKind.passed
+                        ? DiscoveryBannerTone.info
+                        : DiscoveryBannerTone.success,
+                  ),
+                  const SizedBox(height: 14),
+                ],
+                if (state.incomingInterests.isNotEmpty) ...<Widget>[
+                  Text(
+                    l10n.discoveryIncomingInterestsSectionTitle,
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      color: OanyehColors.bordeaux,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    l10n.discoveryIncomingInterestsSectionSubtitle,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: OanyehColors.nuit.withValues(alpha: 0.75),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  for (var i = 0; i < state.incomingInterests.length; i++) ...<Widget>[
+                    IncomingInterestCard(
+                      interest: state.incomingInterests[i],
+                      referenceLabels: state.referenceLabels,
+                      isResponding: state.respondingIncomingUserId ==
+                          state.incomingInterests[i].fromUserId,
+                      onPass: () {
+                        final item = state.incomingInterests[i];
+                        unawaited(
+                          notifier.respondToIncomingInterest(
+                            interest: item,
+                            decision: DiscoveryDecisionType.pass,
+                            mode: _resolveIncomingResponseMode(state, item),
+                          ),
+                        );
+                      },
+                      onAccept: () {
+                        final item = state.incomingInterests[i];
+                        unawaited(
+                          notifier.respondToIncomingInterest(
+                            interest: item,
+                            decision: DiscoveryDecisionType.interested,
+                            mode: _resolveIncomingResponseMode(state, item),
+                          ),
+                        );
+                      },
+                    ),
+                    if (i < state.incomingInterests.length - 1)
+                      const SizedBox(height: 12),
+                  ],
+                  const SizedBox(height: 22),
                 ],
                 _buildMatchesBody(context, state, notifier, l10n, theme),
               ],
@@ -210,6 +358,13 @@ class _MatchesPageState extends ConsumerState<MatchesPage> {
 
     final activeMatches = state.activeMatches;
     if (activeMatches.isEmpty) {
+      if (state.incomingInterests.isNotEmpty) {
+        return OutlinedButton(
+          key: MatchesPage.emptyDiscoverButtonKey,
+          onPressed: () => context.go(AppRoutes.discovery),
+          child: Text(l10n.discoveryMatchesDiscoverAction),
+        );
+      }
       return Container(
         padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(

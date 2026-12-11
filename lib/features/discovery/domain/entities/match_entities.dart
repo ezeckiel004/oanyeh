@@ -109,6 +109,34 @@ class MatchItem {
       );
 }
 
+/// Incoming interest sent by another user waiting for caller's response.
+class IncomingInterestItem {
+  const IncomingInterestItem({
+    required this.fromUserId,
+    required this.mode,
+    required this.decidedAt,
+    required this.profile,
+  });
+
+  final String fromUserId;
+  final DiscoveryMatchMode mode;
+  final DateTime decidedAt;
+  final PartnerProfileSummary profile;
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        other is IncomingInterestItem &&
+            other.fromUserId == fromUserId &&
+            other.mode == mode &&
+            other.decidedAt == decidedAt &&
+            other.profile == profile;
+  }
+
+  @override
+  int get hashCode => Object.hash(fromUserId, mode, decidedAt, profile);
+}
+
 /// Paginated match list response.
 class MatchListPage {
   const MatchListPage({

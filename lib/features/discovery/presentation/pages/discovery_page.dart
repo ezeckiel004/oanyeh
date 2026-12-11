@@ -189,7 +189,11 @@ class _DiscoveryPageState extends ConsumerState<DiscoveryPage> {
               foregroundColor: OanyehColors.bordeaux,
             ),
             icon: const Icon(Icons.favorite_outline_rounded, size: 18),
-            label: Text(l10n.discoveryMatchesNavLabel),
+            label: Text(
+              state.incomingInterests.isEmpty
+                  ? l10n.discoveryMatchesNavLabel
+                  : '${l10n.discoveryMatchesNavLabel} (${state.incomingInterests.length})',
+            ),
           ),
           IconButton(
             key: DiscoveryPage.profileNavButtonKey,
@@ -252,6 +256,86 @@ class _DiscoveryPageState extends ConsumerState<DiscoveryPage> {
                       context.push(AppRoutes.profile),
                 ),
                 const SizedBox(height: 16),
+                if (state.incomingInterests.isNotEmpty) ...<Widget>[
+                  InkWell(
+                    key: const Key('discovery_incoming_interests_banner'),
+                    onTap: () => context.go(AppRoutes.matches),
+                    borderRadius: BorderRadius.circular(18),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 14,
+                      ),
+                      decoration: BoxDecoration(
+                        color: OanyehColors.orDoux.withValues(alpha: 0.16),
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(
+                          color: OanyehColors.orDoux,
+                          width: 1.4,
+                        ),
+                      ),
+                      child: Row(
+                        children: <Widget>[
+                          Container(
+                            width: 38,
+                            height: 38,
+                            decoration: const BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: OanyehColors.bordeaux,
+                            ),
+                            alignment: Alignment.center,
+                            child: const Icon(
+                              Icons.favorite_rounded,
+                              color: OanyehColors.creme,
+                              size: 18,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Text(
+                                  l10n.discoveryIncomingInterestBannerTitle(
+                                    state.incomingInterests.length,
+                                  ),
+                                  style: theme.textTheme.titleSmall?.copyWith(
+                                    color: OanyehColors.nuit,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  l10n.discoveryIncomingInterestBannerSubtitle,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: OanyehColors.nuit.withValues(
+                                      alpha: 0.78,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            l10n.discoveryIncomingInterestBannerAction,
+                            style: theme.textTheme.labelLarge?.copyWith(
+                              color: OanyehColors.bordeaux,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(width: 2),
+                          const Icon(
+                            Icons.arrow_forward_ios_rounded,
+                            size: 14,
+                            color: OanyehColors.bordeaux,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                ],
                 if (state.failure != null) ...<Widget>[
                   DiscoveryFeedbackBanner(
                     message: state.failure!.toLocalizedMessage(l10n),

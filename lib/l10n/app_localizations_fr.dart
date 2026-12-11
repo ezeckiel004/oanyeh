@@ -775,6 +775,42 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible de charger vos matchs';
 
   @override
+  String get discoveryIncomingInterestBadge => 'Vous a envoyé un intérêt';
+
+  @override
+  String discoveryIncomingInterestBannerTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count personnes s\'intéressent à vous',
+      one: '1 personne s\'intéresse à vous',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get discoveryIncomingInterestBannerSubtitle =>
+      'Ouvrez vos matchs pour accepter et démarrer le parcours.';
+
+  @override
+  String get discoveryIncomingInterestBannerAction => 'Voir';
+
+  @override
+  String get discoveryIncomingInterestsSectionTitle => 'Intérêts reçus';
+
+  @override
+  String get discoveryIncomingInterestsSectionSubtitle =>
+      'Ces personnes souhaitent démarrer un parcours OANYEH avec vous.';
+
+  @override
+  String get discoveryIncomingInterestAcceptAction => 'Accepter le parcours';
+
+  @override
+  String discoveryIncomingInterestModeLabel(String mode) {
+    return 'Propose : $mode';
+  }
+
+  @override
   String journeyTierCounter(int current, int total) {
     return 'Palier $current sur $total';
   }

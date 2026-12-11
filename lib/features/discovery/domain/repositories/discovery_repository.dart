@@ -19,6 +19,8 @@ abstract interface class DiscoveryRepository {
     int limit = 20,
   });
 
+  Future<List<IncomingInterestItem>> getIncomingInterests();
+
   Future<void> unmatch(String matchId);
 
   Future<DiscoveryRelationshipMode?> getMyRelationshipMode();

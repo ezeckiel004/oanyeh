@@ -53,6 +53,14 @@ class DiscoveryRepositoryImpl implements DiscoveryRepository {
   }
 
   @override
+  Future<List<IncomingInterestItem>> getIncomingInterests() async {
+    final rawItems = await remoteDataSource.getIncomingInterests();
+    return rawItems
+        .map(DiscoveryMapper.mapIncomingInterestJson)
+        .toList(growable: false);
+  }
+
+  @override
   Future<void> unmatch(String matchId) {
     return remoteDataSource.unmatch(matchId);
   }

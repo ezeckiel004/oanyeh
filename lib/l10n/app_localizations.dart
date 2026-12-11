@@ -1390,6 +1390,54 @@ abstract class AppLocalizations {
   /// **'Impossible de charger vos matchs'**
   String get discoveryMatchesLoadErrorTitle;
 
+  /// No description provided for @discoveryIncomingInterestBadge.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous a envoyé un intérêt'**
+  String get discoveryIncomingInterestBadge;
+
+  /// No description provided for @discoveryIncomingInterestBannerTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 personne s\'intéresse à vous} other{{count} personnes s\'intéressent à vous}}'**
+  String discoveryIncomingInterestBannerTitle(int count);
+
+  /// No description provided for @discoveryIncomingInterestBannerSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrez vos matchs pour accepter et démarrer le parcours.'**
+  String get discoveryIncomingInterestBannerSubtitle;
+
+  /// No description provided for @discoveryIncomingInterestBannerAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir'**
+  String get discoveryIncomingInterestBannerAction;
+
+  /// No description provided for @discoveryIncomingInterestsSectionTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Intérêts reçus'**
+  String get discoveryIncomingInterestsSectionTitle;
+
+  /// No description provided for @discoveryIncomingInterestsSectionSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ces personnes souhaitent démarrer un parcours OANYEH avec vous.'**
+  String get discoveryIncomingInterestsSectionSubtitle;
+
+  /// No description provided for @discoveryIncomingInterestAcceptAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accepter le parcours'**
+  String get discoveryIncomingInterestAcceptAction;
+
+  /// No description provided for @discoveryIncomingInterestModeLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Propose : {mode}'**
+  String discoveryIncomingInterestModeLabel(String mode);
+
   /// No description provided for @journeyTierCounter.
   ///
   /// In fr, this message translates to:

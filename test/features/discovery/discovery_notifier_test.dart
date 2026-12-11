@@ -21,6 +21,8 @@ class FakeDiscoveryRepository implements DiscoveryRepository {
   );
   MatchListPage? matchesResult;
   MatchListPage? nextMatchesPageResult;
+  List<IncomingInterestItem> incomingInterestsResult =
+      const <IncomingInterestItem>[];
   DiscoveryRelationshipMode? myRelationshipModeResult;
   DiscoveryReferenceLabels referenceLabelsResult =
       const DiscoveryReferenceLabels();
@@ -29,6 +31,7 @@ class FakeDiscoveryRepository implements DiscoveryRepository {
   AppFailure? nextSuggestionsError;
   AppFailure? nextDecisionError;
   AppFailure? nextMatchesError;
+  AppFailure? nextIncomingInterestsError;
   AppFailure? nextUnmatchError;
   AppFailure? nextProfileModeError;
   AppFailure? nextReferenceLabelsError;
@@ -36,6 +39,7 @@ class FakeDiscoveryRepository implements DiscoveryRepository {
   int getDailySuggestionsCalls = 0;
   int submitDecisionCalls = 0;
   int listMatchesCalls = 0;
+  int getIncomingInterestsCalls = 0;
   int unmatchCalls = 0;
   int getMyRelationshipModeCalls = 0;
   int getReferenceLabelsCalls = 0;
@@ -115,6 +119,15 @@ class FakeDiscoveryRepository implements DiscoveryRepository {
             totalPages: 1,
           ),
         );
+  }
+
+  @override
+  Future<List<IncomingInterestItem>> getIncomingInterests() async {
+    getIncomingInterestsCalls++;
+    if (nextIncomingInterestsError != null) {
+      throw nextIncomingInterestsError!;
+    }
+    return incomingInterestsResult;
   }
 
   @override
@@ -636,6 +649,62 @@ void main() {
       );
       expect(state.isLoadingMoreSuggestions, isFalse);
       expect(state.mutualMatch, isNull);
+    });
+
+    test('loadIncomingInterests & respondToIncomingInterest handle accept mutual match cleanly', () async {
+      final incoming = IncomingInterestItem(
+        fromUserId: 'u-david',
+        mode: DiscoveryMatchMode.dating,
+        decidedAt: DateTime.utc(2026, 11, 28, 11, 30),
+        profile: const PartnerProfileSummary(
+          userId: 'u-david',
+          displayName: 'David',
+          age: 31,
+          city: 'Lyon',
+          countryCode: 'FR',
+          relationshipMode: DiscoveryRelationshipMode.dating,
+          faithPreference: DiscoveryFaithPreference.withoutFaith,
+          intentions: <String>['Relation sérieuse'],
+          values: <String>['Honnêteté'],
+        ),
+      );
+      fakeRepo
+        ..incomingInterestsResult = <IncomingInterestItem>[incoming]
+        ..decisionOutcome = const DecisionOutcome(
+          decision: DiscoveryDecisionType.interested,
+          isMutualMatch: true,
+          matchId: 'match-inc-1',
+          journeyId: 'journey-inc-1',
+          conversationId: 'conv-inc-1',
+        );
+
+      final container = ProviderContainer(
+        overrides: <Override>[
+          discoveryRepositoryProvider.overrideWithValue(fakeRepo),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final notifier = container.read(discoveryNotifierProvider.notifier);
+      await notifier.loadIncomingInterests();
+
+      expect(
+        container.read(discoveryNotifierProvider).incomingInterests,
+        <IncomingInterestItem>[incoming],
+      );
+
+      final outcome = await notifier.respondToIncomingInterest(
+        interest: incoming,
+        decision: DiscoveryDecisionType.interested,
+        mode: DiscoveryMatchMode.dating,
+      );
+
+      expect(outcome?.isMutualMatch, isTrue);
+      final updatedState = container.read(discoveryNotifierProvider);
+      expect(updatedState.incomingInterests, isEmpty);
+      expect(updatedState.mutualMatch?.matchId, 'match-inc-1');
+      expect(updatedState.mutualMatch?.journeyId, 'journey-inc-1');
+      expect(fakeRepo.lastDecisionInput?.targetUserId, 'u-david');
     });
   });
 }

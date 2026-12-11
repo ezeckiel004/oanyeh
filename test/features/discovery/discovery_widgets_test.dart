@@ -558,5 +558,106 @@ void main() {
         );
       },
     );
+
+    testWidgets(
+      'SuggestionCard highlights incoming interest badge without raw INCOMING_INTEREST tag and MatchesPage shows incoming interests',
+      (WidgetTester tester) async {
+        const incomingSuggestion = DailySuggestion(
+          suggestionId: 'sug-inc-1',
+          rank: 1,
+          reasonTags: <String>['INCOMING_INTEREST', 'SHARED_VALUES'],
+          hasIncomingInterest: true,
+          decided: false,
+          profile: PartnerProfileSummary(
+            userId: 'u-claire',
+            displayName: 'Claire',
+            age: 29,
+            city: 'Paris',
+            countryCode: 'FR',
+            relationshipMode: DiscoveryRelationshipMode.dating,
+            faithPreference: DiscoveryFaithPreference.withFaith,
+            intentions: <String>[],
+            values: <String>['Honnêteté'],
+          ),
+        );
+
+        final incomingItem = IncomingInterestItem(
+          fromUserId: 'u-claire',
+          mode: DiscoveryMatchMode.dating,
+          decidedAt: DateTime.utc(2026, 11, 28, 12, 0),
+          profile: incomingSuggestion.profile,
+        );
+
+        final fakeRepo = FakeDiscoveryRepository()
+          ..incomingInterestsResult = <IncomingInterestItem>[incomingItem]
+          ..suggestionsResult = DailySuggestionsPage(
+            suggestionDateUtc: DateTime.utc(2026, 11, 28),
+            dailyLimit: 5,
+            remainingQuota: 4,
+            items: const <DailySuggestion>[incomingSuggestion],
+            pagination: const DiscoveryPagination(
+              page: 1,
+              limit: 20,
+              total: 1,
+              totalPages: 1,
+            ),
+          )
+          ..decisionOutcome = const DecisionOutcome(
+            decision: DiscoveryDecisionType.interested,
+            isMutualMatch: true,
+            matchId: 'm-new',
+            journeyId: 'j-new',
+            conversationId: 'c-new',
+          );
+
+        final container = ProviderContainer(
+          overrides: <Override>[
+            discoveryRepositoryProvider.overrideWithValue(fakeRepo),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        await tester.pumpWidget(_buildTestRouterApp(container: container));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byKey(const Key('suggestion_incoming_interest_badge')),
+          findsOneWidget,
+        );
+        expect(find.text('Vous a envoyé un intérêt'), findsOneWidget);
+        expect(find.text('INCOMING_INTEREST'), findsNothing);
+        expect(
+          find.byKey(const Key('discovery_incoming_interests_banner')),
+          findsOneWidget,
+        );
+
+        // Navigate to MatchesPage via incoming banner
+        await tester.tap(
+          find.byKey(const Key('discovery_incoming_interests_banner')),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Intérêts reçus'), findsOneWidget);
+        expect(
+          find.byKey(const Key('incoming_interest_card_u-claire')),
+          findsOneWidget,
+        );
+
+        await tester.ensureVisible(
+          find.byKey(const Key('incoming_interest_accept_u-claire')),
+        );
+        await tester.tap(
+          find.byKey(const Key('incoming_interest_accept_u-claire')),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text("C'est réciproque !"), findsOneWidget);
+        expect(fakeRepo.lastDecisionInput?.targetUserId, 'u-claire');
+        expect(
+          fakeRepo.lastDecisionInput?.decision,
+          DiscoveryDecisionType.interested,
+        );
+      },
+    );
   });
 }
