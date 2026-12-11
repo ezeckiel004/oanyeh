@@ -36,6 +36,15 @@ class _OanyehAppState extends ConsumerState<OanyehApp> {
       _foregroundPushSub = pushService.foregroundMessages.listen(
         _showForegroundNotificationBanner,
       );
+      if (ref.read(authSessionProvider)) {
+        unawaited(
+          pushService.syncAuthenticatedSession(
+            onNavigate: (String route) {
+              ref.read(appRouterProvider).go(route);
+            },
+          ),
+        );
+      }
       ref.read(authNotifierProvider.notifier).restoreSession();
     });
   }

@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
@@ -111,23 +109,21 @@ class FirebasePushNotificationGateway implements PushNotificationGateway {
       return null;
     }
     try {
-      final completer = Completer<String?>();
-      final sub = FirebaseMessaging.instance.onRegistered.listen((String token) {
-        final trimmed = token.trim();
-        if (!completer.isCompleted && trimmed.isNotEmpty) {
-          completer.complete(trimmed);
-        }
-      });
-      try {
-        await FirebaseMessaging.instance.register();
-        return await completer.future.timeout(
-          const Duration(seconds: 6),
-          onTimeout: () => null,
+      // firebase-admin sendEachForMulticast requires the FCM registration token
+      // (register()/onRegistered only emits the Firebase Installation ID / FID).
+      // ignore: deprecated_member_use
+      final token = await FirebaseMessaging.instance.getToken();
+      final trimmed = token?.trim();
+      if (kDebugMode) {
+        debugPrint(
+          '[OanyehPush] FCM getToken: ${trimmed != null && trimmed.isNotEmpty ? 'obtained' : 'empty'}',
         );
-      } finally {
-        await sub.cancel();
       }
-    } catch (_) {
+      return (trimmed != null && trimmed.isNotEmpty) ? trimmed : null;
+    } catch (error) {
+      if (kDebugMode) {
+        debugPrint('[OanyehPush] FCM getToken error: $error');
+      }
       return null;
     }
   }
@@ -137,7 +133,8 @@ class FirebasePushNotificationGateway implements PushNotificationGateway {
     if (!_initialized) {
       return const Stream<String>.empty();
     }
-    return FirebaseMessaging.instance.onRegistered;
+    // ignore: deprecated_member_use
+    return FirebaseMessaging.instance.onTokenRefresh;
   }
 
   @override

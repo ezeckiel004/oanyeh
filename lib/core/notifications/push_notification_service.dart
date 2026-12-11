@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
+
 import '../error/app_failure.dart';
 import 'push_notification_gateway.dart';
 import 'push_notification_payload.dart';
@@ -107,10 +109,19 @@ class PushNotificationService {
         token: token,
         platform: gateway.platformWireName,
       );
-    } on AppFailure {
-      // Retry will happen on next app resume / token refresh.
-    } catch (_) {
-      // Swallow transient registration errors silently.
+      if (kDebugMode) {
+        debugPrint(
+          '[OanyehPush] Device push token synced (${gateway.platformWireName}).',
+        );
+      }
+    } on AppFailure catch (failure) {
+      if (kDebugMode) {
+        debugPrint('[OanyehPush] Token sync AppFailure: $failure');
+      }
+    } catch (error) {
+      if (kDebugMode) {
+        debugPrint('[OanyehPush] Token sync unexpected error: $error');
+      }
     }
   }
 
