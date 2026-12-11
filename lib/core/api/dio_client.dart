@@ -7,8 +7,11 @@ import 'package:uuid/uuid.dart';
 import '../../app/config/env.dart';
 import '../error/app_failure_mapper.dart';
 import '../storage/secure_token_storage.dart';
+import 'dio_adapter_stub.dart'
+    if (dart.library.js_interop) 'dio_adapter_web.dart';
 
-/// Attaches a unique `X-Request-Id` UUID v4 header to outgoing HTTP requests.
+/// Attaches a unique `X-Request-Id` UUID v4 header to outgoing HTTP requests
+/// and ensures bodyless `GET`/`HEAD` requests omit `Content-Type`.
 class RequestIdInterceptor extends Interceptor {
   RequestIdInterceptor({Uuid? uuid}) : _uuid = uuid ?? const Uuid();
 
@@ -17,6 +20,17 @@ class RequestIdInterceptor extends Interceptor {
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     options.headers.putIfAbsent('X-Request-Id', _uuid.v4);
+    final method = options.method.toUpperCase();
+    if ((method == 'GET' || method == 'HEAD') && options.data == null) {
+      options.headers.remove('Content-Type');
+      options.headers.remove(Headers.contentTypeHeader);
+      options.contentType = null;
+    } else if (options.data != null &&
+        options.contentType == null &&
+        !options.headers.containsKey('Content-Type') &&
+        !options.headers.containsKey(Headers.contentTypeHeader)) {
+      options.contentType = Headers.jsonContentType;
+    }
     handler.next(options);
   }
 }
@@ -202,7 +216,66 @@ class AuthRefreshInterceptor extends Interceptor {
   }
 }
 
-/// Configured HTTP client with `X-Request-Id`, JWT Bearer auth, and 401 refresh.
+/// Retries idempotent `GET` requests once on transient connection errors and logs
+/// R7-safe transport failures in debug mode without leaking headers or payloads.
+class TransientGetRetryInterceptor extends Interceptor {
+  TransientGetRetryInterceptor({
+    required this.dio,
+    this.retryDelay = const Duration(milliseconds: 1000),
+  });
+
+  static const String _retriedExtraKey = 'oanyeh_get_retried';
+
+  final Dio dio;
+  final Duration retryDelay;
+
+  @override
+  Future<void> onError(
+    DioException err,
+    ErrorInterceptorHandler handler,
+  ) async {
+    final options = err.requestOptions;
+    final isGet = options.method.toUpperCase() == 'GET';
+    final alreadyRetried = options.extra[_retriedExtraKey] == true;
+
+    if (isGet &&
+        !alreadyRetried &&
+        err.type == DioExceptionType.connectionError) {
+      if (retryDelay > Duration.zero) {
+        await Future<void>.delayed(retryDelay);
+      }
+      options.extra = <String, dynamic>{
+        ...options.extra,
+        _retriedExtraKey: true,
+      };
+      try {
+        final response = await dio.fetch<dynamic>(options);
+        handler.resolve(response);
+        return;
+      } on DioException catch (retryError) {
+        _logDebugFailure(retryError);
+        handler.next(retryError);
+        return;
+      }
+    }
+
+    _logDebugFailure(err);
+    handler.next(err);
+  }
+
+  void _logDebugFailure(DioException err) {
+    if (!kDebugMode) {
+      return;
+    }
+    debugPrint(
+      '[OanyehHttp] ${err.requestOptions.method} ${err.requestOptions.uri} '
+      'failed: type=${err.type.name} status=${err.response?.statusCode} '
+      'message=${err.message}',
+    );
+  }
+}
+
+/// Configured HTTP client with `X-Request-Id`, JWT Bearer auth, transient `GET` retry, and 401 refresh.
 class DioClient {
   DioClient({
     required TokenStorage tokenStorage,
@@ -210,19 +283,22 @@ class DioClient {
     Dio? dio,
     Dio? refreshDio,
     VoidCallback? onSessionExpired,
+    Duration getRetryDelay = const Duration(milliseconds: 1000),
   }) : _dio = dio ??
             Dio(
               BaseOptions(
                 baseUrl: baseUrl ?? EnvConfig.apiBaseUrl,
-                connectTimeout: const Duration(seconds: 45),
-                receiveTimeout: const Duration(seconds: 45),
-                sendTimeout: kIsWeb ? null : const Duration(seconds: 45),
+                connectTimeout: const Duration(seconds: 60),
+                receiveTimeout: const Duration(seconds: 60),
+                sendTimeout: kIsWeb ? null : const Duration(seconds: 60),
                 headers: const <String, Object?>{
                   'Accept': 'application/json',
-                  'Content-Type': 'application/json',
                 },
               ),
             ) {
+    if (dio == null) {
+      configureDioPlatformAdapter(_dio);
+    }
     _dio.interceptors.addAll(<Interceptor>[
       RequestIdInterceptor(),
       AuthRefreshInterceptor(
@@ -230,6 +306,10 @@ class DioClient {
         dio: _dio,
         refreshDio: refreshDio,
         onSessionExpired: onSessionExpired,
+      ),
+      TransientGetRetryInterceptor(
+        dio: _dio,
+        retryDelay: getRetryDelay,
       ),
     ]);
   }

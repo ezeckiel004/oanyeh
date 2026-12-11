@@ -270,5 +270,102 @@ void main() {
         expect(await storage.readRefreshToken(), 'refresh-1');
       },
     );
+
+    test(
+      'omits Content-Type on bodyless GET and sets JSON Content-Type on POST',
+      () async {
+        final storage = InMemoryTokenStorage(
+          accessToken: 'access-1',
+          refreshToken: 'refresh-1',
+        );
+        final dio = Dio(
+          BaseOptions(
+            baseUrl: 'https://api.test',
+            headers: const <String, Object?>{'Accept': 'application/json'},
+          ),
+        );
+        final adapter = MockDioHttpClientAdapter((options, _) async {
+          return MockDioHttpClientAdapter.jsonResponse(<String, dynamic>{
+            'ok': true,
+          });
+        });
+        dio.httpClientAdapter = adapter;
+
+        final client = DioClient(tokenStorage: storage, dio: dio);
+        await client.dio.get<Map<String, dynamic>>('/api/v1/profile/reference-data');
+        await client.dio.post<Map<String, dynamic>>(
+          '/api/v1/auth/login',
+          data: <String, dynamic>{'email': 'a@b.fr', 'password': 'secret'},
+        );
+
+        expect(adapter.recordedRequests, hasLength(2));
+        final getReq = adapter.recordedRequests[0];
+        expect(getReq.headers.containsKey('Content-Type'), isFalse);
+        expect(getReq.contentType, isNull);
+
+        final postReq = adapter.recordedRequests[1];
+        expect(postReq.contentType, contains('application/json'));
+      },
+    );
+
+    test(
+      'retries transient connectionError once for GET but not for POST',
+      () async {
+        final storage = InMemoryTokenStorage(
+          accessToken: 'access-1',
+          refreshToken: 'refresh-1',
+        );
+        final dio = Dio(BaseOptions(baseUrl: 'https://api.test'));
+        var getAttempts = 0;
+        var postAttempts = 0;
+
+        dio.httpClientAdapter = MockDioHttpClientAdapter((options, _) async {
+          if (options.method == 'GET') {
+            getAttempts++;
+            if (getAttempts == 1) {
+              throw DioException.connectionError(
+                requestOptions: options,
+                reason: 'transient wake-up hiccup',
+              );
+            }
+            return MockDioHttpClientAdapter.jsonResponse(<String, dynamic>{
+              'ok': true,
+            });
+          }
+          postAttempts++;
+          throw DioException.connectionError(
+            requestOptions: options,
+            reason: 'transient post error',
+          );
+        });
+
+        final client = DioClient(
+          tokenStorage: storage,
+          dio: dio,
+          getRetryDelay: Duration.zero,
+        );
+
+        final getResponse = await client.dio.get<Map<String, dynamic>>(
+          '/api/v1/profile/reference-data',
+        );
+        expect(getResponse.data?['ok'], isTrue);
+        expect(getAttempts, 2);
+
+        await expectLater(
+          client.dio.post<Map<String, dynamic>>(
+            '/api/v1/auth/register',
+            data: <String, dynamic>{'email': 'a@b.fr'},
+          ),
+          throwsA(
+            isA<DioException>().having(
+              (DioException e) => e.type,
+              'type',
+              DioExceptionType.connectionError,
+            ),
+          ),
+        );
+        expect(postAttempts, 1);
+      },
+    );
   });
 }
