@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/oanyeh_colors.dart';
+import '../../../../core/widgets/oanyeh_avatar.dart';
 import '../../../../core/widgets/oanyeh_button.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/discovery_enums.dart';
@@ -116,21 +117,11 @@ class IncomingInterestCard extends StatelessWidget {
           const SizedBox(height: 14),
           Row(
             children: <Widget>[
-              Container(
-                width: 52,
-                height: 52,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: OanyehColors.immersiveGradient,
-                  border: Border.all(color: OanyehColors.orDoux, width: 1.5),
-                ),
-                alignment: Alignment.center,
-                child: Text(
-                  profile.initials,
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    color: OanyehColors.creme,
-                  ),
-                ),
+              OanyehAvatar(
+                avatarUrl: profile.avatarUrl,
+                initials: profile.initials,
+                radius: 26,
+                borderWidth: 1.5,
               ),
               const SizedBox(width: 12),
               Expanded(

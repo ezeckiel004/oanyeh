@@ -7,8 +7,9 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../core/error/app_failure_l10n.dart';
 import '../../../../core/theme/oanyeh_colors.dart';
-import '../../../../core/widgets/loading_dots.dart';
+import '../../../../core/widgets/oanyeh_bottom_nav_bar.dart';
 import '../../../../core/widgets/oanyeh_button.dart';
+import '../../../../core/widgets/oanyeh_loading_view.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/daily_suggestion.dart';
 import '../../domain/entities/discovery_enums.dart';
@@ -21,6 +22,7 @@ import '../widgets/discovery_quota_header.dart';
 import '../widgets/match_mode_choice_dialog.dart';
 import '../widgets/mutual_match_modal.dart';
 import '../widgets/suggestion_card.dart';
+import '../widgets/user_search_sheet.dart';
 
 /// Daily discovery screen with quota counter, D7 location filter, decision
 /// actions, "Lenteur voulue" empty state, and mutual match modal (F3).
@@ -35,6 +37,8 @@ class DiscoveryPage extends ConsumerStatefulWidget {
   static const Key matchesNavButtonKey = Key('discovery_matches_nav_button');
   static const Key profileNavButtonKey = Key('discovery_profile_nav_button');
   static const Key safetyNavButtonKey = Key('discovery_safety_nav_button');
+  static const Key searchTriggerKey = Key('discovery_search_bar_trigger');
+  static const Key searchAppBarButtonKey = Key('discovery_search_appbar_button');
   static const Key retryButtonKey = Key('discovery_retry_button');
   static const Key refreshButtonKey = Key('discovery_refresh_button');
   static const Key resetCountryFilterButtonKey =
@@ -182,24 +186,11 @@ class _DiscoveryPageState extends ConsumerState<DiscoveryPage> {
       appBar: AppBar(
         title: Text(l10n.discoveryTitle),
         actions: <Widget>[
-          TextButton.icon(
-            key: DiscoveryPage.matchesNavButtonKey,
-            onPressed: () => context.go(AppRoutes.matches),
-            style: TextButton.styleFrom(
-              foregroundColor: OanyehColors.bordeaux,
-            ),
-            icon: const Icon(Icons.favorite_outline_rounded, size: 18),
-            label: Text(
-              state.incomingInterests.isEmpty
-                  ? l10n.discoveryMatchesNavLabel
-                  : '${l10n.discoveryMatchesNavLabel} (${state.incomingInterests.length})',
-            ),
-          ),
           IconButton(
-            key: DiscoveryPage.profileNavButtonKey,
-            tooltip: l10n.discoveryNavProfileTooltip,
-            onPressed: () => context.push(AppRoutes.profile),
-            icon: const Icon(Icons.person_outline_rounded),
+            key: DiscoveryPage.searchAppBarButtonKey,
+            tooltip: l10n.discoverySearchSheetTitle,
+            onPressed: () => unawaited(UserSearchSheet.show(context)),
+            icon: const Icon(Icons.person_search_outlined),
           ),
           IconButton(
             key: DiscoveryPage.safetyNavButtonKey,
@@ -208,6 +199,11 @@ class _DiscoveryPageState extends ConsumerState<DiscoveryPage> {
             icon: const Icon(Icons.shield_outlined),
           ),
         ],
+      ),
+      bottomNavigationBar: OanyehBottomNavBar(
+        currentTab: OanyehNavTab.discovery,
+        matchesTabKey: DiscoveryPage.matchesNavButtonKey,
+        profileTabKey: DiscoveryPage.profileNavButtonKey,
       ),
       body: SafeArea(
         child: RefreshIndicator(
@@ -225,7 +221,47 @@ class _DiscoveryPageState extends ConsumerState<DiscoveryPage> {
                     color: OanyehColors.nuit.withValues(alpha: 0.78),
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
+                InkWell(
+                  key: DiscoveryPage.searchTriggerKey,
+                  onTap: () => unawaited(UserSearchSheet.show(context)),
+                  borderRadius: BorderRadius.circular(16),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                    decoration: BoxDecoration(
+                      color: OanyehColors.white,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: OanyehColors.rose),
+                    ),
+                    child: Row(
+                      children: <Widget>[
+                        const Icon(
+                          Icons.search_rounded,
+                          size: 20,
+                          color: OanyehColors.bordeaux,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            l10n.discoverySearchTriggerHint,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: OanyehColors.nuit.withValues(alpha: 0.62),
+                            ),
+                          ),
+                        ),
+                        const Icon(
+                          Icons.tune_rounded,
+                          size: 18,
+                          color: OanyehColors.bordeaux,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
                 DiscoveryQuotaHeader(
                   remainingQuota: state.remainingQuota,
                   dailyLimit: state.dailyLimit,
@@ -375,21 +411,7 @@ class _DiscoveryPageState extends ConsumerState<DiscoveryPage> {
     ThemeData theme,
   ) {
     if (state.isLoadingSuggestions && state.suggestions.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 48),
-        child: Column(
-          children: <Widget>[
-            const LoadingDots(color: OanyehColors.bordeaux),
-            const SizedBox(height: 16),
-            Text(
-              l10n.commonLoading,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: OanyehColors.bordeaux,
-              ),
-            ),
-          ],
-        ),
-      );
+      return const Center(child: OanyehLoadingView());
     }
 
     if (state.status == DiscoveryLoadStatus.error && state.suggestions.isEmpty) {

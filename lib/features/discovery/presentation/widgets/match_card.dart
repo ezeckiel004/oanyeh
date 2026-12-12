@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/oanyeh_colors.dart';
+import '../../../../core/widgets/oanyeh_avatar.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/discovery_enums.dart';
 import '../../domain/entities/match_entities.dart';
@@ -51,16 +52,11 @@ class MatchCard extends StatelessWidget {
         children: <Widget>[
           Row(
             children: <Widget>[
-              CircleAvatar(
+              OanyehAvatar(
+                avatarUrl: partner.avatarUrl,
+                initials: partner.initials,
                 radius: 26,
-                backgroundColor: OanyehColors.bordeaux,
-                foregroundColor: OanyehColors.creme,
-                child: Text(
-                  partner.initials,
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    color: OanyehColors.creme,
-                  ),
-                ),
+                borderWidth: 1.5,
               ),
               const SizedBox(width: 12),
               Expanded(

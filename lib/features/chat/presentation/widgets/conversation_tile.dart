@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/oanyeh_colors.dart';
+import '../../../../core/widgets/oanyeh_avatar.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/chat_policy.dart';
 import '../../domain/entities/conversation_item.dart';
@@ -69,31 +70,12 @@ class ConversationTile extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: <Widget>[
-              Container(
-                width: 52,
-                height: 52,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: conversation.isReadOnly
-                      ? null
-                      : OanyehColors.immersiveGradient,
-                  color: conversation.isReadOnly
-                      ? OanyehColors.rose.withValues(alpha: 0.45)
-                      : null,
-                  border: Border.all(
-                    color: OanyehColors.orDoux,
-                    width: 1.5,
-                  ),
-                ),
-                alignment: Alignment.center,
-                child: Text(
-                  initial,
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    color: conversation.isReadOnly
-                        ? OanyehColors.nuit
-                        : OanyehColors.creme,
-                  ),
-                ),
+              OanyehAvatar(
+                avatarUrl: partner.avatarUrl,
+                initials: initial,
+                radius: 26,
+                muted: conversation.isReadOnly,
+                borderWidth: 1.5,
               ),
               const SizedBox(width: 14),
               Expanded(

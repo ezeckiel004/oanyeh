@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oanyeh/core/error/app_failure.dart';
@@ -64,8 +66,11 @@ class FakeProfileRepository implements ProfileRepository {
   int getReferenceDataCalls = 0;
   int getMyProfileCalls = 0;
   int upsertMyProfileCalls = 0;
+  int uploadAvatarCalls = 0;
+  int deleteAvatarCalls = 0;
   int listConsentsCalls = 0;
   int recordConsentCalls = 0;
+  String uploadedAvatarUrlResult = '/api/v1/profile/avatar/11111111-1111-4111-8111-111111111111?v=1';
 
   UpsertProfileInput? lastUpsertInput;
   RecordConsentInput? lastConsentInput;
@@ -122,6 +127,25 @@ class FakeProfileRepository implements ProfileRepository {
         );
     myProfileResult = result;
     return result;
+  }
+
+  @override
+  Future<String> uploadAvatar(Uint8List bytes, String filename) async {
+    uploadAvatarCalls++;
+    if (nextError != null) {
+      throw nextError!;
+    }
+    myProfileResult = myProfileResult?.copyWith(avatarUrl: uploadedAvatarUrlResult);
+    return uploadedAvatarUrlResult;
+  }
+
+  @override
+  Future<void> deleteAvatar() async {
+    deleteAvatarCalls++;
+    if (nextError != null) {
+      throw nextError!;
+    }
+    myProfileResult = myProfileResult?.copyWith(clearAvatarUrl: true);
   }
 
   @override
@@ -395,6 +419,47 @@ void main() {
         container.read(profileNotifierProvider).profileSavedSuccess,
         isTrue,
       );
+    });
+
+    test('uploadAvatar & deleteAvatar update profile avatarUrl state cleanly', () async {
+      fakeRepo.myProfileResult = UserProfile(
+        userId: '11111111-1111-4111-8111-111111111111',
+        displayName: 'Sarah',
+        countryCode: 'FR',
+        hasCoordinates: false,
+        age: 29,
+        gender: ProfileGender.woman,
+        seekingGenders: const <ProfileGender>[ProfileGender.man],
+        relationshipMode: ProfileRelationshipMode.dating,
+        faithPreference: ProfileFaithPreference.withoutFaith,
+        intentions: const <String>['serious_relationship'],
+        values: const <String>['honesty'],
+        ageRangeMin: 24,
+        ageRangeMax: 36,
+        isDiscoverable: true,
+        updatedAt: DateTime.utc(2026, 11, 28, 12),
+      );
+      final container = ProviderContainer(
+        overrides: <Override>[
+          profileRepositoryProvider.overrideWithValue(fakeRepo),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final notifier = container.read(profileNotifierProvider.notifier);
+      await notifier.loadInitial();
+
+      final ok = await notifier.uploadAvatar(Uint8List.fromList(<int>[1, 2, 3]), 'photo.jpg');
+      expect(ok, isTrue);
+      expect(
+        container.read(profileNotifierProvider).profile?.avatarUrl,
+        fakeRepo.uploadedAvatarUrlResult,
+      );
+      expect(container.read(profileNotifierProvider).avatarSavedSuccess, isTrue);
+
+      final deleted = await notifier.deleteAvatar();
+      expect(deleted, isTrue);
+      expect(container.read(profileNotifierProvider).profile?.avatarUrl, isNull);
     });
   });
 }

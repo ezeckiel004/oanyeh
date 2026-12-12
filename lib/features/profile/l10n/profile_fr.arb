@@ -182,5 +182,11 @@
   "profileConsentFaithTitle": "Données sensibles — Foi et valeurs (Art. 9 RGPD)",
   "profileConsentFaithDesc": "Autorise l'affichage des variantes spirituelles lorsque les deux participants partagent ce choix. Révocable sans aucune perte d'accès.",
   "profileConsentAiTitle": "Synthèse thématique par IA",
-  "profileConsentAiDesc": "Autorise la génération de résumés non moralisateurs à la fin de chaque palier (données anonymisées, sinon mode heuristique local)."
+  "profileConsentAiDesc": "Autorise la génération de résumés non moralisateurs à la fin de chaque palier (données anonymisées, sinon mode heuristique local).",
+  "profilePhotoSectionTitle": "Photo de profil",
+  "profilePhotoHint": "Affichée floutée au début pour préserver l'intimité avant l'image, puis révélée progressivement jusqu'au palier 5.",
+  "profilePhotoPickAction": "Choisir une photo",
+  "profilePhotoChangeAction": "Changer la photo",
+  "profilePhotoDeleteAction": "Supprimer",
+  "profilePhotoUploadedBanner": "Photo de profil mise à jour."
 }

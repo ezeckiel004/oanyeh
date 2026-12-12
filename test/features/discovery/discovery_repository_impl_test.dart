@@ -532,5 +532,48 @@ void main() {
       expect(items.single.profile.displayName, 'Claire');
       expect(items.single.profile.city, 'Paris');
     });
+
+    test('searchProfiles calls /api/v1/matching/search and parses results', () async {
+      final repo = createRepo((RequestOptions options, int _) async {
+        expect(options.method, 'GET');
+        expect(options.path, '/api/v1/matching/search');
+        expect(options.queryParameters['q'], 'Claire');
+        return MockDioHttpClientAdapter.jsonResponse(<String, dynamic>{
+          'total': 1,
+          'items': <Map<String, dynamic>>[
+            <String, dynamic>{
+              'hasIncomingInterest': true,
+              'incomingMode': 'DATING',
+              'alreadyDecided': false,
+              'alreadyMatched': false,
+              'matchId': null,
+              'journeyId': null,
+              'conversationId': null,
+              'profile': <String, dynamic>{
+                'userId': 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+                'displayName': 'Claire',
+                'age': 28,
+                'city': 'Paris',
+                'countryCode': 'FR',
+                'distanceKm': 3,
+                'bio': null,
+                'avatarUrl': null,
+                'relationshipMode': 'DATING',
+                'faithPreference': 'WITH_FAITH',
+                'intentions': <String>[],
+                'values': <String>[],
+              },
+            },
+          ],
+        });
+      });
+
+      expect(await repo.searchProfiles('c'), isEmpty);
+      final results = await repo.searchProfiles(' Claire ');
+      expect(results, hasLength(1));
+      expect(results.single.hasIncomingInterest, isTrue);
+      expect(results.single.incomingMode, DiscoveryMatchMode.dating);
+      expect(results.single.profile.displayName, 'Claire');
+    });
   });
 }

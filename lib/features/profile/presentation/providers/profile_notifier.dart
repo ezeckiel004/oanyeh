@@ -1,6 +1,9 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/error/app_failure.dart';
+import '../../../../core/widgets/oanyeh_avatar.dart';
 import '../../data/profile_data_providers.dart';
 import '../../domain/entities/profile_enums.dart';
 import '../../domain/entities/profile_policy.dart';
@@ -23,8 +26,10 @@ class ProfileState {
     this.consents = const <UserConsent>[],
     this.profileLoadedVersion = 0,
     this.isSavingProfile = false,
+    this.isUploadingAvatar = false,
     this.isUpdatingConsent = false,
     this.profileSavedSuccess = false,
+    this.avatarSavedSuccess = false,
     this.consentFeedback,
     this.failure,
   });
@@ -35,8 +40,10 @@ class ProfileState {
   final List<UserConsent> consents;
   final int profileLoadedVersion;
   final bool isSavingProfile;
+  final bool isUploadingAvatar;
   final bool isUpdatingConsent;
   final bool profileSavedSuccess;
+  final bool avatarSavedSuccess;
   final ProfileConsentFeedback? consentFeedback;
   final AppFailure? failure;
 
@@ -70,8 +77,10 @@ class ProfileState {
     List<UserConsent>? consents,
     int? profileLoadedVersion,
     bool? isSavingProfile,
+    bool? isUploadingAvatar,
     bool? isUpdatingConsent,
     bool? profileSavedSuccess,
+    bool? avatarSavedSuccess,
     ProfileConsentFeedback? consentFeedback,
     bool clearConsentFeedback = false,
     AppFailure? failure,
@@ -84,8 +93,10 @@ class ProfileState {
       consents: consents ?? this.consents,
       profileLoadedVersion: profileLoadedVersion ?? this.profileLoadedVersion,
       isSavingProfile: isSavingProfile ?? this.isSavingProfile,
+      isUploadingAvatar: isUploadingAvatar ?? this.isUploadingAvatar,
       isUpdatingConsent: isUpdatingConsent ?? this.isUpdatingConsent,
       profileSavedSuccess: profileSavedSuccess ?? this.profileSavedSuccess,
+      avatarSavedSuccess: avatarSavedSuccess ?? this.avatarSavedSuccess,
       consentFeedback: clearConsentFeedback
           ? null
           : (consentFeedback ?? this.consentFeedback),
@@ -105,8 +116,67 @@ class ProfileNotifier extends Notifier<ProfileState> {
     state = state.copyWith(
       clearFailure: true,
       profileSavedSuccess: false,
+      avatarSavedSuccess: false,
       clearConsentFeedback: true,
     );
+  }
+
+  Future<bool> uploadAvatar(Uint8List bytes, String filename) async {
+    state = state.copyWith(
+      isUploadingAvatar: true,
+      avatarSavedSuccess: false,
+      clearFailure: true,
+    );
+
+    try {
+      final avatarUrl = await _repository.uploadAvatar(bytes, filename);
+      final current = state.profile;
+      if (current != null) {
+        OanyehAvatar.clearCacheForUser(current.userId);
+      }
+      state = state.copyWith(
+        profile: current?.copyWith(avatarUrl: avatarUrl),
+        isUploadingAvatar: false,
+        avatarSavedSuccess: true,
+        clearFailure: true,
+      );
+      return true;
+    } on AppFailure catch (failure) {
+      state = state.copyWith(
+        isUploadingAvatar: false,
+        avatarSavedSuccess: false,
+        failure: failure,
+      );
+      return false;
+    }
+  }
+
+  Future<bool> deleteAvatar() async {
+    state = state.copyWith(
+      isUploadingAvatar: true,
+      avatarSavedSuccess: false,
+      clearFailure: true,
+    );
+
+    try {
+      await _repository.deleteAvatar();
+      final current = state.profile;
+      if (current != null) {
+        OanyehAvatar.clearCacheForUser(current.userId);
+      }
+      state = state.copyWith(
+        profile: current?.copyWith(clearAvatarUrl: true),
+        isUploadingAvatar: false,
+        clearFailure: true,
+      );
+      return true;
+    } on AppFailure catch (failure) {
+      state = state.copyWith(
+        isUploadingAvatar: false,
+        failure: failure,
+      );
+      return false;
+    }
   }
 
   Future<void> loadInitial() async {

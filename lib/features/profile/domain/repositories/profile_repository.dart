@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../entities/reference_item.dart';
 import '../entities/upsert_profile_input.dart';
 import '../entities/user_consent.dart';
@@ -11,6 +13,10 @@ abstract interface class ProfileRepository {
   Future<UserProfile?> getMyProfile();
 
   Future<UserProfile> upsertMyProfile(UpsertProfileInput input);
+
+  Future<String> uploadAvatar(Uint8List bytes, String filename);
+
+  Future<void> deleteAvatar();
 
   Future<List<UserConsent>> listConsents();
 

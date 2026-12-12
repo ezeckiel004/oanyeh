@@ -186,7 +186,44 @@ abstract final class DiscoveryMapper {
       'FRIENDSHIP' => DiscoveryMatchMode.friendship,
       _ => DiscoveryMatchMode.unknown,
     };
+    final rawDecidedAt = json['decidedAt'] as String?;
+    final decidedAt =
+        rawDecidedAt != null ? DateTime.tryParse(rawDecidedAt) : null;
 
+    return IncomingInterestItem(
+      fromUserId: (json['fromUserId'] as String?) ?? '',
+      mode: mode,
+      decidedAt: decidedAt ?? DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
+      profile: _partnerFromJson(profileJson),
+    );
+  }
+
+  static SearchProfileItem mapSearchProfileJson(Map<String, dynamic> json) {
+    final profileJson = Map<String, dynamic>.from(
+      (json['profile'] as Map<dynamic, dynamic>?) ?? const <String, dynamic>{},
+    );
+    final rawIncomingMode = (json['incomingMode'] as String?)?.toUpperCase();
+    final incomingMode = switch (rawIncomingMode) {
+      'DATING' => DiscoveryMatchMode.dating,
+      'FRIENDSHIP' => DiscoveryMatchMode.friendship,
+      _ => null,
+    };
+
+    return SearchProfileItem(
+      profile: _partnerFromJson(profileJson),
+      hasIncomingInterest: json['hasIncomingInterest'] == true,
+      incomingMode: incomingMode,
+      alreadyDecided: json['alreadyDecided'] == true,
+      alreadyMatched: json['alreadyMatched'] == true,
+      matchId: json['matchId'] as String?,
+      journeyId: json['journeyId'] as String?,
+      conversationId: json['conversationId'] as String?,
+    );
+  }
+
+  static PartnerProfileSummary _partnerFromJson(
+    Map<String, dynamic> profileJson,
+  ) {
     final rawRelMode = (profileJson['relationshipMode'] as String?)?.toUpperCase();
     final relationshipMode = switch (rawRelMode) {
       'DATING' => DiscoveryRelationshipMode.dating,
@@ -202,28 +239,19 @@ abstract final class DiscoveryMapper {
       _ => DiscoveryFaithPreference.unknown,
     };
 
-    final rawDecidedAt = json['decidedAt'] as String?;
-    final decidedAt =
-        rawDecidedAt != null ? DateTime.tryParse(rawDecidedAt) : null;
-
-    return IncomingInterestItem(
-      fromUserId: (json['fromUserId'] as String?) ?? '',
-      mode: mode,
-      decidedAt: decidedAt ?? DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
-      profile: PartnerProfileSummary(
-        userId: (profileJson['userId'] as String?) ?? '',
-        displayName: (profileJson['displayName'] as String?) ?? '',
-        age: (profileJson['age'] as num?)?.toInt() ?? 18,
-        city: profileJson['city'] as String?,
-        countryCode: (profileJson['countryCode'] as String?) ?? '',
-        distanceKm: (profileJson['distanceKm'] as num?)?.toInt(),
-        bio: profileJson['bio'] as String?,
-        avatarUrl: profileJson['avatarUrl'] as String?,
-        relationshipMode: relationshipMode,
-        faithPreference: faithPreference,
-        intentions: _stringListFromJson(profileJson['intentions']),
-        values: _stringListFromJson(profileJson['values']),
-      ),
+    return PartnerProfileSummary(
+      userId: (profileJson['userId'] as String?) ?? '',
+      displayName: (profileJson['displayName'] as String?) ?? '',
+      age: (profileJson['age'] as num?)?.toInt() ?? 18,
+      city: profileJson['city'] as String?,
+      countryCode: (profileJson['countryCode'] as String?) ?? '',
+      distanceKm: (profileJson['distanceKm'] as num?)?.toInt(),
+      bio: profileJson['bio'] as String?,
+      avatarUrl: profileJson['avatarUrl'] as String?,
+      relationshipMode: relationshipMode,
+      faithPreference: faithPreference,
+      intentions: _stringListFromJson(profileJson['intentions']),
+      values: _stringListFromJson(profileJson['values']),
     );
   }
 

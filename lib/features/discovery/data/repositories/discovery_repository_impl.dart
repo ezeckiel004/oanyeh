@@ -39,7 +39,10 @@ class DiscoveryRepositoryImpl implements DiscoveryRepository {
   @override
   Future<DecisionOutcome> submitDecision(SubmitDecisionInput input) async {
     final request = DiscoveryMapper.toSubmitDecisionRequest(input);
-    final dto = await remoteDataSource.submitDecision(request);
+    final dto = await remoteDataSource.submitDecision(
+      request,
+      fromSearch: input.fromSearch,
+    );
     return DiscoveryMapper.toDecisionOutcome(dto);
   }
 
@@ -57,6 +60,18 @@ class DiscoveryRepositoryImpl implements DiscoveryRepository {
     final rawItems = await remoteDataSource.getIncomingInterests();
     return rawItems
         .map(DiscoveryMapper.mapIncomingInterestJson)
+        .toList(growable: false);
+  }
+
+  @override
+  Future<List<SearchProfileItem>> searchProfiles(String query) async {
+    final trimmed = query.trim();
+    if (trimmed.length < 2) {
+      return const <SearchProfileItem>[];
+    }
+    final rawItems = await remoteDataSource.searchProfiles(trimmed);
+    return rawItems
+        .map(DiscoveryMapper.mapSearchProfileJson)
         .toList(growable: false);
   }
 

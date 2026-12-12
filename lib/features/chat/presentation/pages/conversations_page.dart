@@ -5,8 +5,9 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../core/error/app_failure_l10n.dart';
 import '../../../../core/theme/oanyeh_colors.dart';
-import '../../../../core/widgets/loading_dots.dart';
+import '../../../../core/widgets/oanyeh_bottom_nav_bar.dart';
 import '../../../../core/widgets/oanyeh_button.dart';
+import '../../../../core/widgets/oanyeh_loading_view.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../providers/chat_notifier.dart';
 import '../widgets/conversation_tile.dart';
@@ -49,20 +50,9 @@ class _ConversationsPageState extends ConsumerState<ConversationsPage> {
 
     return Scaffold(
       appBar: AppBar(
-        leading: IconButton(
-          key: ConversationsPage.backToDiscoveryButtonKey,
-          tooltip: l10n.chatNavBackToDiscoveryTooltip,
-          onPressed: () => context.go(AppRoutes.discovery),
-          icon: const Icon(Icons.arrow_back_rounded),
-        ),
+        automaticallyImplyLeading: false,
         title: Text(l10n.chatConversationsTitle),
         actions: <Widget>[
-          IconButton(
-            key: ConversationsPage.matchesNavButtonKey,
-            tooltip: l10n.chatNavMatchesTooltip,
-            onPressed: () => context.go(AppRoutes.matches),
-            icon: const Icon(Icons.favorite_outline_rounded),
-          ),
           IconButton(
             key: ConversationsPage.safetyNavButtonKey,
             tooltip: l10n.chatNavSafetyTooltip,
@@ -70,6 +60,11 @@ class _ConversationsPageState extends ConsumerState<ConversationsPage> {
             icon: const Icon(Icons.shield_outlined),
           ),
         ],
+      ),
+      bottomNavigationBar: const OanyehBottomNavBar(
+        currentTab: OanyehNavTab.messages,
+        discoveryTabKey: ConversationsPage.backToDiscoveryButtonKey,
+        matchesTabKey: ConversationsPage.matchesNavButtonKey,
       ),
       body: SafeArea(
         child: RefreshIndicator(
@@ -113,21 +108,7 @@ class _ConversationsPageState extends ConsumerState<ConversationsPage> {
     ThemeData theme,
   ) {
     if (state.isLoadingConversations && state.conversations.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 48),
-        child: Column(
-          children: <Widget>[
-            const LoadingDots(color: OanyehColors.bordeaux),
-            const SizedBox(height: 16),
-            Text(
-              l10n.commonLoading,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: OanyehColors.bordeaux,
-              ),
-            ),
-          ],
-        ),
-      );
+      return const Center(child: OanyehLoadingView());
     }
 
     if (state.conversationsStatus == ChatLoadStatus.error &&

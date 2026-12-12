@@ -123,6 +123,22 @@ class AppLocalizationsFr extends AppLocalizations {
   String get notificationOpenAction => 'Ouvrir';
 
   @override
+  String get discoveryServerWakeupHint =>
+      'Connexion au serveur OANYEH en cours, encore quelques secondes…';
+
+  @override
+  String get navDiscoveryLabel => 'Découvrir';
+
+  @override
+  String get navMatchesLabel => 'Matchs';
+
+  @override
+  String get navMessagesLabel => 'Messages';
+
+  @override
+  String get navProfileLabel => 'Profil';
+
+  @override
   String get authWelcomeHeadline =>
       'Des relations qui durent,\npas juste qui matchent.';
 
@@ -811,6 +827,54 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get discoveryReasonSharedValues => 'Valeurs communes';
+
+  @override
+  String get discoveryReasonSharedIntentions => 'Intentions communes';
+
+  @override
+  String get discoveryReasonSameCity => 'Même ville';
+
+  @override
+  String get discoveryReasonNearby => 'À proximité';
+
+  @override
+  String get discoveryReasonSameCountry => 'Même pays';
+
+  @override
+  String get discoverySearchTriggerHint => 'Rechercher quelqu\'un par pseudo…';
+
+  @override
+  String get discoverySearchSheetTitle => 'Rechercher par pseudo';
+
+  @override
+  String get discoverySearchSheetSubtitle =>
+      'Trouvez une personne précise sur OANYEH pour démarrer un parcours.';
+
+  @override
+  String get discoverySearchMinCharsHint =>
+      'Saisissez au moins 2 caractères pour lancer la recherche.';
+
+  @override
+  String get discoverySearchEmptyTitle => 'Aucun profil trouvé';
+
+  @override
+  String get discoverySearchEmptyBody =>
+      'Vérifiez l\'orthographe du pseudo ou essayez un autre prénom.';
+
+  @override
+  String get discoverySearchActionSendInterest => 'Entrer en parcours';
+
+  @override
+  String get discoverySearchActionAcceptMatch => 'Accepter le match';
+
+  @override
+  String get discoverySearchActionOpenMatch => 'Déjà en match';
+
+  @override
+  String get discoverySearchAlreadyDecided => 'Décision déjà envoyée';
+
+  @override
   String journeyTierCounter(int current, int total) {
     return 'Palier $current sur $total';
   }
@@ -1409,6 +1473,25 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get profileConsentAiDesc =>
       'Autorise la génération de résumés non moralisateurs à la fin de chaque palier (données anonymisées, sinon mode heuristique local).';
+
+  @override
+  String get profilePhotoSectionTitle => 'Photo de profil';
+
+  @override
+  String get profilePhotoHint =>
+      'Affichée floutée au début pour préserver l\'intimité avant l\'image, puis révélée progressivement jusqu\'au palier 5.';
+
+  @override
+  String get profilePhotoPickAction => 'Choisir une photo';
+
+  @override
+  String get profilePhotoChangeAction => 'Changer la photo';
+
+  @override
+  String get profilePhotoDeleteAction => 'Supprimer';
+
+  @override
+  String get profilePhotoUploadedBanner => 'Photo de profil mise à jour.';
 
   @override
   String get revelationScreenEyebrow => 'VOS RÉPONSES SONT RÉVÉLÉES';

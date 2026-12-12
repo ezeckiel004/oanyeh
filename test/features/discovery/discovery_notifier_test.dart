@@ -23,6 +23,7 @@ class FakeDiscoveryRepository implements DiscoveryRepository {
   MatchListPage? nextMatchesPageResult;
   List<IncomingInterestItem> incomingInterestsResult =
       const <IncomingInterestItem>[];
+  List<SearchProfileItem> searchResults = const <SearchProfileItem>[];
   DiscoveryRelationshipMode? myRelationshipModeResult;
   DiscoveryReferenceLabels referenceLabelsResult =
       const DiscoveryReferenceLabels();
@@ -32,6 +33,7 @@ class FakeDiscoveryRepository implements DiscoveryRepository {
   AppFailure? nextDecisionError;
   AppFailure? nextMatchesError;
   AppFailure? nextIncomingInterestsError;
+  AppFailure? nextSearchError;
   AppFailure? nextUnmatchError;
   AppFailure? nextProfileModeError;
   AppFailure? nextReferenceLabelsError;
@@ -40,6 +42,7 @@ class FakeDiscoveryRepository implements DiscoveryRepository {
   int submitDecisionCalls = 0;
   int listMatchesCalls = 0;
   int getIncomingInterestsCalls = 0;
+  int searchProfilesCalls = 0;
   int unmatchCalls = 0;
   int getMyRelationshipModeCalls = 0;
   int getReferenceLabelsCalls = 0;
@@ -128,6 +131,19 @@ class FakeDiscoveryRepository implements DiscoveryRepository {
       throw nextIncomingInterestsError!;
     }
     return incomingInterestsResult;
+  }
+
+  @override
+  Future<List<SearchProfileItem>> searchProfiles(String query) async {
+    searchProfilesCalls++;
+    if (nextSearchError != null) {
+      throw nextSearchError!;
+    }
+    final q = query.trim().toLowerCase();
+    return searchResults
+        .where((SearchProfileItem item) =>
+            item.profile.displayName.toLowerCase().contains(q))
+        .toList(growable: false);
   }
 
   @override
@@ -705,6 +721,53 @@ void main() {
       expect(updatedState.mutualMatch?.matchId, 'match-inc-1');
       expect(updatedState.mutualMatch?.journeyId, 'journey-inc-1');
       expect(fakeRepo.lastDecisionInput?.targetUserId, 'u-david');
+    });
+
+    test('searchProfiles & submitDecisionFromSearch send fromSearch=true cleanly', () async {
+      const resultItem = SearchProfileItem(
+        profile: PartnerProfileSummary(
+          userId: 'u-searched',
+          displayName: 'ClaireB',
+          age: 28,
+          city: 'Lyon',
+          countryCode: 'FR',
+          relationshipMode: DiscoveryRelationshipMode.dating,
+          faithPreference: DiscoveryFaithPreference.withoutFaith,
+          intentions: <String>[],
+          values: <String>[],
+        ),
+      );
+      fakeRepo
+        ..searchResults = const <SearchProfileItem>[resultItem]
+        ..decisionOutcome = const DecisionOutcome(
+          decision: DiscoveryDecisionType.interested,
+          isMutualMatch: false,
+        );
+
+      final container = ProviderContainer(
+        overrides: <Override>[
+          discoveryRepositoryProvider.overrideWithValue(fakeRepo),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final notifier = container.read(discoveryNotifierProvider.notifier);
+      await notifier.searchProfiles('claire');
+
+      final searchState = container.read(discoveryNotifierProvider);
+      expect(searchState.searchResults, hasLength(1));
+
+      await notifier.submitDecisionFromSearch(
+        item: resultItem,
+        decision: DiscoveryDecisionType.interested,
+        mode: DiscoveryMatchMode.dating,
+      );
+
+      expect(fakeRepo.lastDecisionInput?.fromSearch, isTrue);
+      expect(
+        container.read(discoveryNotifierProvider).searchResults.single.alreadyDecided,
+        isTrue,
+      );
     });
   });
 }

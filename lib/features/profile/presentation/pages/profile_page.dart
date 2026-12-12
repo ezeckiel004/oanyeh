@@ -1,12 +1,17 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../../app/router/app_routes.dart';
 import '../../../../core/error/app_failure_l10n.dart';
 import '../../../../core/theme/oanyeh_animations.dart';
 import '../../../../core/theme/oanyeh_colors.dart';
 import '../../../../core/widgets/loading_dots.dart';
+import '../../../../core/widgets/oanyeh_avatar.dart';
+import '../../../../core/widgets/oanyeh_bottom_nav_bar.dart';
 import '../../../../core/widgets/oanyeh_button.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/country_option.dart';
@@ -45,6 +50,8 @@ class ProfilePage extends ConsumerStatefulWidget {
   static const Key discoverableToggleKey = Key('profile_discoverable_toggle');
   static const Key manageConsentsButtonKey =
       Key('profile_manage_consents_button');
+  static const Key pickAvatarButtonKey = Key('profile_pick_avatar_button');
+  static const Key deleteAvatarButtonKey = Key('profile_delete_avatar_button');
   static const Key saveButtonKey = Key('profile_save_button');
   static const Key retryButtonKey = Key('profile_retry_button');
 
@@ -233,6 +240,25 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     return double.tryParse(normalized);
   }
 
+  Future<void> _pickAndUploadAvatar() async {
+    final picker = ImagePicker();
+    final picked = await picker.pickImage(
+      source: ImageSource.gallery,
+      maxWidth: 1200,
+      imageQuality: 85,
+    );
+    if (picked == null || !mounted) {
+      return;
+    }
+    final bytes = await picked.readAsBytes();
+    if (!mounted || bytes.isEmpty) {
+      return;
+    }
+    await ref
+        .read(profileNotifierProvider.notifier)
+        .uploadAvatar(bytes, picked.name);
+  }
+
   Future<void> _submit() async {
     setState(() => _submittedOnce = true);
     ref.read(profileNotifierProvider.notifier).clearFeedback();
@@ -340,6 +366,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
 
     return Scaffold(
       appBar: AppBar(
+        automaticallyImplyLeading: widget.isSetupMode,
         title: Text(pageTitle),
         actions: <Widget>[
           IconButton(
@@ -349,6 +376,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
           ),
         ],
       ),
+      bottomNavigationBar: widget.isSetupMode
+          ? null
+          : const OanyehBottomNavBar(currentTab: OanyehNavTab.profile),
       body: SafeArea(
         child: switch (profileState.status) {
           ProfileLoadStatus.initial || ProfileLoadStatus.loading => Center(
@@ -426,6 +456,13 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                         onActionPressed: () => context.go(AppRoutes.discovery),
                       ),
                     ],
+                    if (profileState.avatarSavedSuccess) ...<Widget>[
+                      const SizedBox(height: 16),
+                      ProfileFeedbackBanner(
+                        message: l10n.profilePhotoUploadedBanner,
+                        tone: ProfileBannerTone.success,
+                      ),
+                    ],
                     if (profileState.consentFeedback ==
                         ProfileConsentFeedback.faithRevoked) ...<Widget>[
                       const SizedBox(height: 16),
@@ -435,6 +472,8 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                       ),
                     ],
                     const SizedBox(height: 18),
+                    _buildPhotoSection(l10n, theme, profileState),
+                    const SizedBox(height: 16),
                     _buildIdentitySection(l10n, theme),
                     const SizedBox(height: 16),
                     _buildLocationSection(l10n, theme, profileState.profile),
@@ -469,6 +508,91 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
               ),
             ),
         },
+      ),
+    );
+  }
+
+  Widget _buildPhotoSection(
+    AppLocalizations l10n,
+    ThemeData theme,
+    ProfileState profileState,
+  ) {
+    final avatarUrl = profileState.profile?.avatarUrl;
+    final hasAvatar = avatarUrl != null && avatarUrl.trim().isNotEmpty;
+    final rawName = _displayNameController.text.trim();
+    final initials = rawName.isEmpty
+        ? (profileState.profile?.displayName.isNotEmpty == true
+            ? profileState.profile!.displayName.substring(0, 1).toUpperCase()
+            : '?')
+        : rawName.substring(0, 1).toUpperCase();
+
+    return ProfileSectionCard(
+      title: l10n.profilePhotoSectionTitle,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: <Widget>[
+          OanyehAvatar(
+            avatarUrl: avatarUrl,
+            initials: initials,
+            radius: 36,
+            borderWidth: 1.8,
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  l10n.profilePhotoHint,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: OanyehColors.nuit.withValues(alpha: 0.78),
+                    height: 1.4,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: <Widget>[
+                    OutlinedButton.icon(
+                      key: ProfilePage.pickAvatarButtonKey,
+                      onPressed: profileState.isUploadingAvatar
+                          ? null
+                          : () => unawaited(_pickAndUploadAvatar()),
+                      icon: profileState.isUploadingAvatar
+                          ? const SizedBox(
+                              width: 14,
+                              height: 14,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.photo_camera_outlined, size: 17),
+                      label: Text(
+                        hasAvatar
+                            ? l10n.profilePhotoChangeAction
+                            : l10n.profilePhotoPickAction,
+                      ),
+                    ),
+                    if (hasAvatar)
+                      TextButton(
+                        key: ProfilePage.deleteAvatarButtonKey,
+                        onPressed: profileState.isUploadingAvatar
+                            ? null
+                            : () => unawaited(
+                                  ref
+                                      .read(profileNotifierProvider.notifier)
+                                      .deleteAvatar(),
+                                ),
+                        style: TextButton.styleFrom(
+                          foregroundColor: OanyehColors.rubis,
+                        ),
+                        child: Text(l10n.profilePhotoDeleteAction),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

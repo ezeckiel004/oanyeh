@@ -286,6 +286,36 @@ abstract class AppLocalizations {
   /// **'Ouvrir'**
   String get notificationOpenAction;
 
+  /// No description provided for @discoveryServerWakeupHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connexion au serveur OANYEH en cours, encore quelques secondes…'**
+  String get discoveryServerWakeupHint;
+
+  /// No description provided for @navDiscoveryLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Découvrir'**
+  String get navDiscoveryLabel;
+
+  /// No description provided for @navMatchesLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Matchs'**
+  String get navMatchesLabel;
+
+  /// No description provided for @navMessagesLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Messages'**
+  String get navMessagesLabel;
+
+  /// No description provided for @navProfileLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Profil'**
+  String get navProfileLabel;
+
   /// No description provided for @authWelcomeHeadline.
   ///
   /// In fr, this message translates to:
@@ -1438,6 +1468,96 @@ abstract class AppLocalizations {
   /// **'Propose : {mode}'**
   String discoveryIncomingInterestModeLabel(String mode);
 
+  /// No description provided for @discoveryReasonSharedValues.
+  ///
+  /// In fr, this message translates to:
+  /// **'Valeurs communes'**
+  String get discoveryReasonSharedValues;
+
+  /// No description provided for @discoveryReasonSharedIntentions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Intentions communes'**
+  String get discoveryReasonSharedIntentions;
+
+  /// No description provided for @discoveryReasonSameCity.
+  ///
+  /// In fr, this message translates to:
+  /// **'Même ville'**
+  String get discoveryReasonSameCity;
+
+  /// No description provided for @discoveryReasonNearby.
+  ///
+  /// In fr, this message translates to:
+  /// **'À proximité'**
+  String get discoveryReasonNearby;
+
+  /// No description provided for @discoveryReasonSameCountry.
+  ///
+  /// In fr, this message translates to:
+  /// **'Même pays'**
+  String get discoveryReasonSameCountry;
+
+  /// No description provided for @discoverySearchTriggerHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher quelqu\'un par pseudo…'**
+  String get discoverySearchTriggerHint;
+
+  /// No description provided for @discoverySearchSheetTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher par pseudo'**
+  String get discoverySearchSheetTitle;
+
+  /// No description provided for @discoverySearchSheetSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trouvez une personne précise sur OANYEH pour démarrer un parcours.'**
+  String get discoverySearchSheetSubtitle;
+
+  /// No description provided for @discoverySearchMinCharsHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez au moins 2 caractères pour lancer la recherche.'**
+  String get discoverySearchMinCharsHint;
+
+  /// No description provided for @discoverySearchEmptyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun profil trouvé'**
+  String get discoverySearchEmptyTitle;
+
+  /// No description provided for @discoverySearchEmptyBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez l\'orthographe du pseudo ou essayez un autre prénom.'**
+  String get discoverySearchEmptyBody;
+
+  /// No description provided for @discoverySearchActionSendInterest.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entrer en parcours'**
+  String get discoverySearchActionSendInterest;
+
+  /// No description provided for @discoverySearchActionAcceptMatch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accepter le match'**
+  String get discoverySearchActionAcceptMatch;
+
+  /// No description provided for @discoverySearchActionOpenMatch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déjà en match'**
+  String get discoverySearchActionOpenMatch;
+
+  /// No description provided for @discoverySearchAlreadyDecided.
+  ///
+  /// In fr, this message translates to:
+  /// **'Décision déjà envoyée'**
+  String get discoverySearchAlreadyDecided;
+
   /// No description provided for @journeyTierCounter.
   ///
   /// In fr, this message translates to:
@@ -2427,6 +2547,42 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Autorise la génération de résumés non moralisateurs à la fin de chaque palier (données anonymisées, sinon mode heuristique local).'**
   String get profileConsentAiDesc;
+
+  /// No description provided for @profilePhotoSectionTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo de profil'**
+  String get profilePhotoSectionTitle;
+
+  /// No description provided for @profilePhotoHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Affichée floutée au début pour préserver l\'intimité avant l\'image, puis révélée progressivement jusqu\'au palier 5.'**
+  String get profilePhotoHint;
+
+  /// No description provided for @profilePhotoPickAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir une photo'**
+  String get profilePhotoPickAction;
+
+  /// No description provided for @profilePhotoChangeAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer la photo'**
+  String get profilePhotoChangeAction;
+
+  /// No description provided for @profilePhotoDeleteAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer'**
+  String get profilePhotoDeleteAction;
+
+  /// No description provided for @profilePhotoUploadedBanner.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo de profil mise à jour.'**
+  String get profilePhotoUploadedBanner;
 
   /// No description provided for @revelationScreenEyebrow.
   ///

@@ -1,3 +1,6 @@
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
 import 'package:oanyeh_api/oanyeh_api.dart';
 
 import '../../../../core/api/dio_client.dart';
@@ -85,6 +88,31 @@ class ProfileRemoteDataSource {
         );
       }
       return data;
+    });
+  }
+
+  Future<String> uploadAvatar(Uint8List bytes, String filename) {
+    return dioClient.runGuarded((_) async {
+      final formData = FormData.fromMap(<String, dynamic>{
+        'file': MultipartFile.fromBytes(bytes, filename: filename),
+      });
+      final response = await dioClient.dio.post<Map<String, dynamic>>(
+        '/api/v1/profile/avatar',
+        data: formData,
+      );
+      final avatarUrl = response.data?['avatarUrl'] as String?;
+      if (avatarUrl == null || avatarUrl.isEmpty) {
+        throw const AppFailure.unexpected(
+          detail: 'Empty upload profile/avatar response',
+        );
+      }
+      return avatarUrl;
+    });
+  }
+
+  Future<void> deleteAvatar() {
+    return dioClient.runGuarded((_) async {
+      await dioClient.dio.delete<void>('/api/v1/profile/avatar');
     });
   }
 }

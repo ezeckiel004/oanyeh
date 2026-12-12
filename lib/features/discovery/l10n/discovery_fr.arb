@@ -189,5 +189,20 @@
         "type": "String"
       }
     }
-  }
+  },
+  "discoveryReasonSharedValues": "Valeurs communes",
+  "discoveryReasonSharedIntentions": "Intentions communes",
+  "discoveryReasonSameCity": "Même ville",
+  "discoveryReasonNearby": "À proximité",
+  "discoveryReasonSameCountry": "Même pays",
+  "discoverySearchTriggerHint": "Rechercher quelqu'un par pseudo…",
+  "discoverySearchSheetTitle": "Rechercher par pseudo",
+  "discoverySearchSheetSubtitle": "Trouvez une personne précise sur OANYEH pour démarrer un parcours.",
+  "discoverySearchMinCharsHint": "Saisissez au moins 2 caractères pour lancer la recherche.",
+  "discoverySearchEmptyTitle": "Aucun profil trouvé",
+  "discoverySearchEmptyBody": "Vérifiez l'orthographe du pseudo ou essayez un autre prénom.",
+  "discoverySearchActionSendInterest": "Entrer en parcours",
+  "discoverySearchActionAcceptMatch": "Accepter le match",
+  "discoverySearchActionOpenMatch": "Déjà en match",
+  "discoverySearchAlreadyDecided": "Décision déjà envoyée"
 }

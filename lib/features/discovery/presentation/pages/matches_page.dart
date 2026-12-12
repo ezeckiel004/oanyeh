@@ -7,8 +7,9 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../core/error/app_failure_l10n.dart';
 import '../../../../core/theme/oanyeh_colors.dart';
-import '../../../../core/widgets/loading_dots.dart';
+import '../../../../core/widgets/oanyeh_bottom_nav_bar.dart';
 import '../../../../core/widgets/oanyeh_button.dart';
+import '../../../../core/widgets/oanyeh_loading_view.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/discovery_enums.dart';
 import '../../domain/entities/discovery_policy.dart';
@@ -18,6 +19,7 @@ import '../widgets/discovery_feedback_banner.dart';
 import '../widgets/incoming_interest_card.dart';
 import '../widgets/match_card.dart';
 import '../widgets/mutual_match_modal.dart';
+import '../widgets/user_search_sheet.dart';
 
 /// Active matches list with navigation to journey (F4), chat (F6), and unmatch
 /// confirmation dialog.
@@ -191,13 +193,19 @@ class _MatchesPageState extends ConsumerState<MatchesPage> {
 
     return Scaffold(
       appBar: AppBar(
-        leading: IconButton(
-          key: MatchesPage.backToDiscoveryButtonKey,
-          tooltip: l10n.commonBack,
-          onPressed: () => context.go(AppRoutes.discovery),
-          icon: const Icon(Icons.arrow_back_rounded),
-        ),
+        automaticallyImplyLeading: false,
         title: Text(l10n.discoveryMatchesTitle),
+        actions: <Widget>[
+          IconButton(
+            tooltip: l10n.discoverySearchSheetTitle,
+            onPressed: () => unawaited(UserSearchSheet.show(context)),
+            icon: const Icon(Icons.person_search_outlined),
+          ),
+        ],
+      ),
+      bottomNavigationBar: const OanyehBottomNavBar(
+        currentTab: OanyehNavTab.matches,
+        discoveryTabKey: MatchesPage.backToDiscoveryButtonKey,
       ),
       body: SafeArea(
         child: RefreshIndicator(
@@ -310,21 +318,7 @@ class _MatchesPageState extends ConsumerState<MatchesPage> {
     ThemeData theme,
   ) {
     if (state.isLoadingMatches && state.matches.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 48),
-        child: Column(
-          children: <Widget>[
-            const LoadingDots(color: OanyehColors.bordeaux),
-            const SizedBox(height: 16),
-            Text(
-              l10n.commonLoading,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: OanyehColors.bordeaux,
-              ),
-            ),
-          ],
-        ),
-      );
+      return const Center(child: OanyehLoadingView());
     }
 
     if (state.matchesStatus == DiscoveryLoadStatus.error &&

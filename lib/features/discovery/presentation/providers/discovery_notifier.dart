@@ -34,6 +34,11 @@ class DiscoveryState {
     this.incomingInterests = const <IncomingInterestItem>[],
     this.isLoadingIncomingInterests = false,
     this.respondingIncomingUserId,
+    this.searchQuery = '',
+    this.searchResults = const <SearchProfileItem>[],
+    this.isSearching = false,
+    this.searchFailure,
+    this.submittingSearchUserId,
     this.isSubmittingDecision = false,
     this.isLoadingMoreSuggestions = false,
     this.isLoadingMoreMatches = false,
@@ -61,6 +66,11 @@ class DiscoveryState {
   final List<IncomingInterestItem> incomingInterests;
   final bool isLoadingIncomingInterests;
   final String? respondingIncomingUserId;
+  final String searchQuery;
+  final List<SearchProfileItem> searchResults;
+  final bool isSearching;
+  final AppFailure? searchFailure;
+  final String? submittingSearchUserId;
   final bool isSubmittingDecision;
   final bool isLoadingMoreSuggestions;
   final bool isLoadingMoreMatches;
@@ -123,6 +133,13 @@ class DiscoveryState {
     bool? isLoadingIncomingInterests,
     String? respondingIncomingUserId,
     bool clearRespondingIncomingUserId = false,
+    String? searchQuery,
+    List<SearchProfileItem>? searchResults,
+    bool? isSearching,
+    AppFailure? searchFailure,
+    bool clearSearchFailure = false,
+    String? submittingSearchUserId,
+    bool clearSubmittingSearchUserId = false,
     bool? isSubmittingDecision,
     bool? isLoadingMoreSuggestions,
     bool? isLoadingMoreMatches,
@@ -165,6 +182,15 @@ class DiscoveryState {
       respondingIncomingUserId: clearRespondingIncomingUserId
           ? null
           : (respondingIncomingUserId ?? this.respondingIncomingUserId),
+      searchQuery: searchQuery ?? this.searchQuery,
+      searchResults: searchResults ?? this.searchResults,
+      isSearching: isSearching ?? this.isSearching,
+      searchFailure: clearSearchFailure
+          ? null
+          : (searchFailure ?? this.searchFailure),
+      submittingSearchUserId: clearSubmittingSearchUserId
+          ? null
+          : (submittingSearchUserId ?? this.submittingSearchUserId),
       isSubmittingDecision: isSubmittingDecision ?? this.isSubmittingDecision,
       isLoadingMoreSuggestions:
           isLoadingMoreSuggestions ?? this.isLoadingMoreSuggestions,
@@ -195,6 +221,7 @@ class DiscoveryNotifier extends Notifier<DiscoveryState> {
   int _suggestionsGeneration = 0;
   int _matchesGeneration = 0;
   int _incomingInterestsGeneration = 0;
+  int _searchGeneration = 0;
 
   @override
   DiscoveryState build() => const DiscoveryState();
@@ -577,6 +604,145 @@ class DiscoveryNotifier extends Notifier<DiscoveryState> {
       state = state.copyWith(
         clearRespondingIncomingUserId: true,
         matchesFailure: failure,
+      );
+      return null;
+    }
+  }
+
+  void clearSearch() {
+    _searchGeneration++;
+    state = state.copyWith(
+      searchQuery: '',
+      searchResults: const <SearchProfileItem>[],
+      isSearching: false,
+      clearSearchFailure: true,
+      clearSubmittingSearchUserId: true,
+    );
+  }
+
+  Future<void> searchProfiles(String query) async {
+    final trimmed = query.trim();
+    if (trimmed.length < 2) {
+      _searchGeneration++;
+      state = state.copyWith(
+        searchQuery: query,
+        searchResults: const <SearchProfileItem>[],
+        isSearching: false,
+        clearSearchFailure: true,
+      );
+      return;
+    }
+
+    final generation = ++_searchGeneration;
+    state = state.copyWith(
+      searchQuery: query,
+      isSearching: true,
+      clearSearchFailure: true,
+    );
+
+    try {
+      final results = await _repository.searchProfiles(trimmed);
+      if (generation != _searchGeneration) {
+        return;
+      }
+      state = state.copyWith(
+        searchResults: results,
+        isSearching: false,
+        clearSearchFailure: true,
+      );
+    } on AppFailure catch (failure) {
+      if (generation != _searchGeneration) {
+        return;
+      }
+      state = state.copyWith(
+        isSearching: false,
+        searchFailure: failure,
+      );
+    }
+  }
+
+  Future<DecisionOutcome?> submitDecisionFromSearch({
+    required SearchProfileItem item,
+    required DiscoveryDecisionType decision,
+    required DiscoveryMatchMode mode,
+  }) async {
+    if (state.submittingSearchUserId != null) {
+      return null;
+    }
+
+    final targetId = item.profile.userId;
+    state = state.copyWith(
+      submittingSearchUserId: targetId,
+      clearSearchFailure: true,
+      clearDecisionFeedback: true,
+      clearDecisionFeedbackPartnerName: true,
+      clearMutualMatch: true,
+    );
+
+    try {
+      final outcome = await _repository.submitDecision(
+        SubmitDecisionInput(
+          targetUserId: targetId,
+          decision: decision,
+          mode: mode,
+          fromSearch: true,
+        ),
+      );
+
+      final updatedResults = state.searchResults
+          .map(
+            (SearchProfileItem row) => row.profile.userId == targetId
+                ? row.copyWith(
+                    alreadyDecided: true,
+                    alreadyMatched: outcome.isMutualMatch,
+                    matchId: outcome.matchId,
+                    journeyId: outcome.journeyId,
+                    conversationId: outcome.conversationId,
+                  )
+                : row,
+          )
+          .toList(growable: false);
+
+      final remainingIncoming = state.incomingInterests
+          .where((IncomingInterestItem row) => row.fromUserId != targetId)
+          .toList(growable: false);
+
+      final nextRemainingQuota = item.hasIncomingInterest
+          ? state.remainingQuota
+          : (state.remainingQuota - 1).clamp(0, state.dailyLimit);
+
+      if (outcome.isMutualMatch) {
+        state = state.copyWith(
+          searchResults: updatedResults,
+          incomingInterests: remainingIncoming,
+          remainingQuota: nextRemainingQuota,
+          clearSubmittingSearchUserId: true,
+          mutualMatch: MutualMatchCelebration(
+            partner: item.profile,
+            mode: mode,
+            matchId: outcome.matchId,
+            journeyId: outcome.journeyId,
+            conversationId: outcome.conversationId,
+          ),
+        );
+        unawaited(loadMatches());
+      } else {
+        state = state.copyWith(
+          searchResults: updatedResults,
+          incomingInterests: remainingIncoming,
+          remainingQuota: nextRemainingQuota,
+          clearSubmittingSearchUserId: true,
+          decisionFeedback: decision == DiscoveryDecisionType.pass
+              ? DiscoveryDecisionFeedbackKind.passed
+              : DiscoveryDecisionFeedbackKind.interested,
+          decisionFeedbackPartnerName: item.profile.displayName,
+        );
+      }
+      return outcome;
+    } on AppFailure catch (failure) {
+      state = state.copyWith(
+        clearSubmittingSearchUserId: true,
+        searchFailure: failure,
       );
       return null;
     }

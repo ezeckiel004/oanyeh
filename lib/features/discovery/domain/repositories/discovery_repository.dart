@@ -21,6 +21,8 @@ abstract interface class DiscoveryRepository {
 
   Future<List<IncomingInterestItem>> getIncomingInterests();
 
+  Future<List<SearchProfileItem>> searchProfiles(String query);
+
   Future<void> unmatch(String matchId);
 
   Future<DiscoveryRelationshipMode?> getMyRelationshipMode();

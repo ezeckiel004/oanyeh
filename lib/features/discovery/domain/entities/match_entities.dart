@@ -8,11 +8,13 @@ class SubmitDecisionInput {
     required this.targetUserId,
     required this.decision,
     required this.mode,
+    this.fromSearch = false,
   });
 
   final String targetUserId;
   final DiscoveryDecisionType decision;
   final DiscoveryMatchMode mode;
+  final bool fromSearch;
 
   @override
   bool operator ==(Object other) {
@@ -20,11 +22,12 @@ class SubmitDecisionInput {
         other is SubmitDecisionInput &&
             other.targetUserId == targetUserId &&
             other.decision == decision &&
-            other.mode == mode;
+            other.mode == mode &&
+            other.fromSearch == fromSearch;
   }
 
   @override
-  int get hashCode => Object.hash(targetUserId, decision, mode);
+  int get hashCode => Object.hash(targetUserId, decision, mode, fromSearch);
 }
 
 /// Outcome returned by `POST /api/v1/matching/decisions`.
@@ -135,6 +138,77 @@ class IncomingInterestItem {
 
   @override
   int get hashCode => Object.hash(fromUserId, mode, decidedAt, profile);
+}
+
+/// Profile item returned by `GET /api/v1/matching/search`.
+class SearchProfileItem {
+  const SearchProfileItem({
+    required this.profile,
+    this.hasIncomingInterest = false,
+    this.incomingMode,
+    this.alreadyDecided = false,
+    this.alreadyMatched = false,
+    this.matchId,
+    this.journeyId,
+    this.conversationId,
+  });
+
+  final PartnerProfileSummary profile;
+  final bool hasIncomingInterest;
+  final DiscoveryMatchMode? incomingMode;
+  final bool alreadyDecided;
+  final bool alreadyMatched;
+  final String? matchId;
+  final String? journeyId;
+  final String? conversationId;
+
+  SearchProfileItem copyWith({
+    PartnerProfileSummary? profile,
+    bool? hasIncomingInterest,
+    DiscoveryMatchMode? incomingMode,
+    bool? alreadyDecided,
+    bool? alreadyMatched,
+    String? matchId,
+    String? journeyId,
+    String? conversationId,
+  }) {
+    return SearchProfileItem(
+      profile: profile ?? this.profile,
+      hasIncomingInterest: hasIncomingInterest ?? this.hasIncomingInterest,
+      incomingMode: incomingMode ?? this.incomingMode,
+      alreadyDecided: alreadyDecided ?? this.alreadyDecided,
+      alreadyMatched: alreadyMatched ?? this.alreadyMatched,
+      matchId: matchId ?? this.matchId,
+      journeyId: journeyId ?? this.journeyId,
+      conversationId: conversationId ?? this.conversationId,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        other is SearchProfileItem &&
+            other.profile == profile &&
+            other.hasIncomingInterest == hasIncomingInterest &&
+            other.incomingMode == incomingMode &&
+            other.alreadyDecided == alreadyDecided &&
+            other.alreadyMatched == alreadyMatched &&
+            other.matchId == matchId &&
+            other.journeyId == journeyId &&
+            other.conversationId == conversationId;
+  }
+
+  @override
+  int get hashCode => Object.hash(
+        profile,
+        hasIncomingInterest,
+        incomingMode,
+        alreadyDecided,
+        alreadyMatched,
+        matchId,
+        journeyId,
+        conversationId,
+      );
 }
 
 /// Paginated match list response.

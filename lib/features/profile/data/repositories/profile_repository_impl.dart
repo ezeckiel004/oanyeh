@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../../domain/entities/reference_item.dart';
 import '../../domain/entities/upsert_profile_input.dart';
 import '../../domain/entities/user_consent.dart';
@@ -32,6 +34,16 @@ class ProfileRepositoryImpl implements ProfileRepository {
     final request = ProfileMapper.toUpsertProfileRequest(input);
     final dto = await remoteDataSource.upsertMyProfile(request);
     return ProfileMapper.toUserProfile(dto);
+  }
+
+  @override
+  Future<String> uploadAvatar(Uint8List bytes, String filename) {
+    return remoteDataSource.uploadAvatar(bytes, filename);
+  }
+
+  @override
+  Future<void> deleteAvatar() {
+    return remoteDataSource.deleteAvatar();
   }
 
   @override

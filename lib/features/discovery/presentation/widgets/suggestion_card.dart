@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/oanyeh_colors.dart';
+import '../../../../core/widgets/oanyeh_avatar.dart';
 import '../../../../core/widgets/oanyeh_button.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/daily_suggestion.dart';
@@ -56,6 +57,7 @@ class SuggestionCard extends StatelessWidget {
     final isIncoming = suggestion.isIncomingInterest;
     final displayReasonTags = suggestion.reasonTags
         .where((String tag) => tag != 'INCOMING_INTEREST')
+        .map((String tag) => _localizeReasonTag(tag, l10n))
         .toList(growable: false);
 
     return Container(
@@ -155,21 +157,11 @@ class SuggestionCard extends StatelessWidget {
           const SizedBox(height: 16),
           Row(
             children: <Widget>[
-              Container(
-                width: 58,
-                height: 58,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: OanyehColors.immersiveGradient,
-                  border: Border.all(color: OanyehColors.orDoux, width: 1.6),
-                ),
-                alignment: Alignment.center,
-                child: Text(
-                  profile.initials,
-                  style: theme.textTheme.headlineMedium?.copyWith(
-                    color: OanyehColors.creme,
-                  ),
-                ),
+              OanyehAvatar(
+                avatarUrl: profile.avatarUrl,
+                initials: profile.initials,
+                radius: 29,
+                borderWidth: 1.6,
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -296,6 +288,17 @@ class SuggestionCard extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  static String _localizeReasonTag(String tag, AppLocalizations l10n) {
+    return switch (tag.trim().toUpperCase()) {
+      'SHARED_VALUES' => l10n.discoveryReasonSharedValues,
+      'SHARED_INTENTIONS' => l10n.discoveryReasonSharedIntentions,
+      'SAME_CITY' => l10n.discoveryReasonSameCity,
+      'NEARBY' => l10n.discoveryReasonNearby,
+      'SAME_COUNTRY' => l10n.discoveryReasonSameCountry,
+      _ => tag,
+    };
   }
 }
 

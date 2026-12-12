@@ -39,8 +39,30 @@ class DiscoveryRemoteDataSource {
     });
   }
 
-  Future<SubmitDecisionResponse> submitDecision(SubmitDecisionRequest request) {
+  Future<SubmitDecisionResponse> submitDecision(
+    SubmitDecisionRequest request, {
+    bool fromSearch = false,
+  }) {
     return dioClient.runGuarded((_) async {
+      if (fromSearch) {
+        final response = await dioClient.dio.post<Map<String, dynamic>>(
+          '/api/v1/matching/decisions',
+          data: <String, dynamic>{
+            'targetUserId': request.targetUserId,
+            'decision': request.decision.name,
+            'mode': request.mode.name,
+            'fromSearch': true,
+          },
+        );
+        final json = response.data;
+        if (json == null) {
+          throw const AppFailure.unexpected(
+            detail: 'Empty matching/decisions response',
+          );
+        }
+        return SubmitDecisionResponse.fromJson(json);
+      }
+
       final response = await _matchingApi.matchingSubmitDecision(
         submitDecisionRequest: request,
       );
@@ -82,6 +104,29 @@ class DiscoveryRemoteDataSource {
       if (data == null) {
         throw const AppFailure.unexpected(
           detail: 'Empty matching/incoming-interests response',
+        );
+      }
+      final rawItems = data['items'];
+      if (rawItems is! List) {
+        return const <Map<String, dynamic>>[];
+      }
+      return rawItems
+          .whereType<Map<dynamic, dynamic>>()
+          .map((Map<dynamic, dynamic> item) => Map<String, dynamic>.from(item))
+          .toList(growable: false);
+    });
+  }
+
+  Future<List<Map<String, dynamic>>> searchProfiles(String query) {
+    return dioClient.runGuarded((_) async {
+      final response = await dioClient.dio.get<Map<String, dynamic>>(
+        '/api/v1/matching/search',
+        queryParameters: <String, dynamic>{'q': query},
+      );
+      final data = response.data;
+      if (data == null) {
+        throw const AppFailure.unexpected(
+          detail: 'Empty matching/search response',
         );
       }
       final rawItems = data['items'];

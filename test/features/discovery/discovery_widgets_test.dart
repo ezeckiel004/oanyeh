@@ -22,6 +22,7 @@ import 'package:oanyeh/features/discovery/presentation/widgets/discovery_quota_h
 import 'package:oanyeh/features/discovery/presentation/widgets/match_mode_choice_dialog.dart';
 import 'package:oanyeh/features/discovery/presentation/widgets/mutual_match_modal.dart';
 import 'package:oanyeh/features/discovery/presentation/widgets/suggestion_card.dart';
+import 'package:oanyeh/features/discovery/presentation/widgets/user_search_sheet.dart';
 import 'package:oanyeh/l10n/app_localizations.dart';
 
 import 'discovery_notifier_test.dart';
@@ -657,6 +658,94 @@ void main() {
           fakeRepo.lastDecisionInput?.decision,
           DiscoveryDecisionType.interested,
         );
+      },
+    );
+
+    testWidgets(
+      'SuggestionCard translates backend reason tag codes, bottom nav displays badge, and UserSearchSheet searches by pseudo',
+      (WidgetTester tester) async {
+        const taggedSuggestion = DailySuggestion(
+          suggestionId: 'sug-tags',
+          rank: 1,
+          reasonTags: <String>['SHARED_VALUES', 'SAME_CITY'],
+          decided: false,
+          profile: PartnerProfileSummary(
+            userId: 'u-lucas',
+            displayName: 'Lucas',
+            age: 32,
+            city: 'Paris',
+            countryCode: 'FR',
+            relationshipMode: DiscoveryRelationshipMode.dating,
+            faithPreference: DiscoveryFaithPreference.withoutFaith,
+            intentions: <String>[],
+            values: <String>[],
+          ),
+        );
+
+        final fakeRepo = FakeDiscoveryRepository()
+          ..suggestionsResult = DailySuggestionsPage(
+            suggestionDateUtc: DateTime.utc(2026, 11, 28),
+            dailyLimit: 5,
+            remainingQuota: 4,
+            items: const <DailySuggestion>[taggedSuggestion],
+            pagination: const DiscoveryPagination(
+              page: 1,
+              limit: 20,
+              total: 1,
+              totalPages: 1,
+            ),
+          )
+          ..searchResults = const <SearchProfileItem>[
+            SearchProfileItem(
+              profile: PartnerProfileSummary(
+                userId: 'u-zoe',
+                displayName: 'ZoeTest',
+                age: 27,
+                city: 'Cotonou',
+                countryCode: 'BJ',
+                relationshipMode: DiscoveryRelationshipMode.dating,
+                faithPreference: DiscoveryFaithPreference.withoutFaith,
+                intentions: <String>[],
+                values: <String>[],
+              ),
+            ),
+          ]
+          ..decisionOutcome = const DecisionOutcome(
+            decision: DiscoveryDecisionType.interested,
+            isMutualMatch: false,
+          );
+
+        final container = ProviderContainer(
+          overrides: <Override>[
+            discoveryRepositoryProvider.overrideWithValue(fakeRepo),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        await tester.pumpWidget(_buildTestRouterApp(container: container));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Valeurs communes'), findsOneWidget);
+        expect(find.text('Même ville'), findsOneWidget);
+        expect(find.text('SHARED_VALUES'), findsNothing);
+        expect(find.text('Découvrir'), findsOneWidget);
+        expect(find.text('Matchs'), findsOneWidget);
+        expect(find.text('Messages'), findsOneWidget);
+        expect(find.text('Profil'), findsOneWidget);
+
+        await tester.tap(find.byKey(DiscoveryPage.searchTriggerKey));
+        await tester.pumpAndSettle();
+
+        await tester.enterText(find.byKey(UserSearchSheet.searchInputKey), 'Zoe');
+        await tester.pump(const Duration(milliseconds: 400));
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(const Key('search_result_card_u-zoe')), findsOneWidget);
+        await tester.tap(find.byKey(const Key('search_result_action_u-zoe')));
+        await tester.pumpAndSettle();
+
+        expect(fakeRepo.lastDecisionInput?.targetUserId, 'u-zoe');
+        expect(fakeRepo.lastDecisionInput?.fromSearch, isTrue);
       },
     );
   });
